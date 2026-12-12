@@ -38,6 +38,7 @@ function FaqRow({
         </span>
       </button>
       <div
+        aria-hidden={!open}
         className={`grid overflow-hidden transition-all duration-400 ease-out ${
           open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         }`}
@@ -112,6 +113,7 @@ export default function Faq() {
             />
           ))}
 
+          <a href="#brief" className="inline-block py-5 text-[var(--accent)] hover:underline">{t.faq.brief} →</a>
           {items.length > VISIBLE_COUNT && (
             <button
               type="button"

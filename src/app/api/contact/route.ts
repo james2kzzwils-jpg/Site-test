@@ -1,22 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 
-// Marketing-site contact form sink.
-//
-// We accept exactly one shape: { name, email, project_type, message }.
-// The row is written with the service-role key (the table has RLS on
-// with no policies — only the service role can touch it) and we
-// rate-limit per source IP server-side to keep the form from being
-// hammered.
-//
-// Important: we deliberately swallow most errors and return 200 so a
-// determined poker can't probe the schema. The only thing we surface
-// is the rate-limit hit, because the UI needs to tell the visitor
-// "you already sent one".
-//
-// Resend/Telegram fan-out is intentionally NOT here yet — the user
-// hasn't picked a destination. Once they do, we hook it in here behind
-// optional env vars.
+// Report success only after persistence. Email notification is best effort.
+function unavailable() {
+  return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+}
 
 const MAX_PER_IP_PER_DAY = 3;
 const MAX_FIELD_LENGTH = 5000;
@@ -53,45 +41,27 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
 
-  // Minimal validation: name, email, message required; project_type
-  // optional. Cap field length so we don't store novels.
-  const name = isNonEmptyString(payload.name)
-    ? payload.name.trim().slice(0, MAX_FIELD_LENGTH)
-    : null;
-  const email = isNonEmptyString(payload.email)
-    ? payload.email.trim().slice(0, MAX_FIELD_LENGTH)
-    : null;
-  const message = isNonEmptyString(payload.message)
-    ? payload.message.trim().slice(0, MAX_FIELD_LENGTH)
-    : null;
-  const projectType = isNonEmptyString(payload.project_type)
-    ? payload.project_type.trim().slice(0, MAX_FIELD_LENGTH)
-    : null;
-
-  if (!name || !email || !message) {
+  if (!payload || typeof payload !== 'object') {
     return NextResponse.json({ error: 'validation' }, { status: 400 });
   }
-
-  // Basic email shape check. We don't want to over-engineer it (regex
-  // wars), but obviously bogus inputs get bounced here so the row never
-  // makes it into the DB.
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  const name = isNonEmptyString(payload.name) ? payload.name.trim() : '';
+  const email = isNonEmptyString(payload.email) ? payload.email.trim() : '';
+  const message = isNonEmptyString(payload.message) ? payload.message.trim() : '';
+  const projectType = isNonEmptyString(payload.project_type) ? payload.project_type.trim() : null;
+  if (!name || name.length > 120 || !message || message.length > MAX_FIELD_LENGTH ||
+      email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      (projectType && projectType.length > 120) || /[\r\n]/.test(name + (projectType ?? ''))) {
     return NextResponse.json({ error: 'validation' }, { status: 400 });
   }
 
   const ip = getClientIp(request);
   const userAgent = request.headers.get('user-agent')?.slice(0, 1000) ?? null;
 
-  // If Supabase env isn't set on this deploy (e.g. local dev), we skip
-  // persistence and respond OK so the UI flow still works. Real prod
-  // always has it set.
   let supabase;
   try {
     supabase = createSupabaseAdminClient();
   } catch {
-    // env not set — accept silently. The submission is lost but the
-    // visitor sees a happy path; we'd rather not 500 in dev.
-    return NextResponse.json({ ok: true, persisted: false });
+    return unavailable();
   }
 
   // Per-IP rate-limit: count submissions from this IP in the last 24h.
@@ -105,7 +75,8 @@ export async function POST(request: NextRequest) {
       .eq('ip_address', ip)
       .gte('created_at', twentyFourHoursAgo);
 
-    if (!countErr && typeof count === 'number' && count >= MAX_PER_IP_PER_DAY) {
+    if (countErr || count === null) return unavailable();
+    if (count >= MAX_PER_IP_PER_DAY) {
       return NextResponse.json(
         { error: 'rate_limited' },
         { status: 429 }
@@ -124,24 +95,14 @@ export async function POST(request: NextRequest) {
       user_agent: userAgent,
     });
 
-  if (insertErr) {
-    // If the table doesn't exist yet (migration 0004 not applied), we
-    // still want the UI flow to succeed — otherwise users hitting an
-    // un-migrated environment see an error for no good reason. Log so
-    // we notice in server logs.
-    console.error('[contact] insert failed:', insertErr.message);
-  }
+  if (insertErr) return unavailable();
 
-  // Optional fan-out to Resend so the inbox notification lands in
-  // James' mailbox the moment the form is submitted. We treat email
-  // delivery as best-effort: if RESEND_API_KEY isn't set, or if the
-  // call fails, the submission is still saved in the DB so nothing is
-  // lost.
   const resendKey = process.env.RESEND_API_KEY;
   const inboxTo = process.env.CONTACT_INBOX_EMAIL ?? 'cggeneralistandrey@gmail.com';
   if (resendKey) {
     try {
-      await fetch('https://api.resend.com/emails', {
+      const response = await fetch('https://api.resend.com/emails', {
+        signal: AbortSignal.timeout(4000),
         method: 'POST',
         headers: {
           Authorization: `Bearer ${resendKey}`,
@@ -160,7 +121,6 @@ export async function POST(request: NextRequest) {
             `Name: ${name}`,
             `Email: ${email}`,
             projectType ? `Type: ${projectType}` : null,
-            ip ? `IP: ${ip}` : null,
             '',
             message,
           ]
@@ -168,13 +128,11 @@ export async function POST(request: NextRequest) {
             .join('\n'),
         }),
       });
-    } catch (err) {
-      console.error(
-        '[contact] resend forward failed:',
-        err instanceof Error ? err.message : err
-      );
+      if (!response.ok) console.error('[contact] notification failed', response.status);
+    } catch {
+      console.error('[contact] notification unavailable');
     }
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, persisted: true });
 }

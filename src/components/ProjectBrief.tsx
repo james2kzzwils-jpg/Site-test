@@ -1,0 +1,89 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
+
+const field = 'mt-2 w-full min-w-0 rounded-sm border border-white/25 bg-black/30 px-4 py-3 text-base text-white placeholder:text-white/40 focus:border-[var(--accent)] focus:outline-none';
+
+export default function ProjectBrief() {
+  const { t } = useLanguage();
+  const copy = t.contact.form;
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error' | 'rate_limited' | 'validation'>('idle');
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (state === 'sending') return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const read = (name: string) => String(values.get(name) ?? '').trim();
+    if (!read('name') || !read('message')) return setState('validation');
+    const message = [
+      read('message'),
+      read('budget') && copy.budget + ' — ' + read('budget'),
+      read('deadline') && copy.deadline + ' — ' + read('deadline'),
+    ].filter(Boolean).join('\n\n');
+    setState('sending');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: read('name'), email: read('email'), project_type: read('project_type'), message }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (response.status === 429) return setState('rate_limited');
+      if (response.status === 400) return setState('validation');
+      const result = await response.json();
+      if (!response.ok || !result.persisted) return setState('error');
+      form.reset();
+      setState('sent');
+    } catch {
+      setState('error');
+    }
+  }
+
+  const failed = state === 'error' || state === 'validation' || state === 'rate_limited';
+  return (
+    <form id="brief" onSubmit={submit} aria-labelledby="brief-title" className="mt-12 scroll-mt-24 border-y border-white/20 py-10 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div className="mb-8">
+        <h3 id="brief-title" className="text-3xl tracking-tight sm:text-4xl">{copy.title}</h3>
+        <p className="mt-4 max-w-sm text-base leading-relaxed text-white/65">{copy.intro}</p>
+      </div>
+      {state === 'sent' ? (
+        <div role="status">
+          <p className="text-xl text-[var(--accent)]">{copy.sent}</p>
+          <button type="button" className="mt-5 underline underline-offset-4" onClick={() => setState('idle')}>{copy.again}</button>
+        </div>
+      ) : (
+        <fieldset disabled={state === 'sending'} className="min-w-0 space-y-6 text-sm disabled:opacity-70">
+          <fieldset className="min-w-0">
+            <legend className="mb-3">{copy.project_type}</legend>
+            <div className="flex flex-wrap gap-2">
+              {[...t.services.items.map(s => s.title), copy.project_types.other].map((label, i) => (
+                <label key={i} className="cursor-pointer">
+                  <input type="radio" className="peer sr-only" name="project_type" value={label} defaultChecked={i === t.services.items.length} />
+                  <span className="block rounded-full border border-white/25 px-4 py-3 peer-checked:border-[var(--accent)] peer-checked:text-[var(--accent)] peer-focus-visible:ring-2">{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="block">{copy.message} *
+            <textarea name="message" required maxLength={4400} rows={4} className={field} placeholder={copy.hint} />
+          </label>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label>{copy.budget}<input name="budget" maxLength={100} className={field} placeholder={copy.optional} /></label>
+            <label>{copy.deadline}<input name="deadline" maxLength={100} className={field} placeholder={copy.optional} /></label>
+            <label>{copy.name} *<input name="name" autoComplete="name" required maxLength={120} className={field} /></label>
+            <label>{copy.email} *<input name="email" type="email" autoComplete="email" required maxLength={254} className={field} /></label>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <button type="submit" className="rounded-full bg-[var(--accent)] px-7 py-4 font-medium text-black hover:bg-white">
+              {state === 'sending' ? copy.sending : copy.send + ' →'}
+            </button>
+            <a href="/privacy" target="_blank" rel="noopener" className="text-white/65 underline underline-offset-4">{t.footer.privacy}</a>
+          </div>
+          {failed && <p role="alert" className="break-words text-amber-200">{copy[state]} <a className="underline" href={`mailto:${t.contact.info.email}`}>{t.contact.info.email}</a></p>}
+        </fieldset>
+      )}
+    </form>
+  );
+}

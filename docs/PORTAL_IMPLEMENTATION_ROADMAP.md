@@ -133,3 +133,8 @@ The current portal phase is successful when:
 - [ ] Блок «В работе»: компактный список активных проектов (название, этап, процент + тонкий акцентный прогресс-бар) со ссылкой «Открыть проекты →»; на широких экранах — правой колонкой рядом с лентой, на узких — под лентой. Стиль — существующие hairline-карточки и mono-подписи.
 - [ ] Мини-календарь «Навигатор» со скрина — опционально: верстать только если у него появляется реальная функция (например, подсветка дней с событиями ленты); чисто декоративный календарь не добавлять.
 - [ ] Общие ограничения: не вводить новые цвета, шрифты и токены — палитра и типографика текущего дизайна уже соответствуют референсу; все новые элементы собирать из уже существующих паттернов (hairline-рамки, mono-лейблы, акцент на hover, ◆-маркеры).
+
+## 9. Website briefs · stage 2.4
+
+- [x] /portal/admin/briefs lists new, read and archived contact_messages with pagination. Both the page and the status action verify the admin profile before using the server-only service client.
+- [ ] Verify migration 0004, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY on the target deployment. No new migration required. Confirm that an admin can read, archive and restore a test brief and that client accounts cannot access the page.

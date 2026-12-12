@@ -1,5 +1,6 @@
 'use client';
 
+import ProjectBrief from './ProjectBrief';
 import { useRef, useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 
@@ -85,7 +86,8 @@ export default function Contact() {
           </p>
         </div>
 
-        <div className="mt-24 grid gap-16 border-t border-[var(--hairline)] pt-16 lg:grid-cols-[1fr_1.4fr] lg:gap-28">
+        <ProjectBrief />
+        <div className="mt-12 grid gap-16 lg:grid-cols-[1fr_1.4fr] lg:gap-28">
           {/* Left — direct coordinates */}
           <div
             className={`flex flex-col gap-10 ${shown ? 'reveal is-in' : 'reveal'}`}

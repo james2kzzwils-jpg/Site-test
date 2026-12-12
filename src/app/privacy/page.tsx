@@ -102,8 +102,7 @@ function ContentRu() {
             <strong className="text-[var(--foreground)]">
               Данные контактной формы
             </strong>{' '}
-            — имя, электронная почта и текст сообщения, если вы заполняете форму
-            обратной связи.
+            — имя, электронная почта, тип проекта и описание, включая указанные вами бюджет и сроки. Для ограничения спама сохраняются IP-адрес и сведения о браузере. Заявки хранятся в Supabase. Если включены почтовые уведомления, Resend передаёт содержание заявки владельцу сайта.
           </li>
         </ul>
       </section>
@@ -360,7 +359,7 @@ function ContentEn() {
           </li>
           <li>
             <strong className="text-[var(--foreground)]">Contact form data</strong>{' '}
-            — name, email and message text, if you submit the contact form.
+            — name, email, project type and description, including any budget and timing you provide. We store IP address and browser information to limit spam. Supabase stores the brief. If email notifications are enabled, Resend forwards the brief to the site owner.
           </li>
         </ul>
       </section>
