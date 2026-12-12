@@ -1,28 +1,25 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
-import { getStoredConsent, type ConsentValue } from './CookieConsent';
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { getStoredConsent } from './CookieConsent';
+import { GA_ID, YM_ID, track } from '@/lib/conversions';
 
-const GA_ID = 'G-K20V70P4GC';
-const YM_ID = 109902116;
+let initialized = false;
+let enabled = false;
 
-/**
- * Consent-aware analytics loader.
- *
- * - Does NOT render any `<script>` tags in the initial HTML.
- * - Dynamically injects Google Analytics and Yandex Metrika scripts
- *   *only* when consent is 'accepted'.
- * - Listens for the `consent-changed` custom event fired by <CookieConsent>.
- * - On page load, checks localStorage for a previously-stored consent.
- * - Yandex Metrika webvisor is disabled; it is enabled only on full consent.
- */
-export default function ConsentAnalytics() {
-  const [loaded, setLoaded] = useState(false);
-
-  const loadAnalytics = useCallback(() => {
-    if (loaded) return;
-    setLoaded(true);
-
+function syncConsent() {
+  const allowed = getStoredConsent() === 'accepted';
+  if (enabled === allowed) return;
+  enabled = allowed;
+  Object.assign(window, { ['ga-disable-' + GA_ID]: !allowed });
+  const api = window as Window & { ym?: (...args: unknown[]) => void };
+  if (!allowed) {
+    api.ym?.(YM_ID, 'destruct');
+    return;
+  }
+  if (!initialized) {
+    initialized = true;
     // ── Google Analytics 4 ────────────────────────────────────────
     const gaScript = document.createElement('script');
     gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
@@ -34,7 +31,7 @@ export default function ConsentAnalytics() {
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', '${GA_ID}');
+      gtag('config', '${GA_ID}', {allow_google_signals:false, allow_ad_personalization_signals:false});
     `;
     document.head.appendChild(gaInline);
 
@@ -48,35 +45,35 @@ export default function ConsentAnalytics() {
         k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
       })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=${YM_ID}', 'ym');
 
-      ym(${YM_ID}, 'init', {
-        clickmap:true,
-        trackLinks:true,
-        accurateTrackBounce:true,
-        webvisor:true,
-        ecommerce:"dataLayer"
-      });
     `;
     document.head.appendChild(ymInline);
-  }, [loaded]);
+  }
+  api.ym?.(YM_ID, 'init', {
+    clickmap: false, trackLinks: false, accurateTrackBounce: true, webvisor: false,
+  });
+}
+
+export default function ConsentAnalytics() {
+  const path = usePathname();
+  useEffect(() => {
+    function click(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest('a');
+      if (link?.protocol === 'mailto:') track('email_click');
+      if (link?.hostname === 't.me') track('telegram_click');
+    }
+    syncConsent();
+    document.addEventListener('click', click, true);
+    const events = ['storage', 'consent-changed', 'reset-consent', 'pageshow'];
+    events.forEach(name => window.addEventListener(name, syncConsent));
+    return () => {
+      document.removeEventListener('click', click, true);
+      events.forEach(name => window.removeEventListener(name, syncConsent));
+    };
+  }, []);
 
   useEffect(() => {
-    // Check on mount: if consent was already given, load immediately.
-    if (getStoredConsent() === 'accepted') {
-      loadAnalytics();
-    }
-
-    // Listen for consent changes from the banner.
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent<ConsentValue>).detail;
-      if (detail === 'accepted') {
-        loadAnalytics();
-      }
-    };
-
-    window.addEventListener('consent-changed', handler);
-    return () => window.removeEventListener('consent-changed', handler);
-  }, [loadAnalytics]);
-
-  // No noscript pixel either — only loads on explicit consent.
+    if (/^\/(ru\/)?works\//.test(path)) track('project_view');
+  }, [path]);
   return null;
 }

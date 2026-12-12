@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useLanguage, type Locale } from '@/i18n/LanguageContext';
+import { usePathname } from 'next/navigation';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { SHOW_SHOP } from '@/lib/features';
 
 interface NavigationProps {
@@ -10,7 +11,7 @@ interface NavigationProps {
 }
 
 export default function Navigation({ rooted = false }: NavigationProps) {
-  const { locale, setLocale, t } = useLanguage();
+  const { locale, prefix, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -30,7 +31,8 @@ export default function Navigation({ rooted = false }: NavigationProps) {
     { key: 'contact', href: '#contact' },
   ] as const;
 
-  const brandHref = rooted ? '/' : '#';
+  const path = usePathname().replace(/^\/ru(?=\/|$)/, '') || '/';
+  const brandHref = rooted ? prefix || '/' : '#';
 
   return (
     <header
@@ -71,7 +73,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
           {navItems.map((item) => (
             <a
               key={item.key}
-              href={rooted ? `/${item.href}` : item.href}
+              href={rooted ? `${prefix || "/"}${item.href}` : item.href}
               className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors duration-300 hover:text-[var(--foreground)]"
               data-cursor="hover"
             >
@@ -81,9 +83,15 @@ export default function Navigation({ rooted = false }: NavigationProps) {
 
           <div className="ml-2 flex items-center gap-1 rounded-full border border-[var(--hairline)] px-1 py-1">
             {(['en', 'ru'] as const).map((lang) => (
-              <button
+              <a
                 key={lang}
-                onClick={() => setLocale(lang as Locale)}
+                hrefLang={lang}
+                href={lang === 'en' ? path : path === '/' ? '/ru' : '/ru' + path}
+                aria-current={lang === locale ? 'page' : undefined}
+                onClick={e => {
+                  if (lang === locale) e.preventDefault();
+                  else e.currentTarget.hash = window.location.hash;
+                }}
                 className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] transition-all duration-300 ${
                   locale === lang
                     ? 'bg-[var(--accent)] text-[var(--background)]'
@@ -92,7 +100,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
                 data-cursor="hover"
               >
                 {lang}
-              </button>
+              </a>
             ))}
           </div>
         </div>
@@ -125,7 +133,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
           {navItems.map((item) => (
             <a
               key={item.key}
-              href={rooted ? `/${item.href}` : item.href}
+              href={rooted ? `${prefix || "/"}${item.href}` : item.href}
               onClick={() => setIsMobileOpen(false)}
               className="py-3 font-display text-[26px] leading-tight tracking-[-0.02em] text-[var(--foreground)]/80 transition-colors duration-300 hover:text-[var(--foreground)]"
             >
@@ -134,9 +142,15 @@ export default function Navigation({ rooted = false }: NavigationProps) {
           ))}
           <div className="mt-6 flex items-center gap-2 border-t border-[var(--hairline)] pt-6">
             {(['en', 'ru'] as const).map((lang) => (
-              <button
+              <a
                 key={lang}
-                onClick={() => setLocale(lang as Locale)}
+                hrefLang={lang}
+                href={lang === 'en' ? path : path === '/' ? '/ru' : '/ru' + path}
+                aria-current={lang === locale ? 'page' : undefined}
+                onClick={e => {
+                  if (lang === locale) e.preventDefault();
+                  else e.currentTarget.hash = window.location.hash;
+                }}
                 className={`rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] transition-all duration-300 ${
                   locale === lang
                     ? 'bg-[var(--foreground)] text-[var(--background)]'
@@ -144,7 +158,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
                 }`}
               >
                 {lang}
-              </button>
+              </a>
             ))}
           </div>
         </div>

@@ -17,6 +17,7 @@ export function GET() {
   lines.push('');
   lines.push(`Website: ${SITE_URL}`);
   lines.push('Languages: English, Russian');
+  lines.push(`Russian website: ${SITE_URL}/ru`);
   lines.push('');
 
   lines.push('## Services');

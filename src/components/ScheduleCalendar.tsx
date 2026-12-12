@@ -1,5 +1,7 @@
 'use client';
 
+import { track } from '@/lib/conversions';
+
 import { useMemo, useSyncExternalStore } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { schedule, firstBookingDay, isDateFree, localDay, bookingUrl } from '@/lib/schedule';
@@ -67,7 +69,7 @@ function MonthGrid({ year, month, isRu, dayKey }: {
         {dayNames.map((d) => (
           <span
             key={d}
-            className="text-center font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--foreground)]/30"
+            className="text-center font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--foreground)]/65"
           >
             {d}
           </span>
@@ -93,7 +95,10 @@ function MonthGrid({ year, month, isRu, dayKey }: {
               disabled={past || !free}
               onClick={() => {
                 const url = bookingUrl(t.contact.info.calendly, date);
-                if (url) window.open(url, '_blank', 'noopener,noreferrer');
+                if (url) {
+                  window.open(url, '_blank', 'noopener,noreferrer');
+                  track('calendly_click');
+                }
               }}
               className={`relative flex h-8 w-full items-center justify-center rounded-sm font-mono text-[11px] transition-all duration-200 ${
                 past
@@ -141,14 +146,14 @@ export default function ScheduleCalendar() {
   return (
     <section id="schedule" tabIndex={-1} className="py-14 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
+        <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/65">
           <span className="accent-diamond">◆</span>{' '}
           {scheduleT?.section_label || 'Schedule'}
         </p>
         <h2 className="mb-4 font-display text-[clamp(2rem,5vw,4rem)] font-medium leading-[1] tracking-[-0.035em] text-[var(--foreground)]">
           {scheduleT?.title || 'Availability'}
         </h2>
-        <p className="mb-12 max-w-xl text-[15px] leading-[1.7] text-[var(--foreground)]/45">
+        <p className="mb-12 max-w-xl text-[15px] leading-[1.7] text-[var(--foreground)]/65">
           {scheduleT?.subtitle ||
             'Green dates are open for new projects. Click to book a call.'}
         </p>
@@ -160,7 +165,7 @@ export default function ScheduleCalendar() {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+        <div className="mt-8 flex flex-wrap items-center gap-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
           <span className="flex items-center gap-2">
             <span className="h-3 w-3 rounded-sm border border-[var(--accent)]/30 bg-[var(--accent)]/[0.08]" />
             {scheduleT?.legend_free || 'Available — click to book'}

@@ -32,7 +32,7 @@ export default function robots(): MetadataRoute.Robots {
       ...allowedAgents.map((userAgent) => ({
         userAgent,
         allow: '/',
-        disallow: ['/portal/', '/api/'],
+        disallow: ['/portal', '/auth/', '/api/'],
       })),
       ...blockedAgents.map((userAgent) => ({
         userAgent,

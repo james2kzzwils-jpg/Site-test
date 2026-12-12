@@ -5,7 +5,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { resetConsent } from '@/components/CookieConsent';
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { t, prefix } = useLanguage();
 
   return (
     <footer className="relative overflow-hidden border-t border-[var(--hairline)]">
@@ -42,21 +42,21 @@ export default function Footer() {
             <p className="font-display text-[clamp(2.4rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
               {t.footer.brand}
             </p>
-            <p className="mt-6 max-w-md font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+            <p className="mt-6 max-w-md font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
               {t.footer.tagline}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-12">
             <div>
-              <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+              <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
                 <span className="accent-diamond">◆</span> Sitemap
               </p>
               <div className="flex flex-col gap-3">
                 {(['works', 'services', 'about', 'faq', 'contact'] as const).map((item) => (
                   <a
                     key={item}
-                    href={`#${item}`}
+                    href={`${prefix || "/"}#${item}`}
                     className="hover-line inline-block w-fit pb-[3px] font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors duration-300 hover:text-[var(--foreground)]"
                     data-cursor="hover"
                   >
@@ -67,7 +67,7 @@ export default function Footer() {
             </div>
 
             <div>
-              <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+              <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
                 <span className="accent-diamond">◆</span> Social
               </p>
               <div className="flex flex-col gap-3">
@@ -102,7 +102,7 @@ export default function Footer() {
           <p className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/35">
             <span>© {new Date().getFullYear()} {t.footer.brand}. {t.footer.rights}</span>
             <Link
-              href="/privacy"
+              href={`${prefix}/privacy`}
               className="transition-colors hover:text-[var(--foreground)]/60"
               data-cursor="hover"
             >

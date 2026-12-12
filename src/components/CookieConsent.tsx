@@ -19,7 +19,7 @@ export function getStoredConsent(): ConsentValue | null {
       value: ConsentValue;
       expires: number;
     };
-    if (Date.now() > expires) {
+    if (!Number.isFinite(expires) || Date.now() >= expires || !['accepted', 'rejected'].includes(value)) {
       window.localStorage.removeItem(CONSENT_KEY);
       return null;
     }
@@ -61,20 +61,21 @@ export function resetConsent() {
  * - Listens for `reset-consent` event to re-show the banner (e.g. from footer link).
  */
 export default function CookieConsent() {
-  const { t } = useLanguage();
+  const { t, prefix } = useLanguage();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     // Show only when the user hasn't made a choice yet.
-    if (getStoredConsent() === null) {
-      setVisible(true);
-    }
+    const timer = window.setTimeout(() => setVisible(getStoredConsent() === null), 0);
 
     // Allow external components (e.g. Footer "Cookie Settings" link) to
     // re-open the banner by dispatching a `reset-consent` event.
     const onReset = () => setVisible(true);
     window.addEventListener('reset-consent', onReset);
-    return () => window.removeEventListener('reset-consent', onReset);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('reset-consent', onReset);
+    };
   }, []);
 
   const handleChoice = useCallback((value: ConsentValue) => {
@@ -101,7 +102,7 @@ export default function CookieConsent() {
         <p className="text-[13px] leading-relaxed text-[var(--foreground)]/70 sm:text-[14px]">
           {cc.text}{' '}
           <Link
-            href="/privacy"
+            href={`${prefix}/privacy`}
             className="underline decoration-[var(--foreground)]/25 underline-offset-2 transition-colors hover:text-[var(--foreground)]"
             data-cursor="hover"
           >

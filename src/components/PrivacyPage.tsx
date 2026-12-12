@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 
           <div className="mt-16 border-t border-[var(--hairline)] pt-8">
             <Link
-              href="/"
+              href={locale === "ru" ? "/ru" : "/"}
               className="hover-line inline-block pb-[3px] font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors hover:text-[var(--foreground)]"
               data-cursor="hover"
             >
@@ -296,7 +296,7 @@ function ContentRu() {
           Оператор вправе вносить изменения в настоящую Политику. Актуальная
           версия всегда доступна по адресу{' '}
           <Link
-            href="/privacy"
+            href="/ru/privacy"
             className="underline decoration-[var(--foreground)]/25 underline-offset-2 transition-colors hover:text-[var(--foreground)]"
           >
             aepovcg.pro/privacy

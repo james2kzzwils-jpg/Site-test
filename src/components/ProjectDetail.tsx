@@ -258,7 +258,7 @@ function ProjectGallery({
 }
 
 export default function ProjectDetail({ slug }: { slug: string }) {
-  const { t } = useLanguage();
+  const { t, prefix } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
   const [showTop, setShowTop] = useState(false);
 
@@ -327,7 +327,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <div className="mb-12 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45">
               <Link
-                href="/#works"
+                href={`${prefix || "/"}#works`}
                 className="hover-line inline-flex items-center gap-2 pb-1 transition-colors duration-300 hover:text-[var(--foreground)]"
                 data-cursor="hover"
               >
@@ -704,7 +704,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         <section className="py-24 lg:py-36">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <Link
-              href={`/works/${next.id}`}
+              href={`${prefix}/works/${next.id}`}
               className="group block border-t border-[var(--hairline)] pt-12"
               data-cursor="view"
               data-cursor-label={t.project.next_project}

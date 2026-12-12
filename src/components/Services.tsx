@@ -1,5 +1,7 @@
 'use client';
 
+import { track } from '@/lib/conversions';
+
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useMediaQuery } from './useMediaQuery';
@@ -29,7 +31,7 @@ function ServiceRow({
   onHover?: (el: HTMLElement | null) => void;
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
-  const { t } = useLanguage();
+  const { t, prefix } = useLanguage();
   const example = t.works.projects.find(project => project.id === service.exampleId);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', true);
   const [open, setOpen] = useState(false);
@@ -73,7 +75,10 @@ function ServiceRow({
         type="button"
         aria-expanded={open}
         aria-controls={`service-${service.number}`}
-        onClick={() => setOpen(value => !value)}
+        onClick={() => {
+          if (!open) track('service_open');
+          setOpen(value => !value);
+        }}
         className="relative flex w-full items-center gap-6 overflow-hidden border-t border-[var(--hairline)] py-9 pr-3 text-left lg:gap-14 lg:py-11 lg:pr-10"
         data-cursor="hover"
       >
@@ -177,7 +182,7 @@ function ServiceRow({
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
               <a href="#contact" className="rounded-full bg-[var(--accent)] px-5 py-3 font-medium text-black hover:bg-white">{t.services.contact} →</a>
               {example && (
-                <Link href={`/works/${example.id}`} className="py-2 underline underline-offset-4 hover:text-[var(--accent)]">
+                <Link href={`${prefix}/works/${example.id}`} className="py-2 underline underline-offset-4 hover:text-[var(--accent)]">
                   {t.services.example} · {example.title}
                 </Link>
               )}
