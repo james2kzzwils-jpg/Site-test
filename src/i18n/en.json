@@ -694,8 +694,8 @@
   "schedule": {
     "section_label": "Schedule",
     "title": "Availability",
-    "subtitle": "Green dates are open for new projects. Click to book a call.",
-    "legend_free": "Available — click to book",
-    "legend_busy": "Busy"
+    "subtitle": "Book at least 14 days ahead. Choose a date to check available times in Calendly.",
+    "legend_free": "Check times",
+    "legend_busy": "Unavailable"
   }
 }

@@ -1,64 +1,18 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 
-// Calendly popup widget assets. Loaded lazily (once) the first time the
-// Contact section is revealed so the booking modal opens instantly on
-// click without shipping the script to every page on first paint.
-const CALENDLY_CSS = 'https://assets.calendly.com/assets/external/widget.css';
-const CALENDLY_JS = 'https://assets.calendly.com/assets/external/widget.js';
-
-type CalendlyWindow = Window & {
-  Calendly?: { initPopupWidget: (opts: { url: string }) => void };
-};
-
-function ensureCalendly(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof document === 'undefined') return resolve();
-    if ((window as CalendlyWindow).Calendly) return resolve();
-
-    if (!document.querySelector(`link[href="${CALENDLY_CSS}"]`)) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = CALENDLY_CSS;
-      document.head.appendChild(link);
-    }
-
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${CALENDLY_JS}"]`
-    );
-    if (existing) {
-      if ((window as CalendlyWindow).Calendly) resolve();
-      else existing.addEventListener('load', () => resolve(), { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = CALENDLY_JS;
-    script.async = true;
-    script.addEventListener('load', () => resolve(), { once: true });
-    document.body.appendChild(script);
-  });
-}
-
-/**
- * A single editorial CTA row — big display label + mono sub-line on the
- * left, an arrow that slides + turns accent on hover on the right.
- * Renders as <a> (telegram/email) or <button> (calendly popup).
- */
 function ContactAction({
   title,
   desc,
   glyph,
   href,
-  onClick,
 }: {
   title: string;
   desc: string;
   glyph: string;
-  href?: string;
-  onClick?: () => void;
+  href: string;
 }) {
   const inner = (
     <>
@@ -82,23 +36,16 @@ function ContactAction({
   const className =
     'group flex w-full items-center justify-between border-t border-[var(--hairline)] py-7 text-left transition-colors duration-300 hover:border-[var(--foreground)]/45';
 
-  if (href) {
-    return (
-      <a
-        href={href}
-        target={href.startsWith('http') ? '_blank' : undefined}
-        rel={href.startsWith('http') ? 'noreferrer' : undefined}
-        className={className}
-        data-cursor="hover"
-      >
-        {inner}
-      </a>
-    );
-  }
   return (
-    <button type="button" onClick={onClick} className={className} data-cursor="hover">
+    <a
+      href={href}
+      target={href.startsWith('http') ? '_blank' : undefined}
+      rel={href.startsWith('http') ? 'noreferrer' : undefined}
+      className={className}
+      data-cursor="hover"
+    >
       {inner}
-    </button>
+    </a>
   );
 }
 
@@ -109,15 +56,12 @@ export default function Contact() {
 
   const telegramHref = `https://t.me/${t.contact.info.telegram.replace(/^@/, '')}`;
   const emailHref = `mailto:${t.contact.info.email}`;
-  const calendlyUrl = t.contact.info.calendly;
 
   useEffect(() => {
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setShown(true);
-          // Warm up the Calendly assets so the popup is instant.
-          void ensureCalendly();
         }
       },
       { threshold: 0.04 }
@@ -125,13 +69,6 @@ export default function Contact() {
     if (sectionRef.current) obs.observe(sectionRef.current);
     return () => obs.disconnect();
   }, []);
-
-  const openCalendly = useCallback(async () => {
-    await ensureCalendly();
-    const cal = (window as CalendlyWindow).Calendly;
-    if (cal) cal.initPopupWidget({ url: calendlyUrl });
-    else window.open(calendlyUrl, '_blank', 'noreferrer');
-  }, [calendlyUrl]);
 
   return (
     <section id="contact" ref={sectionRef} className="py-14 sm:py-24 lg:py-36">
@@ -221,7 +158,7 @@ export default function Contact() {
               title={t.contact.actions.call.title}
               desc={t.contact.actions.call.desc}
               glyph="→"
-              onClick={openCalendly}
+              href="#schedule"
             />
             <div className="border-t border-[var(--hairline)]" />
           </div>
