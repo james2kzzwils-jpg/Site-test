@@ -16,9 +16,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
  * backdrop / × to close.
  */
 
-// TODO(showreel): switch to the compressed export `/showreel/showreel.mp4`
-// once it is produced — see the showreel tasks in docs/MARKETING_SITE_ROADMAP.md.
-const SHOWREEL_SRC = '/showreel/Andrey Epov Showreel.mp4';
+const webReel = process.env.NEXT_PUBLIC_REEL_BASE;
+const original = '/showreel/Andrey Epov Showreel.mp4';
+const SHOWREEL_SRC = webReel ? webReel + '.mp4' : original;
 
 export default function ShowreelModal({
   open,
@@ -62,8 +62,6 @@ export default function ShowreelModal({
     if (open) {
       v.currentTime = 0;
       v.muted = true;
-      setMuted(true);
-      setProgress(0);
       v.play().catch(() => {});
     } else {
       v.pause();
@@ -98,6 +96,7 @@ export default function ShowreelModal({
   return (
     <div
       ref={backdropRef}
+      inert={!open}
       role="dialog"
       aria-modal="true"
       aria-label="Showreel"
@@ -132,7 +131,7 @@ export default function ShowreelModal({
           so the field has visibly begun gathering before the panel
           scales in. */}
       <div
-        className={`relative mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:mx-0 sm:ml-auto sm:mr-[max(1rem,calc(23.3vw-min(22.5vh,170px)))] ${
+        className={`relative mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:mx-0 sm:ml-auto sm:mr-[max(1rem,calc(23.3vw-min(22.5dvh,270px)))] ${
           open ? 'scale-100 opacity-100' : 'scale-[0.4] opacity-0'
         }`}
         style={{
@@ -154,19 +153,28 @@ export default function ShowreelModal({
           <div
             className="relative bg-black"
             style={{
-              width: 'min(45vh, 340px)',
+              width: 'min(45dvh, 86vw, 540px)',
               aspectRatio: '9 / 16',
             }}
           >
             <video
               ref={videoRef}
               className="h-full w-full object-cover"
-              src={SHOWREEL_SRC}
+              src={open ? SHOWREEL_SRC : undefined}
+              poster={open && webReel ? webReel + '.jpg' : undefined}
+              onError={event => {
+                const video = event.currentTarget;
+                if (open && webReel && video.getAttribute('src') === SHOWREEL_SRC) {
+                  video.src = original;
+                  video.play().catch(() => {});
+                }
+              }}
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               onClick={togglePlay}
+              onLoadStart={() => { setMuted(true); setProgress(0); }}
               onTimeUpdate={() => {
                 const v = videoRef.current;
                 if (v && v.duration > 0) {

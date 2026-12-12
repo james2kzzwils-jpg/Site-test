@@ -6,6 +6,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import ShowreelModal from './ShowreelModal';
 import ScrambleText from './ScrambleText';
 import Magnetic from './Magnetic';
+import { useMediaQuery } from './useMediaQuery';
 
 // Three.js is heavy. Loading it via next/dynamic with ssr:false splits the
 // whole react-three-fiber + three bundle into its own async chunk so it no
@@ -19,6 +20,7 @@ const Scene3D = dynamic(() => import('./Scene3D'), {
 
 export default function Hero() {
   const { locale, t } = useLanguage();
+  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', true);
   const containerRef = useRef<HTMLDivElement>(null);
   const [showReel, setShowReel] = useState(false);
 
@@ -58,7 +60,11 @@ export default function Hero() {
       {/* Subtle 3D scene behind — idles in the right half of the hero and
           reacts to the showreel opening: the particle field converges
           toward the video panel spot. */}
-      <Scene3D reelOpen={showReel} />
+      {reduce ? (
+        <div aria-hidden="true" className="absolute inset-0 flex items-center justify-end pr-[10vw]">
+          <div className="size-[42vmin] rounded-full border border-white/10" />
+        </div>
+      ) : <Scene3D reelOpen={showReel} />}
 
       {/* Top gradient that fades the 3D toward the type */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/30 to-[#050505]" />
