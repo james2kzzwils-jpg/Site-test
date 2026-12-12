@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { schedule, isDateFree, localDay, bookingUrl } from '@/lib/schedule';
+import { schedule, firstBookingDay, isDateFree, localDay, bookingUrl } from '@/lib/schedule';
 
 /**
  * Interactive availability calendar.
@@ -47,6 +47,7 @@ function MonthGrid({ year, month, isRu, dayKey }: {
   year: number; month: number; isRu: boolean; dayKey: string;
 }) {
   const { t } = useLanguage();
+  const earliest = firstBookingDay(new Date(dayKey + 'T12:00:00'));
   const days = useMemo(() => getMonthDays(year, month), [year, month]);
   const dayNames = isRu ? DAY_NAMES_RU : DAY_NAMES_EN;
   const monthNames = isRu ? MONTH_NAMES_RU : MONTH_NAMES_EN;
@@ -81,12 +82,13 @@ function MonthGrid({ year, month, isRu, dayKey }: {
         {days.map((date) => {
           const key = localDay(date);
           const past = key < dayKey;
-          const free = !past && isDateFree(date);
+          const free = key >= earliest && isDateFree(date);
           const today = key === dayKey;
 
           return (
             <button
-              key={date.getDate()}
+              key={key}
+              data-date={key}
               type="button"
               disabled={past || !free}
               onClick={() => {
@@ -137,7 +139,7 @@ export default function ScheduleCalendar() {
   const scheduleT = (t as unknown as Record<string, Record<string, string>>).schedule;
 
   return (
-    <section className="py-14 sm:py-24 lg:py-36">
+    <section id="schedule" tabIndex={-1} className="py-14 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
         <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
           <span className="accent-diamond">◆</span>{' '}

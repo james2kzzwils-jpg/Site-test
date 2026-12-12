@@ -43,7 +43,7 @@ export function GET() {
   lines.push('## Contact');
   lines.push(`- Email: ${en.contact.info.email}`);
   lines.push(`- Telegram: ${en.contact.info.telegram}`);
-  lines.push(`- Book a call: ${en.contact.info.calendly}`);
+  lines.push(`- Book a call: ${SITE_URL}/#schedule`);
   lines.push('');
 
   return new Response(lines.join('\n'), {

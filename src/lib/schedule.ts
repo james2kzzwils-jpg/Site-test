@@ -25,7 +25,11 @@ export const schedule = {
   monthsAhead: 2,
 };
 
-/** Check if a given date is available */
+// Local calendar days, including today. Avoid 24-hour arithmetic across DST.
+export function firstBookingDay(now: Date): string {
+  return localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14, 12));
+}
+
 export function isDateFree(date: Date): boolean {
   const dateStr = localDay(date);
   const day = date.getDay();
@@ -46,7 +50,7 @@ export function localDay(date: Date): string {
 }
 
 export function bookingUrl(base: string, date: Date, now = new Date()): string | null {
-  if (localDay(date) < localDay(now) || !isDateFree(date)) return null;
+  if (localDay(date) < firstBookingDay(now) || !isDateFree(date)) return null;
   const url = new URL(base);
   url.searchParams.set('date', localDay(date));
   return url.href;
