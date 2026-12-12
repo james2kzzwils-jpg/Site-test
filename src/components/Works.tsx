@@ -61,7 +61,7 @@ return (
 const PREVIEW_MEDIA = '(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)';
 
 export default function Works() {
-const { t } = useLanguage();
+const { t, prefix } = useLanguage();
 const [activeFilter, setActiveFilter] = useState<string>('all');
 const [highlight, setHighlight] = useState<HighlightRect | null>(null);
 const { ref, shown } = useReveal<HTMLElement>();
@@ -199,7 +199,7 @@ return (
           return (
             <Link
               key={project.id}
-              href={`/works/${project.id}`}
+              href={`${prefix}/works/${project.id}`}
               className={`group relative block overflow-hidden border-b border-[var(--hairline)] transition-[background-color] duration-500 hover:bg-[var(--foreground)]/[0.015] ${
                 shown ? 'reveal is-in' : 'reveal'
               }`}

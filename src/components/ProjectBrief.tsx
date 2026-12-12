@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { track } from '@/lib/conversions';
+
+import { useRef, useState, type FormEvent } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 const field = 'mt-2 w-full min-w-0 rounded-sm border border-white/25 bg-black/30 px-4 py-3 text-base text-white placeholder:text-white/40 focus:border-[var(--accent)] focus:outline-none';
 
 export default function ProjectBrief() {
-  const { t } = useLanguage();
+  const { t, prefix } = useLanguage();
+  const started = useRef(false);
   const copy = t.contact.form;
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error' | 'rate_limited' | 'validation'>('idle');
 
@@ -34,6 +37,8 @@ export default function ProjectBrief() {
       if (response.status === 400) return setState('validation');
       const result = await response.json();
       if (!response.ok || !result.persisted) return setState('error');
+      track('generate_lead');
+      started.current = false;
       form.reset();
       setState('sent');
     } catch {
@@ -43,7 +48,10 @@ export default function ProjectBrief() {
 
   const failed = state === 'error' || state === 'validation' || state === 'rate_limited';
   return (
-    <form id="brief" onSubmit={submit} aria-labelledby="brief-title" className="mt-12 scroll-mt-24 border-y border-white/20 py-10 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+    <form id="brief" onChange={() => {
+      if (!started.current) track('brief_start');
+      started.current = true;
+    }} onSubmit={submit} aria-labelledby="brief-title" className="mt-12 scroll-mt-24 border-y border-white/20 py-10 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16">
       <div className="mb-8">
         <h3 id="brief-title" className="text-3xl tracking-tight sm:text-4xl">{copy.title}</h3>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-white/65">{copy.intro}</p>
@@ -79,7 +87,7 @@ export default function ProjectBrief() {
             <button type="submit" className="rounded-full bg-[var(--accent)] px-7 py-4 font-medium text-black hover:bg-white">
               {state === 'sending' ? copy.sending : copy.send + ' →'}
             </button>
-            <a href="/privacy" target="_blank" rel="noopener" className="text-white/65 underline underline-offset-4">{t.footer.privacy}</a>
+            <a href={`${prefix}/privacy`} target="_blank" rel="noopener" className="text-white/65 underline underline-offset-4">{t.footer.privacy}</a>
           </div>
           {failed && <p role="alert" className="break-words text-amber-200">{copy[state]} <a className="underline" href={`mailto:${t.contact.info.email}`}>{t.contact.info.email}</a></p>}
         </fieldset>

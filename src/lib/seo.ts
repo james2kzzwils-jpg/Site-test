@@ -5,7 +5,7 @@
 import en from '@/i18n/en.json';
 
 export const SITE_URL = 'https://aepovcg.pro';
-export const SITE_NAME = "Epov Creative Lab's";
+export const SITE_NAME = "Epov Creative Labs";
 export const PERSON_NAME = 'Andrey Epov';
 export const SITE_TAGLINE = '3D Motion Designer & CG Generalist';
 export const SITE_DESCRIPTION =
@@ -28,8 +28,8 @@ export function absUrl(path: string): string {
 
 type Project = (typeof en)['works']['projects'][number];
 
-export function projectUrl(slug: string): string {
-  return `${SITE_URL}/works/${slug}`;
+export function projectUrl(slug: string, prefix = ''): string {
+  return `${SITE_URL}${prefix}/works/${slug}`;
 }
 
 // --- JSON-LD builders -------------------------------------------------------
@@ -107,14 +107,15 @@ export function websiteLd() {
   };
 }
 
-export function creativeWorkLd(project: Project) {
+export function creativeWorkLd(project: Project, prefix = '') {
   return {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
-    '@id': `${projectUrl(project.id)}#work`,
+    '@id': `${projectUrl(project.id, prefix)}#work`,
     name: project.title,
     headline: project.title,
-    url: projectUrl(project.id),
+    inLanguage: prefix ? 'ru' : 'en',
+    url: projectUrl(project.id, prefix),
     image: absUrl(project.cover),
     description: project.description,
     genre: project.category,
@@ -125,14 +126,14 @@ export function creativeWorkLd(project: Project) {
   };
 }
 
-export function breadcrumbLd(project: Project) {
+export function breadcrumbLd(project: Project, prefix = '') {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Works', item: `${SITE_URL}/#works` },
-      { '@type': 'ListItem', position: 3, name: project.title, item: projectUrl(project.id) },
+      { '@type': 'ListItem', position: 1, name: prefix ? 'Главная' : 'Home', item: SITE_URL + prefix },
+      { '@type': 'ListItem', position: 2, name: prefix ? 'Проекты' : 'Works', item: SITE_URL + (prefix || '/') + '#works' },
+      { '@type': 'ListItem', position: 3, name: project.title, item: projectUrl(project.id, prefix) },
     ],
   };
 }

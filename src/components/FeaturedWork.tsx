@@ -45,7 +45,7 @@ function Preview({ src }: { src: string }) {
 }
 
 export default function FeaturedWork() {
-  const { t } = useLanguage();
+  const { t, prefix } = useLanguage();
   const [paused, setPaused] = useState(false);
   const copy = t.works.featured;
   return (
@@ -56,7 +56,7 @@ export default function FeaturedWork() {
           if (!project) return null;
           const item = copy.items[index];
           return (
-            <Link key={id} href={`/works/${id}`} data-cursor="view" data-cursor-label={t.works.view_project}
+            <Link key={id} href={`${prefix}/works/${id}`} data-cursor="view" data-cursor-label={t.works.view_project}
               className={`group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${index === 0 ? 'md:col-span-2' : ''}`}>
               <div className={`relative overflow-hidden bg-neutral-900 ${index === 0 ? 'aspect-[4/3] md:aspect-[2.18]' : 'aspect-[4/5] md:aspect-[6/5]'}`}>
                 <Image src={project.cover} alt="" fill sizes={index === 0 ? '100vw' : '(max-width: 767px) 100vw, 50vw'}

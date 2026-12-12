@@ -1,5 +1,7 @@
 'use client';
 
+import { track } from '@/lib/conversions';
+
 import { useEffect, useRef, useState, useCallback } from 'react';
 
 /**
@@ -27,6 +29,8 @@ export default function ShowreelModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const played = useRef(false);
+  const reached90 = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(true);
@@ -65,6 +69,8 @@ export default function ShowreelModal({
       v.play().catch(() => {});
     } else {
       v.pause();
+      played.current = false;
+      reached90.current = false;
     }
   }, [open]);
 
@@ -175,10 +181,18 @@ export default function ShowreelModal({
               preload="none"
               onClick={togglePlay}
               onLoadStart={() => { setMuted(true); setProgress(0); }}
+              onPlaying={() => {
+                if (!played.current) track('showreel_start');
+                played.current = true;
+              }}
               onTimeUpdate={() => {
                 const v = videoRef.current;
                 if (v && v.duration > 0) {
                   setProgress(v.currentTime / v.duration);
+                  if (!reached90.current && v.currentTime >= v.duration * 0.9) {
+                    reached90.current = true;
+                    track('showreel_90');
+                  }
                 }
               }}
               style={{ cursor: 'pointer' }}
