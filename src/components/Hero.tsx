@@ -22,13 +22,9 @@ export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [showReel, setShowReel] = useState(false);
 
-  const kicker =
-    locale === 'ru' ? 'Авторская CGI / Motion Lab' : 'Founder-Led Creative Lab';
-  // EN keeps the brand line; RU gets a clear, matter-of-fact headline
-  // instead of a poetic translation.
-  const titleLine1 = locale === 'ru' ? 'CGI и моушн-дизайн' : 'Giving Form';
-  const titleLine2 =
-    locale === 'ru' ? 'для брендов и продуктов' : 'to the Invisible';
+  const { kicker, title_line1: titleLine1, title_line2: titleLine2, subtitle,
+    cta_showreel: showreelCta, cta_contact: startProjectCta,
+    selected_work: selectedWorkLabel, scroll: scrollLabel } = t.hero;
   // Both locales sit close in size so the EN ↔ RU switch doesn't jump.
   // The RU second line steps down for hierarchy and gets a little
   // breathing room above.
@@ -40,19 +36,6 @@ export default function Hero() {
     locale === 'ru'
       ? 'text-[clamp(2rem,5.6vw,5.6rem)] mt-[0.25em]'
       : 'text-[clamp(2.7rem,8.5vw,8.5rem)]';
-  const subtitle =
-    locale === 'ru'
-      ? 'Epov Creative Labs — founder-led creative lab Андрея Эпова: премиальный CGI, product visuals и procedural motion для брендов, продуктов и пространственных проектов.'
-      : 'Epov Creative Labs is a founder-led creative lab by Andrey Epov, creating premium CGI, product visuals, and procedural motion for brands, products, and spatial experiences.';
-  const showreelCta =
-    locale === 'ru' ? 'Посмотреть Showreel' : 'Watch Showreel';
-  const startProjectCta =
-    locale === 'ru' ? 'Начать проект' : 'Start a Project';
-  const selectedWorkLabel =
-    locale === 'ru' ? 'Selected Work' : 'Selected Work';
-  const scrollLabel =
-    locale === 'ru' ? 'Листай к selected work' : 'Scroll to selected work';
-
   // The two CTAs keep their own visual styles (accent primary vs
   // neutral secondary) but share identical dimensions: the grid
   // container stretches both to the width of the larger one, and
