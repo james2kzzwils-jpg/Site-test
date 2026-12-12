@@ -352,6 +352,9 @@ export default async function AdminClientsPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/portal/admin/briefs" className="border border-[var(--accent)] px-5 py-2 font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+            {locale === 'ru' ? 'Заявки с сайта' : 'Website briefs'}
+          </Link>
           <Link
             href="/portal/admin/inbox"
             className="border border-[var(--hairline)] px-5 py-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--foreground)]/65 hover:border-[var(--accent)] hover:text-[var(--accent)]"

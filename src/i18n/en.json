@@ -618,24 +618,31 @@
   "contact": {
     "section_label": "Contact",
     "title": "Let's Work Together",
-    "subtitle": "Got an idea? Let's talk it through. We'll plan it all and make this world a touch more beautiful.",
+    "subtitle": "Send a short brief or reach out directly below.",
     "form": {
       "name": "Name",
       "email": "Email",
-      "project_type": "Type of Idea",
+      "project_type": "What do you need?",
       "project_types": {
         "services": "Project",
         "consultation": "Consultation",
         "strategic": "Strategic Design",
-        "other": "Other"
+        "other": "Not sure yet / other"
       },
-      "message": "Tell me about your idea",
-      "send": "Send Message",
+      "message": "Project details",
+      "send": "Send brief",
       "sending": "Sending…",
-      "sent": "Sent",
-      "error": "Something went wrong",
-      "rate_limited": "Already sent — try again later",
-      "validation": "Please fill in all fields"
+      "sent": "Brief received. I’ll follow up by email.",
+      "error": "I couldn’t confirm delivery. Your text is still in the form. You can email",
+      "rate_limited": "Daily limit reached. Please email",
+      "validation": "Check your name, email and project details. You can also email",
+      "title": "Project brief",
+      "intro": "Tell me what you need. I’ll email you with follow-up questions and a proposed plan. Fields marked * are required.",
+      "hint": "What is the product, where will the film appear and what references do you like?",
+      "budget": "Budget and currency",
+      "deadline": "Target date",
+      "optional": "Optional",
+      "again": "Send another brief"
     },
     "info": {
       "email": "cggeneralistandrey@gmail.com",
@@ -685,12 +692,16 @@
     "subtitle": "Straight answers on cost, timelines, the process and how we'd work together — for brands, founders and studios.",
     "items": [
       {
+        "q": "How do I start a project?",
+        "a": "Use the brief below. A description, your name and email are enough to get started. We can discuss timing and budget later. I’ll follow up to confirm the scope and estimate."
+      },
+      {
         "q": "How long does a project take?",
         "a": "Product render: 2–3 days. Short animation (up to 15s): 2–4 weeks. Large campaigns are discussed individually."
       },
       {
         "q": "What are your rates?",
-        "a": "Rates depend strictly on simulation complexity and video duration. Send me a brief, and I will provide an exact quote within 24 hours."
+        "a": "Art direction starts at $150, motion and effects at $250, and CGI production at $400. The final quote depends on duration, scene complexity and the number of edits."
       },
       {
         "q": "How do we control the process if I don't know 3D?",
@@ -714,7 +725,8 @@
       }
     ],
     "show_all": "Show all",
-    "show_less": "Show less"
+    "show_less": "Show less",
+    "brief": "Go to the brief"
   },
   "footer": {
     "brand": "Epov Creative Labs",
