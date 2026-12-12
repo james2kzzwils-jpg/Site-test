@@ -20,19 +20,62 @@
     "label": "Looooading"
   },
   "hero": {
-    "kicker": "Portfolio — 2026",
-    "title_line1": "Motion Design",
-    "title_line2": "& CG Solutions",
-    "subtitle": "Specializing in complex procedural animations, Vellum simulations, and full-cycle CG pipelines in Blender and Houdini. From concept and lookdev to final compositing.",
+    "kicker": "Founder-Led Creative Lab",
+    "title_line1": "Giving Form",
+    "title_line2": "to the Invisible",
+    "subtitle": "I’m Andrey Epov. I create CGI for product launches, simulate fabrics and design motion graphics for large-scale displays.",
     "cta_works": "Projects",
     "cta_contact": "Start a Project",
-    "scroll": "Keep Scrolling",
+    "scroll": "Scroll to selected work",
     "click_hold": "Click & Hold",
     "discover": "Discover",
-    "cta_showreel": "Show Reel"
+    "cta_showreel": "Watch Showreel",
+    "selected_work": "Selected Work"
+  },
+  "trust": {
+    "aria_label": "Studio facts",
+    "items": [
+      {
+        "value": "Andrey Epov",
+        "label": "Your direct creative contact"
+      },
+      {
+        "value": "Full production",
+        "label": "From concept to final delivery"
+      },
+      {
+        "value": "Houdini + Blender",
+        "label": "Simulation and 3D animation"
+      },
+      {
+        "value": "Moscow",
+        "label": "Remote worldwide · EN / RU"
+      }
+    ]
   },
   "works": {
-    "section_label": "Projects",
+    "featured": {
+      "items": [
+        {
+          "label": "Scale",
+          "line": "A panorama for the overhead LED screens of a Moscow pavilion."
+        },
+        {
+          "label": "Luxury",
+          "line": "Light and glass in a CGI fragrance film."
+        },
+        {
+          "label": "Innovation",
+          "line": "A hoodie recreated from a photograph, down to the folds and weave."
+        }
+      ],
+      "more": "More work",
+      "pause": "Ⅱ Pause previews",
+      "resume": "▷ Play previews",
+      "preview": "Preview",
+      "index": "Index"
+    },
+    "section_label": "Portfolio",
     "title": "Projects",
     "subtitle": "",
     "filters": {

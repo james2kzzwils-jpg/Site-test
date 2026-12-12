@@ -1,4 +1,5 @@
 'use client';
+import FeaturedWork, { featuredIds } from './FeaturedWork';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
@@ -37,7 +38,7 @@ onClick: () => void;
 }) {
 return (
   <button
-    onClick={onClick}
+    aria-pressed={active} onClick={onClick}
     className={`hover-line inline-flex items-baseline gap-1.5 pb-1 font-mono text-[11px] uppercase tracking-[0.22em] transition-colors duration-300 ${
       active
         ? 'is-active text-[var(--foreground)]'
@@ -190,11 +191,11 @@ return (
         </div>
       </div>
 
-      {/* List */}
+      {activeFilter === "all" && <FeaturedWork />}
       <div className="border-t border-[var(--hairline)]">
-        {filtered.map((project, i) => {
-          const idx = String(i + 1).padStart(2, '0');
-          const tot = String(total).padStart(2, '0');
+        {filtered.filter(p => activeFilter !== "all" || !featuredIds.includes(p.id)).map((project, i) => {
+          const idx = String(i + 1 + (activeFilter === "all" ? featuredIds.length : 0)).padStart(2, '0');
+          const tot = String(filtered.length).padStart(2, '0');
           return (
             <Link
               key={project.id}
@@ -246,7 +247,7 @@ return (
                       {idx}
                     </span>
                     <span className="absolute bottom-3 left-6 hidden font-mono text-[9px] uppercase tracking-[0.32em] text-[var(--foreground)]/40 lg:block">
-                      <span className="accent-diamond">✦</span> Preview
+                      <span className="accent-diamond">✦</span> {t.works.featured.preview}
                     </span>
                   </div>
                 </div>
@@ -305,7 +306,7 @@ return (
           </span>{' '}
           {t.works.section_label}
         </span>
-        <span>↗ index</span>
+        <span>↗ {t.works.featured.index}</span>
       </div>
     </div>
 
