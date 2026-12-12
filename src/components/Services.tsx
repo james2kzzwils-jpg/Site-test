@@ -1,6 +1,8 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useMediaQuery } from './useMediaQuery';
 import { useLanguage } from '@/i18n/LanguageContext';
 import AmbientParticles, { type HighlightRect } from './AmbientParticles';
 
@@ -20,36 +22,24 @@ function ServiceRow({
   index,
   isVisible,
   onHover,
-  audienceLabels,
 }: {
-  service: { number: string; title: string; description: string; bizDescription?: string; tools: string[]; price?: string };
+  service: ReturnType<typeof useLanguage>['t']['services']['items'][number];
   index: number;
   isVisible: boolean;
   onHover?: (el: HTMLElement | null) => void;
-  audienceLabels?: { tech: string; biz: string };
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
-  // Every row starts collapsed — the hover preview alone is enough of an
-  // invitation to click through.
+  const { t } = useLanguage();
+  const example = t.works.projects.find(project => project.id === service.exampleId);
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', true);
   const [open, setOpen] = useState(false);
-  // We mount the <video> the first time the panel opens and leave it
-  // mounted afterwards so re-opening is instant.
-  const [hasOpened, setHasOpened] = useState(false);
   const [hovering, setHovering] = useState(false);
   const previewRef = useRef<HTMLVideoElement>(null);
-
-  const handleToggle = useCallback(() => {
-    setOpen((prev) => {
-      const next = !prev;
-      if (next) setHasOpened(true);
-      return next;
-    });
-  }, []);
 
   const videoSrc = SERVICE_VIDEOS[service.number];
 
   // Hover preview: plays while the row is collapsed AND the pointer is inside.
-  const showPreview = !open && Boolean(videoSrc) && hovering;
+  const showPreview = !reduceMotion && !open && Boolean(videoSrc) && hovering;
 
   useEffect(() => {
     const el = previewRef.current;
@@ -80,7 +70,10 @@ function ServiceRow({
       }}
     >
       <button
-        onClick={handleToggle}
+        type="button"
+        aria-expanded={open}
+        aria-controls={`service-${service.number}`}
+        onClick={() => setOpen(value => !value)}
         className="relative flex w-full items-center gap-6 overflow-hidden border-t border-[var(--hairline)] py-9 pr-3 text-left lg:gap-14 lg:py-11 lg:pr-10"
         data-cursor="hover"
       >
@@ -144,37 +137,24 @@ function ServiceRow({
         </span>
       </button>
 
-      <div
-        className={`overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          open ? 'max-h-[640px] opacity-100' : 'max-h-0 opacity-0'
-        }`}
-      >
+      <div id={`service-${service.number}`} hidden={!open}>
         <div className="grid gap-10 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pl-[calc(2rem+5rem)]">
           <div className="flex flex-col gap-8">
-            {service.bizDescription && audienceLabels ? (
-              <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
-                <div>
-                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
-                    <span className="accent-diamond">◆</span> {audienceLabels.tech}
-                  </p>
-                  <p className="max-w-xl text-[15px] leading-[1.75] text-[var(--foreground)]/55">
-                    {service.description}
-                  </p>
+            <div className="border-l-2 border-[var(--accent)] pl-5">
+              <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">{t.services.result}</p>
+              <p className="text-lg leading-snug">{service.outcome}</p>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2">
+              {[
+                [t.services.audience_biz_label, service.bizDescription],
+                [t.services.audience_tech_label, service.description],
+              ].map(([label, description]) => (
+                <div key={label}>
+                  <p className="mb-2 font-mono text-[11px] uppercase tracking-widest">{label}</p>
+                  <p className="text-[15px] leading-relaxed text-white/70">{description}</p>
                 </div>
-                <div>
-                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/45">
-                    <span className="accent-diamond">◆</span> {audienceLabels.biz}
-                  </p>
-                  <p className="max-w-xl text-[15px] leading-[1.75] text-[var(--foreground)]/55">
-                    {service.bizDescription}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p className="max-w-xl text-[15px] leading-[1.75] text-[var(--foreground)]/55">
-                {service.description}
-              </p>
-            )}
+              ))}
+            </div>
             {/* Price echo inside the expanded panel — needed because the
                 inline pill on the title row is hidden on mobile widths,
                 and we still want a clear "from N ₽ / from $M" anchor on
@@ -194,17 +174,27 @@ function ServiceRow({
                 </span>
               ))}
             </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+              <a href="#contact" className="rounded-full bg-[var(--accent)] px-5 py-3 font-medium text-black hover:bg-white">{t.services.contact} →</a>
+              {example && (
+                <Link href={`/works/${example.id}`} className="py-2 underline underline-offset-4 hover:text-[var(--accent)]">
+                  {t.services.example} · {example.title}
+                </Link>
+              )}
+            </div>
           </div>
 
           {videoSrc ? (
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.02]">
-              {hasOpened ? (
+            <div className="relative aspect-[16/9] w-full self-start overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.02]">
+              {open ? (
                 <>
                   <video
                     key={videoSrc}
                     className="absolute inset-0 h-full w-full object-cover"
                     src={videoSrc}
-                    autoPlay
+                    controls
+                    poster={reduceMotion ? example?.cover : undefined}
+                    autoPlay={!reduceMotion}
                     loop
                     muted
                     playsInline
@@ -212,10 +202,6 @@ function ServiceRow({
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[var(--background)]/55 via-transparent to-transparent" />
                   <div className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-20 [background:repeating-linear-gradient(0deg,rgba(255,255,255,0.04)_0px,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_3px)]" />
-                  <span className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--foreground)]/55">
-                    <span className="text-[var(--accent)]">◆</span>{' '}
-                    {service.number} · Loop
-                  </span>
                 </>
               ) : null}
             </div>
@@ -291,11 +277,6 @@ export default function Services() {
               index={i}
               isVisible={shown}
               onHover={handleRowHover}
-              audienceLabels={
-                t.services.audience_tech_label
-                  ? { tech: t.services.audience_tech_label, biz: t.services.audience_biz_label }
-                  : undefined
-              }
             />
           ))}
           <div className="border-t border-[var(--hairline)]" />

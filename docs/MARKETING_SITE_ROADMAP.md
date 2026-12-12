@@ -9,7 +9,7 @@
 | 🟢 Проверено в коде | A, D. Позиционирование и кейсы | Hero называет автора и предлагает шоурил и старт проекта. В словарях есть шесть кейсов. Проверить понимание предложения за пять секунд с представителями выбранной аудитории. |
 | 🟡 Частично | A, B. Бренд и доверие | Название унифицировано в публичном тексте. Нужно выбрать основную аудиторию, согласовать фото и получить подтверждения результатов от клиентов. |
 | 🟡 Этапы 2.1–2.2 | C, D. Главная и портфолио | TrustStrip после Hero, три проекта на первом плане, три в списке. См. раздел 18. |
-| 🔵 Есть в других PR | E, F. Услуги и обращение | Проверить #64–69 и #71. В базе остаются проценты этапов и простой mailto. Перенести подтверждённые результаты этапов, FAQ и краткий бриф на двух языках. |
+| 🟡 Этап 2.3 | E, F. Услуги и обращение | Услуги и результаты этапов обновлены. Следующая задача — FAQ и краткий бриф на двух языках. |
 | 🟡 Частично | F. Запись | В этом PR календарь использует ссылку контактов, местную дату и проверку перед кликом. Свободные дни заданы вручную. Проверить реальное событие и слоты Calendly после перехода. |
 | 🟡 Частично | G. Движение | В этом PR сокращена площадь зерна, превью останавливается после движения. Проверить слои шоурила и нагрузку AmbientMoments при скрытом слое. |
 | 🟢 Проверено в коде PR | D. Список | Все работы выбранной категории доступны сразу. Проверить новые карточки при расширении каталога. |
@@ -165,7 +165,7 @@ Tasks:
 - [ ] define founder-presence visual strategy
 - [ ] add a professional portrait / controlled founder visual language
 - [ ] decide hero founder treatment: direct portrait, side profile, silhouette, or integrated background presence
-- [ ] rewrite About as a high-trust founder block
+- [x] rewrite About as a high-trust founder block
 - [ ] add concise trust signals: experience, education, specialism, geography, client context
 - [ ] remove low-premium trust signals if they are too tactical or too literal
 - [ ] review footer address: decide whether it implies "visit possible"; either remove full street address or replace with a clearer "Moscow / Remote" style line
@@ -204,7 +204,7 @@ Tasks:
 Goal: explain what can be hired and why it matters.
 
 Tasks:
-- [ ] rewrite services around outcomes, not only tools
+- [x] rewrite services around outcomes, not only tools
 - [ ] decide the 3 anchor service lines
 - [ ] clarify brand-facing value and studio-facing value separately
 - [ ] review whether public minimum pricing supports premium positioning
@@ -215,7 +215,7 @@ Goal: increase trust and make starting a project easier.
 
 Tasks:
 - [ ] simplify process if it feels too long for the homepage
-- [ ] replace abstract percentage signals with clearer deliverables if needed
+- [x] replace abstract percentage signals with clearer deliverables if needed
 - [ ] make About shorter, stronger, and more founder-led
 - [ ] turn Contact into a stronger conversion block
 - [ ] explain what happens after contact
@@ -309,8 +309,8 @@ It should not feel like influencer lifestyle content.
 - [x] add proof / trust strip after Hero
 - [ ] re-sequence homepage blocks
 - [x] define 3 flagship work stories
-- [ ] rewrite services around outcomes
-- [ ] rewrite About with founder presence
+- [x] rewrite services around outcomes
+- [x] rewrite About with founder presence
 - [ ] strengthen final CTA
 
 ### P1 — premium consistency fixes
@@ -480,4 +480,10 @@ The first strong marketing-site version is done when:
 - [x] Адаптированы идеи #59, #66, #72. После Hero вместо повторяющихся слоганов показаны факты о студии. Тексты первого экрана вынесены в словари EN/RU.
 - [x] Cosmos, Perfume и Hoodi показывают масштаб, предметную визуализацию и работу с тканью. Остальные работы доступны в списке. Фильтры охватывают все шесть кейсов.
 - [x] Короткие ролики без звука для Cosmos и Perfume созданы из 03.mp4 и vid-01.mp4. Загрузка при видимости от 35%, статичные обложки при reduced motion или Save-Data. У Hoodi остаётся исходный рендер.
-- [ ] Следующий этап — услуги и результат каждого шага в About. Сохранить текущие цены до отдельного решения.
+- [x] Следующий этап — услуги и результат каждого шага в About. Сохранить текущие цены до отдельного решения.
+
+## 19. Услуги, автор и процесс · этап 2.3
+
+- [x] Три услуги EN/RU с результатами, примерами работ и переходом к контактам. Цены сохранены. Срок 2–4 недели относится к анимации до 15 секунд.
+- [x] About связывает автора с проектами Hoodi и Cosmos. Пять этапов показывают, что получит клиент. Условия правок сохранены.
+- [ ] 2.4 — краткий бриф и FAQ. Уточнить, какие поля клиенту удобнее заполнить сразу.
