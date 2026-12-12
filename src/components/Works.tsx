@@ -57,11 +57,12 @@ return (
 );
 }
 
+const PREVIEW_MEDIA = '(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)';
+
 export default function Works() {
 const { t } = useLanguage();
 const [activeFilter, setActiveFilter] = useState<string>('all');
 const [highlight, setHighlight] = useState<HighlightRect | null>(null);
-const [showAll, setShowAll] = useState(false);
 const { ref, shown } = useReveal<HTMLElement>();
 
 // Floating cover preview (clan.team-style): a small thumbnail follows
@@ -70,21 +71,34 @@ const previewRef = useRef<HTMLDivElement>(null);
 const previewState = useRef({ x: 0, y: 0, tx: 0, ty: 0, visible: false });
 const [previewCover, setPreviewCover] = useState<string | null>(null);
 
+const previewFrame = useRef(0);
+function movePreview() {
+  const el = previewRef.current;
+  const s = previewState.current;
+  previewFrame.current = 0;
+  if (!el || !s.visible) return;
+  s.x += (s.tx - s.x) * 0.16;
+  s.y += (s.ty - s.y) * 0.16;
+  el.style.transform = `translate3d(${s.x + 28}px, ${s.y - 90}px, 0)`;
+  el.style.opacity = '1';
+  if (Math.hypot(s.tx - s.x, s.ty - s.y) > 0.5) {
+    previewFrame.current = requestAnimationFrame(movePreview);
+  }
+}
+
 useEffect(() => {
-  let raf = 0;
-  const loop = () => {
-    const el = previewRef.current;
-    const s = previewState.current;
-    if (el) {
-      s.x += (s.tx - s.x) * 0.16;
-      s.y += (s.ty - s.y) * 0.16;
-      el.style.transform = `translate3d(${(s.x + 28).toFixed(1)}px, ${(s.y - 90).toFixed(1)}px, 0)`;
-      el.style.opacity = s.visible ? '1' : '0';
-    }
-    raf = requestAnimationFrame(loop);
+  const media = window.matchMedia(PREVIEW_MEDIA);
+  const stop = () => {
+    cancelAnimationFrame(previewFrame.current);
+    previewFrame.current = 0;
+    previewState.current.visible = false;
+    if (previewRef.current) previewRef.current.style.opacity = '0';
   };
-  raf = requestAnimationFrame(loop);
-  return () => cancelAnimationFrame(raf);
+  media.addEventListener('change', stop);
+  return () => {
+    media.removeEventListener('change', stop);
+    stop();
+  };
 }, []);
 
 const total = t.works.projects.length;
@@ -121,7 +135,6 @@ const handleCardEnter = (e: React.MouseEvent<HTMLElement>) => {
 };
 const handleCardLeave = () => setHighlight(null);
 
-const visibleProjects = showAll ? filtered : filtered.slice(0, 5);
 
 return (
   <section
@@ -131,6 +144,7 @@ return (
     onMouseMove={(e) => {
       previewState.current.tx = e.clientX;
       previewState.current.ty = e.clientY;
+      if (previewState.current.visible && !previewFrame.current) movePreview();
     }}
   >
     <AmbientParticles highlight={highlight} count={260} seed={101} />
@@ -178,7 +192,7 @@ return (
 
       {/* List */}
       <div className="border-t border-[var(--hairline)]">
-        {visibleProjects.map((project, i) => {
+        {filtered.map((project, i) => {
           const idx = String(i + 1).padStart(2, '0');
           const tot = String(total).padStart(2, '0');
           return (
@@ -191,12 +205,16 @@ return (
               style={{ transitionDelay: `${120 + i * 90}ms` }}
               onMouseEnter={(e) => {
                 handleCardEnter(e);
-                setPreviewCover(project.cover ?? null);
-                previewState.current.visible = Boolean(project.cover);
+                if (!project.cover || !window.matchMedia(PREVIEW_MEDIA).matches) return;
+                setPreviewCover(project.cover);
+                const x = e.clientX, y = e.clientY;
+                previewState.current = { x, y, tx: x, ty: y, visible: true };
+                if (!previewFrame.current) movePreview();
               }}
               onMouseLeave={() => {
                 handleCardLeave();
                 previewState.current.visible = false;
+                if (previewRef.current) previewRef.current.style.opacity = '0';
               }}
               data-cursor="view"
               data-cursor-label={t.works.view_project}
@@ -278,21 +296,6 @@ return (
           );
         })}
       </div>
-
-      {filtered.length > 5 && (
-        <button
-          onClick={() => setShowAll((s) => !s)}
-          className="group flex w-full items-center justify-center gap-3 border-b border-[var(--hairline)] py-6 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45 transition-colors duration-300 hover:bg-[var(--foreground)]/[0.015] hover:text-[var(--foreground)]/70"
-          data-cursor="hover"
-        >
-          <span className="accent-diamond transition-transform duration-300 group-hover:rotate-90">
-            ✦
-          </span>
-          {showAll
-            ? 'Show less'
-            : `Show all (${String(filtered.length).padStart(2, '0')})`}
-        </button>
-      )}
 
       {/* Bottom meta */}
       <div className="mt-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/35">

@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { schedule, isDateFree, isPast } from '@/lib/schedule';
+import { schedule, isDateFree, localDay, bookingUrl } from '@/lib/schedule';
 
 /**
  * Interactive availability calendar.
@@ -34,7 +34,19 @@ function getMonthDays(year: number, month: number): Date[] {
   return days;
 }
 
-function MonthGrid({ year, month, isRu }: { year: number; month: number; isRu: boolean }) {
+function subscribeDay(refresh: () => void) {
+  const timer = window.setInterval(refresh, 30_000);
+  document.addEventListener('visibilitychange', refresh);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', refresh);
+  };
+}
+
+function MonthGrid({ year, month, isRu, dayKey }: {
+  year: number; month: number; isRu: boolean; dayKey: string;
+}) {
+  const { t } = useLanguage();
   const days = useMemo(() => getMonthDays(year, month), [year, month]);
   const dayNames = isRu ? DAY_NAMES_RU : DAY_NAMES_EN;
   const monthNames = isRu ? MONTH_NAMES_RU : MONTH_NAMES_EN;
@@ -67,11 +79,10 @@ function MonthGrid({ year, month, isRu }: { year: number; month: number; isRu: b
           <span key={`blank-${i}`} />
         ))}
         {days.map((date) => {
-          const past = isPast(date);
+          const key = localDay(date);
+          const past = key < dayKey;
           const free = !past && isDateFree(date);
-          const today =
-            date.toISOString().slice(0, 10) ===
-            new Date().toISOString().slice(0, 10);
+          const today = key === dayKey;
 
           return (
             <button
@@ -79,13 +90,8 @@ function MonthGrid({ year, month, isRu }: { year: number; month: number; isRu: b
               type="button"
               disabled={past || !free}
               onClick={() => {
-                if (free) {
-                  const dateStr = date.toISOString().slice(0, 10);
-                  window.open(
-                    `${schedule.calendlyUrl}?date=${dateStr}`,
-                    '_blank',
-                  );
-                }
+                const url = bookingUrl(t.contact.info.calendly, date);
+                if (url) window.open(url, '_blank', 'noopener,noreferrer');
               }}
               className={`relative flex h-8 w-full items-center justify-center rounded-sm font-mono text-[11px] transition-all duration-200 ${
                 past
@@ -115,15 +121,18 @@ export default function ScheduleCalendar() {
   const { t, locale } = useLanguage();
   const isRu = locale === 'ru';
 
+  // A static build cannot know the visitor's current month or time zone.
+  const dayKey = useSyncExternalStore(subscribeDay, () => localDay(new Date()), () => '');
   const months = useMemo(() => {
-    const now = new Date();
+    if (!dayKey) return [];
+    const now = new Date(dayKey + 'T12:00:00');
     const result: { year: number; month: number }[] = [];
     for (let i = 0; i <= schedule.monthsAhead; i++) {
       const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
       result.push({ year: d.getFullYear(), month: d.getMonth() });
     }
     return result;
-  }, []);
+  }, [dayKey]);
 
   const scheduleT = (t as unknown as Record<string, Record<string, string>>).schedule;
 
@@ -143,8 +152,9 @@ export default function ScheduleCalendar() {
         </p>
 
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {!dayKey && <div className="h-72 sm:col-span-2 lg:col-span-3" aria-hidden="true" />}
           {months.map(({ year, month }) => (
-            <MonthGrid key={`${year}-${month}`} year={year} month={month} isRu={isRu} />
+            <MonthGrid key={`${year}-${month}`} year={year} month={month} isRu={isRu} dayKey={dayKey} />
           ))}
         </div>
 

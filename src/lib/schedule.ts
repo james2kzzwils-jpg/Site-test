@@ -9,8 +9,6 @@
  *
  * extraFreeDates: array of specific ISO date strings that mark a normally-busy
  * day as free.
- *
- * calendlyUrl: link to Calendly booking page.
  */
 
 export const schedule = {
@@ -23,16 +21,13 @@ export const schedule = {
   /** Specific dates that are free even if they fall on a busy day */
   extraFreeDates: [] as string[], // e.g. ['2026-07-22']
 
-  /** Calendly booking URL */
-  calendlyUrl: 'https://calendly.com/aepov',
-
   /** How many months to show (current + next N) */
   monthsAhead: 2,
 };
 
 /** Check if a given date is available */
 export function isDateFree(date: Date): boolean {
-  const dateStr = date.toISOString().slice(0, 10);
+  const dateStr = localDay(date);
   const day = date.getDay();
 
   // Explicit overrides take priority
@@ -43,9 +38,16 @@ export function isDateFree(date: Date): boolean {
   return schedule.freeDays.includes(day);
 }
 
-/** Check if a date is in the past */
-export function isPast(date: Date): boolean {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return date < today;
+// Calendar cells represent local dates. UTC serialization can shift them by a day.
+export function localDay(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function bookingUrl(base: string, date: Date, now = new Date()): string | null {
+  if (localDay(date) < localDay(now) || !isDateFree(date)) return null;
+  const url = new URL(base);
+  url.searchParams.set('date', localDay(date));
+  return url.href;
 }

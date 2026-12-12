@@ -29,7 +29,7 @@ This file is the working execution plan for the portal. Completed items are stru
 
 ## 2. Built and in active rollout / review
 
-- [ ] Project activity feed on admin project pages
+- [x] Project activity feed on admin project pages — loadProjectActivity present in d38894d. Live data still needs migration and production verification.
 - [ ] End-to-end verification of the new public-origin auth flow on production
 - [ ] Manual Supabase application of `supabase/migrations/0008_portal_events.sql`
 
