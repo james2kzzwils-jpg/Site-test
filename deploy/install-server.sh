@@ -20,7 +20,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 echo "[1/4] apt update + base packages"
 apt-get update
-apt-get install -y curl ca-certificates gnupg lsb-release git build-essential
+apt-get install -y curl ca-certificates gnupg lsb-release git build-essential ffmpeg
 
 echo "[2/4] Node 20 via NodeSource"
 if ! command -v node >/dev/null || [[ "$(node -v | sed 's/v//' | cut -d. -f1)" -lt 20 ]]; then

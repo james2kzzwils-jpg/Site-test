@@ -361,13 +361,28 @@ export default function AmbientMoments() {
         }
       }
 
-      raf = requestAnimationFrame(loop);
+      raf = belowHero || layerAlpha > 0.01 ? requestAnimationFrame(loop) : 0;
     };
 
-    raf = requestAnimationFrame(loop);
+    const syncPlayback = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf && (layerAlpha > 0.01 || window.scrollY > window.innerHeight * 0.6)) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    window.addEventListener('scroll', syncPlayback, { passive: true });
+    window.addEventListener('resize', syncPlayback);
+    document.addEventListener('visibilitychange', syncPlayback);
+    syncPlayback();
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', syncPlayback);
+      window.removeEventListener('resize', syncPlayback);
+      document.removeEventListener('visibilitychange', syncPlayback);
       window.removeEventListener('resize', sync);
       window.removeEventListener('mousemove', onMouseMove);
     };

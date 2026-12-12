@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import GalleryVideo from './GalleryVideo';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import Marquee from '@/components/Marquee';
@@ -43,32 +44,6 @@ function PlatformBadge({
   );
 }
 
-/** Bento text card — index + label + body */
-function BentoText({
-  idx,
-  label,
-  body,
-  className = '',
-}: {
-  idx: string;
-  label: string;
-  body: string;
-  className?: string;
-}) {
-  return (
-    <article
-      className={`flex flex-col justify-between gap-10 rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012] p-8 lg:p-10 ${className}`}
-    >
-      <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-        <span className="text-[var(--accent)]">({idx})</span> {label}
-      </p>
-      <p className="text-[clamp(1.05rem,1.3vw,1.25rem)] leading-[1.55] text-[var(--foreground)]/82">
-        {body}
-      </p>
-    </article>
-  );
-}
-
 /**
  * Bento visual cell — empty grid placeholder by default; when `src` is
  * provided it renders an actual image/video filling the cell with a
@@ -99,15 +74,7 @@ function BentoVisual({
       {hasMedia ? (
         <>
           {isVideo ? (
-            <video
-              className="absolute inset-0 h-full w-full object-cover"
-              src={src}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-            />
+            <GalleryVideo className="absolute inset-0 h-full w-full object-cover" src={src} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -202,15 +169,7 @@ function BentoGallery({
                 className={`relative overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012] ${cell.cls} ${cell.aspect}`}
               >
                 {isVideo ? (
-                  <video
-                    className="block h-full w-full object-cover"
-                    src={src}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="metadata"
-                  />
+                  <GalleryVideo className="block h-full w-full object-cover" src={src} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -272,15 +231,7 @@ function ProjectGallery({
                 className="relative overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012]"
               >
                 {isVideo ? (
-                  <video
-                    className="block h-auto w-full"
-                    src={src}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="metadata"
-                  />
+                  <GalleryVideo className="block h-auto w-full" src={src} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

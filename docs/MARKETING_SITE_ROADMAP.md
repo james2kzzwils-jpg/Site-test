@@ -230,7 +230,7 @@ Tasks:
 - [ ] define still image fallback strategy
 - [ ] define mobile-safe motion strategy
 - [ ] only then prototype premium motion enhancements
-- [ ] showreel modal desktop layout: ensure the desktop view is not using the mobile layout (increase viewport usage so details read)
+- [x] Responsive showreel sizing (section 21).
 
 ### Workstream H — case pages (UX, media, proof)
 Goal: make case pages read like a premium editorial story with clear proof.
@@ -322,7 +322,7 @@ It should not feel like influencer lifestyle content.
 ### P1.5 — media + UX fixes (from owner review, 2026-07-24)
 - [ ] motion-cases quality pass (cropping, questionable frames, consistency)
 - [ ] Metalplace: QR → remove or add a direct clickable link next to it
-- [ ] showreel desktop layout: not mobile-sized on desktop
+- [x] Увеличена ширина панели на высоких экранах с ограничением по ширине и высоте окна.
 - [ ] image quality audit: improve desktop sharpness (srcset/sizes/compression/original assets)
 - [ ] calendly: fix past days showing as available
 - [x] Works показывает все проекты выбранной категории сразу.
@@ -401,12 +401,10 @@ The first strong marketing-site version is done when:
 ---
 
 ## 12. Задачи от дизайн-ревьюера — видеофайл шоурила (добавлено 2026-07-17)
+- [x] Веб-копия и постер создаются при сборке. См. раздел 21.
 
 Контекст: анимация появления шоурила «из частиц» (панель появляется справа — в пустой половине хиро-композиции), мгновенный muted-автостарт, кнопка вкл/выкл звука и акцентный прогресс-бар уже реализованы в коде (`src/components/ShowreelModal.tsx`, `Scene3D.tsx`, `Hero.tsx`). Остались задачи по самому видеофайлу — без них шоурил грузится медленно:
 
-- [ ] Пережать `public/showreel/Andrey Epov Showreel.mp4` (сейчас **45,5 МБ**) до ~6–10 МБ: H.264, 1080×1920, CRF 22–24, `-movflags +faststart`, аудио AAC 128k. Пример: `ffmpeg -i "Andrey Epov Showreel.mp4" -c:v libx264 -crf 23 -preset slow -vf scale=1080:-2 -movflags +faststart -c:a aac -b:a 128k showreel.mp4`
-- [ ] Положить результат как `public/showreel/showreel.mp4`, обновить константу `SHOWREEL_SRC` в `src/components/ShowreelModal.tsx` (там стоит TODO-комментарий) и удалить старый 45-МБ файл из репозитория.
-- [ ] Экспортировать постер-кадр (яркий кадр рила, JPEG ~100–150 КБ, 1080×1920) как `public/showreel/poster.jpg` и добавить `poster="/showreel/poster.jpg"` на `<video>` в `ShowreelModal.tsx`, чтобы красивый кадр был виден мгновенно ещё до загрузки видео.
 - [ ] Проверить на деплое: клик по «Watch Showreel» → частицы стягиваются вправо и панель «рождается» из них в пустой правой части экрана; видео стартует сразу без звука; кнопка звука включает аудио; Esc / крестик / клик по фону закрывают, и частицы возвращаются в обычный режим.
 
 ---
@@ -445,7 +443,7 @@ The first strong marketing-site version is done when:
 Новые задачи для верстальщика (AmbientMoments):
 
 - [ ] `src/components/AmbientMoments.tsx`: слой смонтирован как `fixed inset-0 z-[30]` ПОВЕРХ контента страницы, хотя по замыслу (комментарий компонента) это «пространство за стеклом». Пыль на альфе 0.05–0.19 малозаметна, но акцентные события рисуются прямо поверх текста секций: lime-шар — альфа до 0.65 с glow (`shadowBlur: 10`), фрагменты ◆ — до 0.45. Убрать конфликт с читаемостью premium-типографики: либо приглушить события до уровня пыли, либо не спавнить их в зоне текстовых колонок, либо опустить слой под контент (z-index ниже секций) — вариант согласовать с макетом Figma.
-- [ ] `src/components/AmbientMoments.tsx`: rAF-цикл работает постоянно, в том числе на первом экране, где слой невидим (`layerAlpha → 0`), — `clearRect` и прокачка кадров идут параллельно тяжёлой WebGL-сцене хиро. Останавливать цикл полностью, пока `scrollY < 0.6 × innerHeight` (перезапуск по scroll-порогу или IntersectionObserver), чтобы декоративный слой не тратил бюджет кадра на хиро.
+- [x] AmbientMoments останавливается после затухания на первом экране и при скрытии вкладки.
 
 ---
 
@@ -493,3 +491,19 @@ The first strong marketing-site version is done when:
 - [x] Форма EN/RU в разделе контактов. Имя, почта и описание обязательны. Бюджет и срок добавляются к сообщению. Прямые каналы связи сохранены.
 - [x] Ответ об успехе только после сохранения в contact_messages. При ошибке введённые данные остаются в открытой форме. FAQ содержит ссылку на бриф и ориентиры цен.
 - [ ] До публикации проверить доступность таблицы из миграции 0004 и переменные Supabase на хостинге. После публикации проверить получение тестовой заявки в кабинете. Отдельно проверить уведомления Resend, если они включены.
+
+## 21. Видео и анимация · этап 2.5
+
+- [x] При npm run build скрипт scripts/prepare-showreel.mjs создаёт MP4 с faststart и JPEG-постер. В локальной сборке размер видео уменьшился с 45 583 795 до 9 225 264 байт. Сохранены 1080×1920, 30 fps, звук AAC и 34,8 с видео. Исходник остаётся резервным вариантом.
+- [x] В галереях загрузка начинается при появлении ролика, при уходе за экран воспроизведение останавливается. Для reduced motion и Save-Data доступны ручные элементы управления.
+- [x] Главная при reduced motion не монтирует сцену Three.js. На экранах до 767 px ограничен DPR. Вне первого экрана приостанавливается WebGL, а поверх первого экрана после затухания останавливается AmbientMoments.
+
+Локальный Chromium, ширина 390 px, DPR 2, без прокрутки, первые четыре секунды после DOMContentLoaded. Число уникальных MP4 в сетевых запросах до и после изменений.
+
+| Страница | До | После |
+|---|---:|---:|
+| / | 1 | 0 |
+| /works/thyname-animation | 7 | 0 |
+| /works/cosmos | 2 | 0 |
+
+- [ ] Проверить FFmpeg на сервере, доступность файлов web-*.mp4 и web-*.jpg после деплоя, качество и плавность на реальных устройствах. Измерить Core Web Vitals отдельно.

@@ -127,6 +127,8 @@ chmod 600 .env.local
 
 ### 1.5 Build & run
 
+Install FFmpeg with libx264 on the build host (Ubuntu: `sudo apt-get install ffmpeg`). Run `npm run build` to generate the versioned web reel and poster in `public/showreel`. Deploy those files alongside the Next build. Rebuilds reuse the same files until the original or encoder settings change. If FFmpeg is unavailable, the build logs a warning and uses the original on click. Direct `next build` also uses the original.
+
 ```bash
 cd /opt/epov/site
 npm ci

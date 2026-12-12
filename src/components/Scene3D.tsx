@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useRef } from 'react';
+import { Suspense, useRef, useEffect, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useMediaQuery } from './useMediaQuery';
@@ -561,31 +561,37 @@ export default function Scene3D({
 }: {
   reelOpen?: boolean;
 }) {
-  // SSR-safe: returns `false` during SSR, real value on client.
-  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', false);
-  const supportsCanvas = useMediaQuery('all', true); // proxy for client mount
-
-  if (!supportsCanvas || reduce) {
-    return (
-      <div
-        className="absolute inset-0 z-0 flex items-center justify-end pr-[10vw]"
-        aria-hidden="true"
-      >
-        <div className="h-[42vmin] w-[42vmin] rounded-full border border-[var(--foreground)]/10" />
-      </div>
-    );
-  }
+  const mobile = useMediaQuery('(max-width: 767px)');
+  const container = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(true);
+  useEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    let visible = true;
+    const sync = () => setActive(visible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(node);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
 
   return (
-    <div className="absolute inset-0 z-0">
+    <div ref={container} className="absolute inset-0 z-0">
       <Canvas
+        frameloop={active ? 'always' : 'never'}
         camera={{ position: [0, 0, 6], fov: 55 }}
         gl={{
           antialias: true,
           alpha: true,
           powerPreference: 'low-power',
         }}
-        dpr={[1, 1.5]}
+        dpr={mobile ? 1 : [1, 1.5]}
         style={{ background: 'transparent' }}
       >
         <Suspense fallback={null}>
