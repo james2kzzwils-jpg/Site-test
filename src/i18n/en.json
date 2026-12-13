@@ -20,20 +20,20 @@
     "label": "Looooading"
   },
   "hero": {
-    "kicker": "Founder-Led Creative Lab",
+    "kicker": "Andrey Epov · 3D Artist",
     "title_line1": "Giving Form",
     "title_line2": "to the Invisible",
-    "subtitle": "I’m Andrey Epov. I create CGI for product launches, simulate fabrics and design motion graphics for large-scale displays.",
+    "subtitle": "I create CGI for product launches, simulate fabrics and design motion graphics for large-scale displays.",
     "cta_works": "Projects",
     "cta_contact": "Start a Project",
     "scroll": "Scroll to selected work",
     "click_hold": "Click & Hold",
     "discover": "Discover",
     "cta_showreel": "Watch Showreel",
-    "selected_work": "Selected Work"
+    "selected_work": "Projects & process"
   },
   "trust": {
-    "aria_label": "Studio facts",
+    "aria_label": "How I work",
     "items": [
       {
         "value": "Andrey Epov",
@@ -48,8 +48,8 @@
         "label": "Simulation and 3D animation"
       },
       {
-        "value": "Moscow",
-        "label": "Remote worldwide · EN / RU"
+        "value": "EN / RU",
+        "label": "Working worldwide"
       }
     ]
   },
@@ -547,7 +547,7 @@
     "title": "About",
     "philosophy_label": "Founder of Epov Creative Labs",
     "philosophy_title": "Andrey Epov",
-    "philosophy_text": "I’m a 3D artist based in Moscow, working with brands and studios worldwide. For Hoodi, I recreated the folds of a garment from a photograph. For a Moscow pavilion, I animated a sky above visitors. I lead each project myself, from our first conversation to the final review.",
+    "philosophy_text": "I create 3D animation for brands and studios worldwide. For Hoodi, I recreated fabric folds from a single photograph. For a Moscow pavilion, I designed the motion of stars above the audience. I lead each project personally, from our first conversation to the final film.",
     "approach_label": "Process",
     "approach_title": "How we work",
     "deliverable_label": "You receive",
@@ -691,7 +691,7 @@
   "faq": {
     "section_label": "FAQ",
     "title": "Questions Clients Ask",
-    "subtitle": "Straight answers on cost, timelines, the process and how we'd work together — for brands, founders and studios.",
+    "subtitle": "Pricing, timelines and process.",
     "items": [
       {
         "q": "How do I start a project?",
@@ -707,7 +707,7 @@
       },
       {
         "q": "How do we control the process if I don't know 3D?",
-        "a": "We work in transparent stages: 1. Visual References → 2. Gray animation draft (Animatic) → 3. Final Render. You approve every step, ensuring no surprises at the end."
+        "a": "We review the brief and budget, then choose a style from visual references. A rough cut lets you judge movement and pacing. Still frames show the lighting and materials. Finally, we check the finished film and its delivery formats. You can give feedback in everyday language."
       },
       {
         "q": "Why use Blender/Houdini instead of Cinema 4D?",
@@ -719,7 +719,7 @@
       },
       {
         "q": "Do you work with studios and agencies?",
-        "a": "Yes. I join studio and agency teams as extra experienced hands — lighting, rendering and especially the complex effects and simulations (cloth, liquids, smoke, particles) that need a dedicated specialist."
+        "a": "Yes. I can lead the full project or join your team for lighting, rendering or simulations of fabric, liquids, smoke and particles."
       },
       {
         "q": "Do you combine AI with CG?",

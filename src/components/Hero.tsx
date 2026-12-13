@@ -97,15 +97,10 @@ export default function Hero() {
       {/* Top gradient that fades the 3D toward the type */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/30 to-[#050505]" />
 
-      {/* Side meta — left vertical "Click & Hold" / right vertical scroll cue */}
+      {/* Side meta — left vertical "Click & Hold" */}
       <div className="pointer-events-none absolute inset-y-0 left-4 hidden items-center sm:flex">
         <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--foreground)]/55 [writing-mode:vertical-rl]">
           {t.hero.click_hold}
-        </span>
-      </div>
-      <div className="pointer-events-none absolute inset-y-0 right-4 hidden items-center sm:flex">
-        <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--foreground)]/55 [writing-mode:vertical-rl]">
-          {selectedWorkLabel}
         </span>
       </div>
 
