@@ -27,6 +27,16 @@ export default function GalleryVideo({ src, className }: { src: string; classNam
       if (motion.matches || connection?.saveData || pausedByViewer) return;
       video.play().catch(() => { /* Native controls remain available. */ });
     };
+    // Keep the inline poster until the clip reaches the viewport.
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || document.hidden || motion.matches || connection?.saveData) return;
+      nearby.disconnect();
+      if (!video.hasAttribute('src')) {
+        video.preload = 'metadata';
+        video.src = src;
+      }
+    }, { rootMargin: '480px 0px' });
+    nearby.observe(video);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
@@ -41,12 +51,14 @@ export default function GalleryVideo({ src, className }: { src: string; classNam
     document.addEventListener('visibilitychange', sync);
     motion.addEventListener('change', preferenceChanged);
     return () => {
+      nearby.disconnect();
       observer.disconnect();
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', preferenceChanged);
       video.removeEventListener('pause', pause);
       video.removeEventListener('play', play);
       video.pause();
+      video.preload = 'none';
       video.removeAttribute('src');
       video.load();
     };
