@@ -1,0 +1,57 @@
+.portal-shell {
+  cursor: auto;
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+}
+.portal-shell :is(a, button, summary, select, input[type='checkbox']) {
+  cursor: pointer;
+}
+.portal-shell button:disabled {
+  cursor: not-allowed;
+}
+.portal-shell :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.portal-shell :is(input, textarea, select, fieldset, form, li, section, div) {
+  min-width: 0;
+}
+.portal-shell :is(input, textarea, select) {
+  max-width: 100%;
+}
+.portal-shell [id] {
+  scroll-margin-top: 1rem;
+}
+.portal-shell li:target {
+  border-color: var(--accent);
+}
+.portal-shell summary {
+  touch-action: manipulation;
+}
+.portal-shell option {
+  background: var(--background);
+}
+@media (max-width: 767px) {
+  .portal-shell :is(input:not([type='checkbox']), textarea, select) {
+    font-size: 16px;
+  }
+  .portal-shell :is(button, summary) {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes portal-check {
+    from {
+      transform: scale(0.8);
+    }
+    55% {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  .portal-shell .stage-confirmed {
+    animation: portal-check 0.48s ease-out both;
+  }
+}

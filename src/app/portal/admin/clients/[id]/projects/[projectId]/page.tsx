@@ -1,3 +1,5 @@
+import Statement from '@/app/portal/_shared/Statement';
+import StageWorkspace, { loadStageWorkspace } from '@/app/portal/_shared/StageWorkspace';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -235,8 +237,9 @@ function projectHealthCard(args: {
 }
 
 export default async function AdminProjectDetailPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{statement?:string;transition?:string}>;
   params: Promise<ProjectDetailParams>;
 }) {
   const { id, projectId } = await params;
@@ -281,7 +284,9 @@ export default async function AdminProjectDetailPage({
 
   const stages = (stagesRaw ?? []) as StageRow[];
   const projectStatus = project.status as ProjectStatus;
-  const threadsByStage = await loadProjectThreads(project.id);
+  const [threadsByStage, workspace] = await Promise.all([
+    loadProjectThreads(project.id),loadStageWorkspace(stages.map(stage => stage.id))
+  ]);
   const activity = await loadProjectActivity({
     supabase,
     projectId: project.id,
@@ -389,22 +394,22 @@ export default async function AdminProjectDetailPage({
       : 'The project is already wrapped. You only need to step back if work must be reopened.'
     : currentStage.state === 'pending'
       ? locale === 'ru'
-        ? 'Когда текущий deliverable готов, одним действием отправь этап клиенту на review. Если нужно, можно быстро прыгнуть вперёд или назад по pipeline.'
+        ? 'Проверьте материалы и отправьте этап клиенту на согласование.'
         : 'Once the current deliverable is ready, send the stage to the client for review in one step. You can also jump backward or forward in the pipeline if needed.'
       : currentStage.state === 'in_review'
         ? locale === 'ru'
-          ? 'Сейчас мяч у клиента. Админу не нужно открывать лишние блоки: отсюда можно быстро вернуть этап в работу или зафиксировать, что пошли правки.'
+          ? 'Клиент проверяет материалы. Если нужно что-то изменить, верните этап в работу.'
           : 'The ball is with the client right now. From here the admin can quickly pull the stage back into production or mark that revision work started.'
         : currentStage.state === 'changes_requested'
           ? locale === 'ru'
-            ? 'Клиент уже дал feedback. Когда команда снова собирает deliverable, верни этап в studio work или сразу повторно отправь на review.'
+            ? 'Внесите правки и отправьте обновлённую версию на согласование.'
             : 'The client already left feedback. Once the team starts iterating again, move the stage back into studio work or resend it for review right away.'
           : currentStage.state === 'client_approved'
             ? locale === 'ru'
-              ? `Осталось только подтвердить handoff и перевести проект в ${nextStage?.title ?? 'следующий этап'}.`
+              ? 'Проверьте оплату и подтвердите переход дальше.'
               : `All that remains is confirming the handoff and moving the project into ${nextStage?.title ?? 'the next stage'}.`
             : locale === 'ru'
-              ? 'Текущий этап уже отмечен как approved. Можно сразу перевести проект дальше.'
+              ? 'Этап закрыт. Можно перейти дальше.'
               : 'The current stage is already marked approved. You can move the project forward immediately.';
 
   const deliveryCardValue = project.due_date
@@ -473,6 +478,9 @@ export default async function AdminProjectDetailPage({
       </div>
 
       <StageStepper stages={stages} projectStatus={projectStatus} />
+      {(await searchParams).transition==='stale'&&<p role="alert" className="text-[var(--accent)]">{locale==='ru'?'Этап не изменён. Проверьте текущее состояние.':'Stage not changed. Check its current status.'}</p>}
+      <Statement id={project.id} ru={locale==='ru'} stages={stages} threads={threadsByStage} currency={selectedCurrency}
+        canShare={projectStatus==='final'||projectStatus==='archived'} result={(await searchParams).statement} />
 
       <section className="mb-12">
         <div className="mb-4 flex items-end justify-between gap-4">
@@ -482,7 +490,7 @@ export default async function AdminProjectDetailPage({
             </h2>
             <p className="mt-2 max-w-3xl text-[13px] leading-[1.7] text-[var(--foreground)]/55">
               {locale === 'ru'
-                ? 'Короткий operational-срез перед stage actions: где прямо сейчас нужен фокус, что не прочитано и есть ли риск по сроку.'
+                ? 'Откройте карточку, чтобы посмотреть события проекта.'
                 : 'A quick operational slice before touching stage actions: where focus is needed right now, what is still unread, and whether the timeline is drifting.'}
             </p>
           </div>
@@ -502,7 +510,7 @@ export default async function AdminProjectDetailPage({
             tone: projectNeedsAttention > 0 ? 'accent' : 'default',
             caption:
               locale === 'ru'
-                ? 'Комментарий клиента, новые правки и review-сигналы, где студии нужно реагировать.'
+                ? 'Вопросы, правки и решения клиента.'
                 : 'Client comments, revision signals, and review events where the studio needs to act.',
           })}
           {projectHealthCard({
@@ -520,7 +528,7 @@ export default async function AdminProjectDetailPage({
             href: `${projectInboxBase}&filter=approvals`,
             caption:
               locale === 'ru'
-                ? 'Полезно, когда нужно быстро проверить review-stage или клиентский approve.'
+                ? 'Согласования и ответы клиента.'
                 : 'Useful when you want a quick pass over review-stage work and client sign-off signals.',
           })}
           {projectHealthCard({
@@ -626,7 +634,7 @@ export default async function AdminProjectDetailPage({
                 </span>
                 <span className="text-[12px] leading-[1.6] text-[var(--foreground)]/55">
                   {locale === 'ru'
-                    ? 'Полезно, если review ушёл слишком рано или нужно быстро доработать результат.'
+                    ? 'Вернуть этап в работу до ответа клиента.'
                     : 'Useful if review went out too early or the team needs to tighten the deliverable first.'}
                 </span>
               </button>
@@ -648,7 +656,7 @@ export default async function AdminProjectDetailPage({
                 </span>
                 <span className="text-[12px] leading-[1.6] text-[var(--foreground)]/55">
                   {locale === 'ru'
-                    ? 'Если feedback уже пришёл вне портала, можно сразу перевести этап в режим правок.'
+                    ? 'Зафиксировать правки, полученные вне портала.'
                     : 'If feedback already arrived outside the portal, move the stage straight into revisions.'}
                 </span>
               </button>
@@ -670,7 +678,7 @@ export default async function AdminProjectDetailPage({
                 </span>
                 <span className="text-[12px] leading-[1.6] text-[var(--background)]/85">
                   {locale === 'ru'
-                    ? 'Основной сценарий после client feedback — команда снова берёт этап в производство.'
+                    ? 'Начать работу над правками клиента.'
                     : 'This is the default move after client feedback — the team takes the stage back into production.'}
                 </span>
               </button>
@@ -701,6 +709,7 @@ export default async function AdminProjectDetailPage({
 
           {currentStage?.state === 'client_approved' ? (
             <form action={confirmAndAdvanceAction}>
+              <input type="hidden" name="expected" value={projectStatus}/>
               <input type="hidden" name="client_id" value={id} />
               <input type="hidden" name="project_id" value={project.id} />
               <button
@@ -718,7 +727,7 @@ export default async function AdminProjectDetailPage({
                 </span>
                 <span className="text-[12px] leading-[1.6] text-[var(--background)]/85">
                   {locale === 'ru'
-                    ? 'Самый быстрый путь после client approval: зафиксировать handoff и перевести проект дальше.'
+                    ? 'Закрыть согласованный этап и перейти к следующему.'
                     : 'The fastest move after client approval: lock the handoff and move the project forward.'}
                 </span>
               </button>
@@ -740,7 +749,7 @@ export default async function AdminProjectDetailPage({
                 </span>
                 <span className="text-[12px] leading-[1.6] text-[var(--foreground)]/55">
                   {locale === 'ru'
-                    ? 'Если после approval всплыл новый контекст, этап можно быстро вернуть команде.'
+                    ? 'Вернуть этап в работу после согласования.'
                     : 'If new context appears after approval, the stage can be handed back to the team immediately.'}
                 </span>
               </button>
@@ -749,6 +758,7 @@ export default async function AdminProjectDetailPage({
 
           {currentStage?.state === 'approved' ? (
             <form action={advanceStageAction}>
+              <input type="hidden" name="expected" value={projectStatus}/>
               <input type="hidden" name="client_id" value={id} />
               <input type="hidden" name="project_id" value={project.id} />
               <button
@@ -819,7 +829,10 @@ export default async function AdminProjectDetailPage({
             </form>
           ) : null}
 
-          <form action={resetProjectAction}>
+          <details className="border border-[var(--hairline)] p-4">
+          <summary className="cursor-pointer text-sm">{t('progress.reset')}</summary>
+          <form className="mt-3" action={resetProjectAction}>
+            <label className="mb-3 flex gap-2 text-sm"><input type="checkbox" required name="confirmed"/>{locale==='ru'?'Сбросить статусы всех этапов':'Reset all stage statuses'}</label>
             <input type="hidden" name="client_id" value={id} />
             <input type="hidden" name="project_id" value={project.id} />
             <button
@@ -831,11 +844,11 @@ export default async function AdminProjectDetailPage({
               </span>
               <span className="text-[12px] leading-[1.6] text-[var(--foreground)]/55">
                 {locale === 'ru'
-                  ? 'Полный reset проекта обратно в Discovery, если нужно переоткрыть весь flow.'
+                  ? 'Все статусы этапов будут сброшены. Переписка сохранится.'
                   : 'Full project reset back to Discovery if the whole workflow has to be reopened.'}
               </span>
             </button>
-          </form>
+          </form></details>
         </div>
       </section>
 
@@ -1097,7 +1110,7 @@ export default async function AdminProjectDetailPage({
               why. Server action mirrors the same guard. */}
           {(() => {
             const canPublish =
-              projectStatus === 'final' || projectStatus === 'archived';
+              (projectStatus === 'final' || projectStatus === 'archived') && (!project.nda_until || project.nda_until <= today);
             return (
               <form
                 action={togglePublishAction}
@@ -1115,7 +1128,7 @@ export default async function AdminProjectDetailPage({
                 </p>
                 {!canPublish ? (
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
-                    {t('portfolio.lockedHint')}
+                    {project.nda_until && project.nda_until > today ? (locale === 'ru' ? 'Публикация закрыта действующим NDA.' : 'An active NDA prevents publication.') : t('portfolio.lockedHint')}
                   </p>
                 ) : null}
                 <label className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--foreground)]/65">
@@ -1150,7 +1163,7 @@ export default async function AdminProjectDetailPage({
             const isCurrent = (s.kind as StageKind) === projectStatus;
             return (
               <li
-                key={s.id}
+                key={s.id} id={`stage-${s.id}`}
                 className={`flex flex-col gap-4 border p-5 ${
                   isCurrent
                     ? 'border-[var(--accent)]'
@@ -1287,7 +1300,9 @@ export default async function AdminProjectDetailPage({
                     <span className="text-[var(--accent)]">◆</span>{' '}
                     {t('thread.title')}
                   </p>
-                  <StageThread
+                  <StageWorkspace data={workspace} stageId={s.id} projectId={project.id}
+                    clientId={id} userId={user.id} ru={locale==='ru'} current={isCurrent} />
+                  <StageThread archived={projectStatus==='archived'} ru={locale==='ru'}
                     projectId={project.id}
                     clientId={id}
                     stageId={s.id}

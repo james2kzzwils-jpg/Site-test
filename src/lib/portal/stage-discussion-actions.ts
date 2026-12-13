@@ -28,6 +28,8 @@ export async function postDiscussionAction(formData: FormData) {
     return { ok: false, error: 'Missing fields' };
   }
 
+  const {data:stage}=await supabase.from('stages').select('id').match({id:stageId,project_id:projectId}).maybeSingle();
+  if(!stage)return {ok:false,error:'Stage unavailable'};
   const { data: profile } = await supabase
     .from('profiles')
     .select('role')

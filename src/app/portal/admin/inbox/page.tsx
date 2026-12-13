@@ -1,3 +1,4 @@
+import ActiveProjects from '../../_shared/ActiveProjects';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -19,6 +20,8 @@ import {
 
 interface AdminInboxSearch {
   filter?: string;
+  clientId?: string;
+  projectId?: string;
 }
 
 type InboxFilter = 'all' | 'attention' | 'unread' | 'approvals';
@@ -168,35 +171,13 @@ function hintFor(item: PortalInboxItem, locale: PortalLocale) {
 
 function destinationFor(item: PortalInboxItem) {
   if (item.clientId && item.projectId) {
-    return `/portal/admin/clients/${item.clientId}/projects/${item.projectId}`;
+    const stage=payloadString(item.payload,'stage_id');
+    return `/portal/admin/clients/${item.clientId}/projects/${item.projectId}`+(stage?'#stage-'+encodeURIComponent(stage):'');
   }
   if (item.clientId) {
     return `/portal/admin/clients/${item.clientId}`;
   }
   return '/portal/admin';
-}
-
-function summaryCard(
-  label: string,
-  value: number,
-  tone: 'default' | 'accent' = 'default'
-) {
-  return (
-    <div
-      className={`border p-4 ${
-        tone === 'accent'
-          ? 'border-[var(--accent)] bg-[var(--accent)]/8'
-          : 'border-[var(--hairline)]'
-      }`}
-    >
-      <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--foreground)]/45">
-        {label}
-      </p>
-      <p className="mt-2 font-display text-[36px] leading-none tracking-[-0.04em]">
-        {value}
-      </p>
-    </div>
-  );
 }
 
 function normalizeFilter(value: string | undefined): InboxFilter {
@@ -257,7 +238,16 @@ export default async function AdminInboxPage({
     .maybeSingle();
   if (profile?.role !== 'admin') redirect('/portal');
 
-  const inbox = await loadAdminInbox({ supabase, limit: 50 });
+  const { clientId, projectId } = resolvedSearchParams;
+  const scope = new URLSearchParams();
+  if (clientId) scope.set('clientId', clientId);
+  if (projectId) scope.set('projectId', projectId);
+  function hrefFor(filter: InboxFilter) {
+    const params = new URLSearchParams(scope);
+    params.set('filter', filter);
+    return '/portal/admin/inbox?' + params.toString();
+  }
+  const inbox = await loadAdminInbox({ supabase, limit: 50, clientId, projectId });
   const items = [...inbox.items].sort((a, b) => {
     const actionPriority = Number(isActionRequired(b)) - Number(isActionRequired(a));
     if (actionPriority !== 0) return actionPriority;
@@ -284,7 +274,7 @@ export default async function AdminInboxPage({
   return (
     <>
       <PortalHeader
-        label={`${t('role.admin')} / Inbox`}
+        label={locale==='ru'?'Входящие':'Inbox'}
         email={profile.email ?? user.email ?? ''}
         role="admin"
       />
@@ -292,57 +282,57 @@ export default async function AdminInboxPage({
       <Breadcrumb
         trail={[
           { label: t('crumb.clients'), href: '/portal/admin' },
-          { label: 'Inbox' },
+          { label: locale==='ru'?'Входящие':'Inbox' },
         ]}
       />
 
       <div className="mb-8 flex flex-col gap-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-          <span className="text-[var(--accent)]">◆</span>{' '}
-          {locale === 'ru' ? 'Admin Inbox' : 'Admin Inbox'}
-        </p>
+
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-3">
             <h1 className="font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] tracking-[-0.03em]">
-              {locale === 'ru' ? 'Входящие по порталу' : 'Portal inbox'}
+              {locale === 'ru' ? 'Входящие без ' : 'Inbox without '}
+              <span className="text-[var(--accent)]">{locale === 'ru' ? 'шума.' : 'noise.'}</span>
             </h1>
             <p className="max-w-3xl text-[14px] leading-[1.7] text-[var(--foreground)]/55">
               {locale === 'ru'
-                ? 'Единая лента того, что требует внимания студии: новые ревью, правки, комментарии и загрузки файлов от клиентов.'
-                : 'A single queue for what needs studio attention across the portal: review requests, client changes, comments and file uploads.'}
+                ? 'Последние 50 событий. Выберите карточку, чтобы отфильтровать список.'
+                : 'Latest 50 events. Select a card to filter the list.'}
             </p>
           </div>
-          {unreadCount > 0 ? (
+          <Link href="/portal/admin/clients/new" className="border border-[var(--hairline)] px-4 py-3 font-mono text-xs hover:border-[var(--accent)] hover:text-[var(--accent)]">
+            + {locale === 'ru' ? 'Добавить клиента' : 'Add client'}
+          </Link>
+          {filteredItems.some(item => !item.readAt) ? (
             <form action={markAllInboxReadAction}>
+              {filteredItems.filter(item => !item.readAt).map(item => <input key={item.id} type="hidden" name="event_id" value={item.id} />)}
               <button
                 type="submit"
                 className="border border-[var(--hairline)] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--foreground)]/65 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
-                {locale === 'ru' ? 'Отметить всё как прочитанное' : 'Mark all as read'}
+                {locale === 'ru' ? 'Прочитать все в списке' : 'Mark listed as read'}
               </button>
             </form>
           ) : null}
         </div>
       </div>
 
-      <section className="mb-8 grid gap-4 md:grid-cols-4">
-        {summaryCard(
-          locale === 'ru' ? 'Требует внимания' : 'Needs attention',
-          needsAttention,
-          'accent'
-        )}
-        {summaryCard(
-          locale === 'ru' ? 'Непрочитано' : 'Unread',
-          unreadCount
-        )}
-        {summaryCard(
-          locale === 'ru' ? 'Ожидают подтверждения' : 'Pending approvals',
-          pendingApprovals
-        )}
-        {summaryCard(
-          locale === 'ru' ? 'Событий в ленте' : 'Events loaded',
-          recentActivity
-        )}
+      {scope.size > 0 && (
+        <p className="mb-5 text-sm">
+          {projectId ? items[0]?.projectTitle : items[0]?.clientName}
+          <Link className="ml-3 text-[var(--accent)]" href="/portal/admin/inbox">
+            {locale === 'ru' ? 'Все клиенты ×' : 'All clients ×'}
+          </Link>
+        </p>
+      )}
+      <section className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {filters.map(({id, count}) => (
+          <Link key={id} href={hrefFor(id)} aria-current={activeFilter === id ? 'page' : undefined}
+            className="flex min-w-0 flex-col justify-between gap-4 border border-[var(--hairline)] p-4 hover:border-[var(--accent)] aria-[current=page]:border-[var(--accent)] aria-[current=page]:bg-[var(--accent)]/8">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-white/70">{filterLabel(id, locale)}</span>
+            <span className="font-display text-4xl">{count}</span>
+          </Link>
+        ))}
       </section>
 
       {inbox.status === 'not_ready' ? (
@@ -368,30 +358,11 @@ export default async function AdminInboxPage({
         </div>
       ) : null}
 
-      <section className="mb-6 flex flex-wrap gap-2">
-        {filters.map((filter) => {
-          const href =
-            filter.id === 'all'
-              ? '/portal/admin/inbox'
-              : `/portal/admin/inbox?filter=${filter.id}`;
-          const isActive = filter.id === activeFilter;
-
-          return (
-            <Link
-              key={filter.id}
-              href={href}
-              className={`border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors ${
-                isActive
-                  ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
-                  : 'border-[var(--hairline)] text-[var(--foreground)]/60 hover:border-[var(--accent)] hover:text-[var(--accent)]'
-              }`}
-            >
-              {filterLabel(filter.id, locale)} · {filter.count}
-            </Link>
-          );
-        })}
-      </section>
-
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-white/65">
+        <span><span className="text-[var(--accent)]">◆</span> {locale === 'ru' ? 'Обновлено' : 'Updated'} {new Date().toISOString().slice(11,16)} UTC</span>
+        <a href={hrefFor(activeFilter)} className="py-2 hover:text-[var(--accent)]">{locale==='ru'?'Обновить ленту':'Refresh feed'} ↻</a>
+      </div>
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <section className="border-t border-[var(--hairline)]">
         {filteredItems.length === 0 ? (
           <div className="py-10">
@@ -414,7 +385,7 @@ export default async function AdminInboxPage({
               return (
                 <li
                   key={item.id}
-                  className={`grid gap-4 border-b border-[var(--hairline)] py-5 lg:grid-cols-[1fr_auto] lg:items-start ${
+                  className={`grid gap-4 border-b border-[var(--hairline)] py-5 lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-start [overflow-wrap:anywhere] ${
                     isUnread ? 'bg-[var(--accent)]/5' : ''
                   }`}
                 >
@@ -446,6 +417,7 @@ export default async function AdminInboxPage({
                     </p>
                   </div>
                   <div className="flex flex-col items-start gap-2 lg:items-end">
+                    <span className="font-mono text-xs text-white/70">{actorLabel(item, locale)}</span>
                     <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--foreground)]/40">
                       {item.projectTitle ??
                         (locale === 'ru' ? 'Без названия' : 'Untitled')}
@@ -485,6 +457,8 @@ export default async function AdminInboxPage({
           </ul>
         )}
       </section>
+      <ActiveProjects locale={locale} clientId={clientId} />
+      </div>
     </>
   );
 }

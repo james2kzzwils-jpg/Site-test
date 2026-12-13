@@ -1,3 +1,5 @@
+> [Текущий статус реализации и запуск портала](portal/WORKSPACE_RELEASE.md)
+
 # Client Portal — UX & Monetization Strategy
 
 > Prepared by Lindy (AI Chief of Staff) — 2026-06-02

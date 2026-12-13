@@ -34,12 +34,15 @@ export async function setInboxEventReadStateAction(formData: FormData) {
   revalidatePath('/portal/admin/inbox');
 }
 
-export async function markAllInboxReadAction() {
+export async function markAllInboxReadAction(formData: FormData) {
+  const ids = formData.getAll('event_id').map(String).slice(0, 50);
+  if (!ids.length) return;
   const { supabase } = await requireAdmin();
 
   await supabase
     .from('portal_events')
     .update({ read_at: new Date().toISOString() })
+    .in('id', ids)
     .is('read_at', null);
 
   revalidatePath('/portal/admin/inbox');

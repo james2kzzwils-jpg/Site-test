@@ -1,4 +1,4 @@
-import SiteLayout from '@/app/SiteLayout';
+import PortalShell from '@/app/portal/_shared/PortalShell';
 import type { ReactNode } from 'react';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -10,12 +10,12 @@ export const dynamic = 'force-dynamic';
 
 export default function PortalLayout({ children }: { children: ReactNode }) {
   return (
-    <SiteLayout>
+    <PortalShell>
       <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-        <div className="mx-auto max-w-[1400px] px-6 py-10 sm:px-10 lg:px-14">
+        <div className="mx-auto max-w-[1400px] px-4 py-5 sm:py-10 sm:px-10 lg:px-14">
           {children}
         </div>
       </div>
-    </SiteLayout>
+    </PortalShell>
   );
 }

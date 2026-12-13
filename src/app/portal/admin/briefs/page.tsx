@@ -42,7 +42,7 @@ export default async function Briefs({ searchParams }: { searchParams: Promise<P
   const page = Math.max(1, Math.min(100000, parseInt(params.page ?? '1', 10) || 1));
   const start = (page - 1) * pageSize;
   const { data, error } = await createSupabaseAdminClient().from('contact_messages')
-    .select('id,created_at,name,email,project_type,message')
+    .select('id,client_id,created_at,name,email,project_type,message')
     .eq('status', status).order('created_at', { ascending: false }).order('id')
     .range(start, start + pageSize);
   const title = ru ? 'Заявки с сайта' : 'Website briefs';
@@ -67,6 +67,7 @@ export default async function Briefs({ searchParams }: { searchParams: Promise<P
           <h2 className="text-2xl">{row.name}</h2>
           <a className="text-[var(--accent)]" href={`mailto:${encodeURIComponent(row.email)}`}>{row.email}</a>
           <p className="max-w-3xl whitespace-pre-wrap">{row.message}</p>
+          <Link className="inline-block py-2 text-[var(--accent)]" href={row.client_id?`/portal/admin/clients/${row.client_id}`:`/portal/admin/clients/new?brief=${row.id}`}>{row.client_id?(ru?'Открыть клиента':'Open client'):ru?'Создать клиента по заявке':'Create client from brief'} →</Link>
           <form action={changeStatus} className="flex flex-wrap gap-3">
             <input type="hidden" name="id" value={row.id} />
             {statuses.map((s,i) => s !== status && (

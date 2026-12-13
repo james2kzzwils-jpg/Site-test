@@ -64,18 +64,11 @@ export async function toggleTaskAction(formData: FormData) {
   const completed = formData.get('completed') === 'true';
   const clientId = String(formData.get('client_id') ?? '');
   const projectId = String(formData.get('project_id') ?? '');
-  if (!taskId || !clientId || !projectId) return;
-
-  await supabase
-    .from('stage_tasks')
-    .update({
-      completed,
-      completed_at: completed ? new Date().toISOString() : null,
-    })
-    .eq('id', taskId);
-
+  if (!taskId || !projectId) return;
+  const {data,error}=await supabase.rpc('set_task_completion',{task:taskId,done:completed});
+  if(error||!data)throw new Error('Task not saved');
   const paths = pathsFor(clientId, projectId);
-  revalidatePath(paths.adminProject);
+  if(clientId) revalidatePath(paths.adminProject);
   revalidatePath(paths.clientProject);
 }
 
