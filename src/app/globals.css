@@ -220,3 +220,17 @@ a, button {
     animation: none;
   }
 }
+
+@media (max-width: 767px) {
+  .intro-loader {
+    display: none;
+  }
+  .hero .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .grain-overlay {
+    animation: none;
+  }
+}

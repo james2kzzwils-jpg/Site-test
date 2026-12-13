@@ -9,7 +9,10 @@ export default function Loader() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      const frame = requestAnimationFrame(() => setDone(true));
+      return () => cancelAnimationFrame(frame);
+    }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const startDelay = reduce ? 200 : 1500;
     const removeDelay = reduce ? 400 : 2300;
@@ -40,7 +43,7 @@ export default function Loader() {
 
   return (
     <div
-      className={`fixed inset-0 z-[200] flex items-center justify-center bg-[#050505] text-[#f5f3ee] transition-opacity duration-700 ${
+      className={`intro-loader fixed inset-0 z-[200] flex items-center justify-center bg-[#050505] text-[#f5f3ee] transition-opacity duration-700 ${
         hidden ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
       aria-hidden={hidden}
