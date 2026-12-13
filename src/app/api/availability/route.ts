@@ -1,5 +1,5 @@
 import en from '@/i18n/en.json';
-import { discoverEvent, fetchSlots } from '@/lib/calendly';
+import { CalendarError, discoverEvent, fetchSlots } from '@/lib/calendly';
 
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'no-store' };
@@ -18,7 +18,9 @@ async function lookup(token: string, event: string) {
     }
     const slots = await fetchSlots(token, event, new Date());
     return { mode: 'live', slots, checkedAt: Date.now() };
-  } catch {
+  } catch (error) {
+    // Only our own fixed messages and status codes, never headers or response bodies.
+    console.error('[calendly]', error instanceof CalendarError ? error.message : 'Network, timeout or invalid response');
     return { mode: 'error' };
   }
 }
@@ -26,8 +28,8 @@ let pending: ReturnType<typeof lookup> | undefined;
 let expires = 0;
 
 export async function GET() {
-  const token = process.env.CALENDLY_TOKEN;
-  const event = process.env.CALENDLY_EVENT_TYPE_URI;
+  const token = process.env.CALENDLY_TOKEN?.trim();
+  const event = process.env.CALENDLY_EVENT_TYPE_URI?.trim();
   if (!token && !event) return Response.json({ mode: 'manual' }, { headers });
   if (!pending || Date.now() >= expires) {
     expires = Infinity;

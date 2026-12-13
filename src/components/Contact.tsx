@@ -4,6 +4,7 @@ import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useSectionReveal } from './useSectionReveal';
+import CallRequest from './CallRequest';
 import ProjectBrief from './ProjectBrief';
 
 export default function Contact() {
@@ -48,6 +49,7 @@ export default function Contact() {
               {actions.call.title} <ArrowUp aria-hidden="true" size={18} />
             </a>
             <p className="mt-4 font-mono text-xs text-white/65">{actions.call.desc}</p>
+            <CallRequest />
           </div>
           <div className="min-w-0">
             {[

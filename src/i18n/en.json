@@ -662,6 +662,8 @@
       },
       "call": {
         "title": "Book a call",
+        "request": "Arrange a call via Telegram",
+        "draft": "Hi Andrey! I’d like to discuss a project over a call. When would be convenient for you?",
         "desc": "30 min · Calendly"
       }
     }
@@ -752,7 +754,7 @@
     "legend_busy": "Unavailable",
     "loading": "Checking availability…",
     "live": "Select a green date and a time in your local time zone. Confirm on Calendly.",
-    "error": "Availability could not be checked. We will retry automatically.",
+    "error": "Call times are temporarily unavailable. You can arrange a call directly.",
     "contact": "Discuss your project",
     "available": "Times available",
     "gone": "No times left"
