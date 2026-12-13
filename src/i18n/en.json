@@ -746,8 +746,15 @@
   "schedule": {
     "section_label": "Schedule",
     "title": "Availability",
-    "subtitle": "Book at least 14 days ahead. Choose a date to check available times in Calendly.",
+    "subtitle": "Book at least 14 days ahead. Outlined dates are tentative. Check availability on Calendly.",
+    "empty": "No times available in the displayed months.",
     "legend_free": "Check times",
-    "legend_busy": "Unavailable"
+    "legend_busy": "Unavailable",
+    "loading": "Checking availability…",
+    "live": "Book at least 14 days ahead. Select a green date and a time in your local time zone. Confirm on Calendly.",
+    "error": "Availability could not be checked. We will retry automatically.",
+    "contact": "Discuss your project",
+    "available": "Times available",
+    "gone": "No times left"
   }
 }
