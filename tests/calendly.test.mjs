@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSlots } from '../src/lib/calendly.ts';
+import { discoverEvent, fetchSlots } from '../src/lib/calendly.ts';
 
 const event = 'https://api.calendly.com/event_types/test';
 const now = new Date('2026-12-20T12:00:00Z');
@@ -36,4 +36,20 @@ test('a failed window or untrusted booking link never yields partial availabilit
   await assert.rejects(fetchSlots('test', event, now, async () =>
     Response.json({ collection: [{ ...slot, scheduling_url: 'https://example.org' }] })));
   await assert.rejects(fetchSlots('test', 'https://example.org/event_types/test', now));
+});
+
+test('token-only discovery selects the exact active booking page and rejects mismatches', async () => {
+  const page = 'https://calendly.com/example/30min';
+  const user = 'https://api.calendly.com/users/demo';
+  const request = async url => {
+    if (url.pathname === '/users/me') return Response.json({ resource: { uri: user } });
+    assert.equal(url.searchParams.get('user'), user);
+    return Response.json({ collection: [
+      { active: true, scheduling_url: page + '-other', uri: event + 'other' },
+      { active: false, scheduling_url: page, uri: event + 'inactive' },
+      { active: true, scheduling_url: page, uri: event },
+    ] });
+  };
+  assert.equal(await discoverEvent('test', page, request), event);
+  await assert.rejects(discoverEvent('test', page + '-missing', request));
 });

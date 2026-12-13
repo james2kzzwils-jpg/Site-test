@@ -74,9 +74,6 @@ export default function Faq() {
           }`}
         >
           <div className="max-w-2xl">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-              <span className="accent-diamond">◆</span> {t.faq.section_label}
-            </p>
             <h2 className="font-display text-[clamp(2.6rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
               {t.faq.title}
             </h2>
@@ -113,9 +110,7 @@ export default function Faq() {
               className="group flex w-full items-center justify-center gap-3 border-b border-[var(--foreground)]/12 py-6 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors duration-300 hover:bg-[var(--foreground)]/[0.015] hover:text-[var(--foreground)]/70"
               data-cursor="hover"
             >
-              <span className="accent-diamond transition-transform duration-300 group-hover:rotate-90">
-                ◆
-              </span>
+              <span aria-hidden="true">{showAll ? '−' : '+'}</span>
               {showAll
                 ? t.faq.show_less
                 : `${t.faq.show_all} (${String(items.length).padStart(2, '0')})`}

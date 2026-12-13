@@ -250,9 +250,6 @@ export default function Services() {
           }`}
         >
           <div className="max-w-2xl">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-              <span className="accent-diamond">◆</span> {t.services.section_label}
-            </p>
             <h2 className="font-display text-[clamp(2.6rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
               {t.services.title}
             </h2>

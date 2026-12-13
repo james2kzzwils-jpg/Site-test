@@ -26,7 +26,7 @@ function useAvailability() {
       running = true;
       try {
         const response = await fetch('/api/availability', {
-          cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
+          cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]),
         });
         if (!response.ok) throw new Error();
         const data = await response.json();
@@ -196,7 +196,7 @@ function MonthGrid({ year, month, isRu, dayKey, manual, slots, live }: {
                   track('calendly_click');
                 }}
                 className="rounded-full border border-[var(--accent)]/50 px-4 py-3 text-sm text-[var(--accent)] hover:bg-white/10">
-                {format.format(new Date(slot.start))} ↗
+                {format.format(new Date(slot.start))} ↗︎
               </a>
             ))}
           </div>
@@ -244,14 +244,10 @@ export default function ScheduleCalendar() {
   const live = state.mode === 'live';
 
   return (
-    <section ref={section} id="schedule" tabIndex={-1} className="py-14 sm:py-24 lg:py-36">
+    <section ref={section} id="schedule" tabIndex={-1} className="scroll-mt-12 py-14 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/65">
-          <span className="accent-diamond">◆</span>{' '}
-          {scheduleT?.section_label || 'Schedule'}
-        </p>
         <h2 className="mb-4 font-display text-[clamp(2rem,5vw,4rem)] font-medium leading-[1] tracking-[-0.035em] text-[var(--foreground)]">
-          {scheduleT?.title || 'Availability'}
+          {scheduleT.title}
         </h2>
         <p className="mb-12 max-w-xl text-[15px] leading-[1.7] text-[var(--foreground)]/65">
           <span role="status">

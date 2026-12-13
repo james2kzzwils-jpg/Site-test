@@ -16,7 +16,7 @@ export default function About() {
             shown ? 'reveal is-in' : 'reveal'
           }`}
         >
-          <span className="accent-diamond">◆</span> {t.about.section_label}
+          {t.about.section_label}
         </p>
 
         {/* Philosophy */}
@@ -60,7 +60,7 @@ export default function About() {
             ))}
           </ol>
           <p className="mt-7 max-w-3xl text-sm leading-relaxed text-white/65">
-            <span className="accent-diamond">◆</span> {t.about.rounds_note}
+            <span aria-hidden="true" className="accent-diamond mr-2">◆</span> {t.about.rounds_note}
           </p>
         </div>
 
