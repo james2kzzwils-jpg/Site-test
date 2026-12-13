@@ -677,6 +677,22 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </div>
         </section>
 
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-6 pb-16 sm:flex-row sm:px-10 lg:px-14">
+          <a
+            href={`https://t.me/${t.contact.info.telegram.replace(/^@/, "")}`}
+            target="_blank" rel="noreferrer" data-cursor="hover"
+            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-5 text-center font-medium text-black transition-colors hover:bg-white"
+          >
+            {t.contact.actions.telegram.title} <span aria-hidden="true">↗</span>
+          </a>
+          <Link
+            href={`${prefix || "/"}#schedule`} data-cursor="hover"
+            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/35 px-5 text-center font-medium transition-colors hover:border-[var(--accent)]"
+          >
+            {t.contact.actions.call.title} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+
         {/* Marquee divider */}
         <div className="border-y border-[var(--hairline)] py-5 font-mono text-[12px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
           <Marquee
