@@ -6,7 +6,7 @@ import type { Locale } from '@/i18n/LanguageContext';
 import HomePage from '@/components/HomePage';
 import JsonLd from '@/components/JsonLd';
 import ProjectDetail from '@/components/ProjectDetail';
-import { breadcrumbLd, creativeWorkLd, faqLd, personLd, professionalServiceLd, websiteLd, SITE_NAME, SITE_URL } from './seo';
+import { portfolioLd, breadcrumbLd, creativeWorkLd, faqLd, personLd, professionalServiceLd, websiteLd, SITE_NAME, SITE_URL } from './seo';
 
 const copy = { en, ru };
 export function caseParams() {
@@ -52,7 +52,7 @@ export function caseMeta(locale: Locale, slug: string) {
 
 export function MarketingHome({ locale }: { locale: Locale }) {
   return <>
-    <JsonLd data={[personLd(), professionalServiceLd(), websiteLd(), faqLd(copy[locale].faq.items)]} />
+    <JsonLd data={[personLd(), professionalServiceLd(), websiteLd(), portfolioLd(copy[locale].works.projects, locale), faqLd(copy[locale].faq.items)]} />
     <HomePage />
   </>;
 }

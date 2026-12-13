@@ -59,6 +59,7 @@ export default function ConsentAnalytics() {
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a');
+      if (link?.origin === location.origin && link.hash === '#schedule') track('schedule_click');
       if (link?.protocol === 'mailto:') track('email_click');
       if (link?.hostname === 't.me') track('telegram_click');
     }

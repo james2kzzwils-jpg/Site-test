@@ -310,7 +310,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
   return (
     <>
       <Navigation rooted />
-      <main className="bg-[var(--background)]">
+      <main data-project-id={project.id} className="bg-[var(--background)]">
         {/* Hero */}
         <section className="relative pb-20 pt-36 sm:pt-44 lg:pb-28">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">

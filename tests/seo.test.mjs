@@ -35,6 +35,13 @@ test('sitemap and static HTML agree in both languages', { skip: !origin }, async
       assert.ok(title && !titles.has(title), url);
       titles.add(title);
       const ld = Array.from(html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g), m => JSON.parse(m[1])).flat();
+      if (!path) {
+        const list = ld.find(o => o['@type'] === 'ItemList');
+        const projects = (lang === 'ru' ? ru : en).works.projects;
+        assert.equal(list.numberOfItems, projects.length);
+        assert.deepEqual(list.itemListElement.map(i => [i.position, i.name, i.url]),
+          projects.map((p, i) => [i + 1, p.title, publicSite + (lang === 'ru' ? '/ru' : '') + '/works/' + p.id]));
+      }
       if (!path) assert.equal(ld.find(o => o['@type'] === 'FAQPage').mainEntity[0].name, (lang === 'ru' ? ru : en).faq.items[0].q);
       if (path.startsWith('/works/')) assert.equal(ld.find(o => o['@type'] === 'CreativeWork').url, url);
     }
