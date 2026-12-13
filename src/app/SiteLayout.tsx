@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import Providers from "./providers";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import CookieConsent from "@/components/CookieConsent";
 import TelegramFloat from "@/components/TelegramFloat";
-
-const interSans = Inter({
-  variable: "--font-display",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-  preload: false,
-});
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL("https://aepovcg.pro"),
@@ -33,7 +20,7 @@ export default function SiteLayout({ children, locale = 'en', marketing = false 
   marketing?: boolean;
 }) {
   return (
-    <html lang={locale} className={`${interSans.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang={locale} className="antialiased">
       <body>
         {marketing && <ConsentAnalytics />}
         <Providers locale={locale}>
