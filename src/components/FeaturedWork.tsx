@@ -1,6 +1,8 @@
 'use client';
 
 import { ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
+import blackHole from '../../public/works/cosmos/black-hole.webp';
 import PortfolioImage from './PortfolioImage';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +10,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 
 export const featuredIds = ['cosmos', 'parfume-simulation', 'hoodi-cloth'];
 
-function Preview({ src }: { src: string }) {
+function Preview({ src, cosmos }: { src: string; cosmos: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
@@ -39,7 +41,7 @@ function Preview({ src }: { src: string }) {
       video.pause();
     };
   }, [src]);
-  return <video ref={ref} muted playsInline loop preload="none" aria-hidden="true"
+  return <video style={cosmos ? { objectPosition: '35% top' } : undefined} ref={ref} muted playsInline loop preload="none" aria-hidden="true"
     onPlaying={e => { e.currentTarget.style.opacity = '1'; }}
     className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500" />;
 }
@@ -59,12 +61,17 @@ export default function FeaturedWork() {
             <Link key={id} href={`${prefix}/works/${id}`} data-cursor="view" data-cursor-label={t.works.view_project}
               className={`group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${index === 0 ? 'md:col-span-2' : ''}`}>
               <div className={`relative overflow-hidden bg-neutral-900 ${index === 0 ? 'aspect-[4/3] md:aspect-[2.18]' : 'aspect-[4/5] md:aspect-[6/5]'}`}>
-                <PortfolioImage src={project.cover} alt=""
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchPriority="low"
-                  sizes={index === 0 ? '100vw' : '(max-width: 767px) 100vw, 50vw'}
-                  className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
-                {!paused && index < 2 && <Preview src={`/works/${id}/preview.mp4`} />}
+                {id === 'cosmos' ? (
+                  <Image src={blackHole} placeholder="blur" alt="" fill loading="eager" fetchPriority="low"
+                    sizes="100vw" className="object-cover object-[35%_top]" />
+                ) : (
+                  <PortfolioImage src={project.cover} alt=""
+                    loading="lazy"
+                    fetchPriority="low"
+                    sizes="(max-width: 767px) 100vw, 50vw"
+                    className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+                )}
+                {!paused && index < 2 && <Preview cosmos={id === 'cosmos'} src={id === 'cosmos' ? '/works/cosmos/black-hole.mp4' : `/works/${id}/preview.mp4`} />}
                 <span className="absolute top-4 left-4 bg-black/80 px-3 py-2 font-mono text-[11px] tracking-[.16em] text-white uppercase">
                   <span className="text-[var(--accent)]">0{index + 1}</span> / {item.label}
                 </span>

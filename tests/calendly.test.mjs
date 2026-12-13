@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { discoverEvent, fetchSlots } from '../src/lib/calendly.ts';
+import { discoverEvent, fetchSlots, fetchEvening, weeklyWindow } from '../src/lib/calendly.ts';
 
 const event = 'https://api.calendly.com/event_types/test';
 const now = new Date('2026-12-20T12:00:00Z');
@@ -52,4 +52,48 @@ test('token-only discovery selects the exact active booking page and rejects mis
   };
   assert.equal(await discoverEvent('test', page, request), event);
   await assert.rejects(discoverEvent('test', page + '-missing', request));
+});
+
+test('Moscow Sunday rollover picks the next seven calendar days, including New Year', () => {
+  for (const [instant, sunday] of [
+    ['2026-12-13T00:00:00+03:00', '2026-12-20'],
+    ['2026-12-19T23:59:59+03:00', '2026-12-20'],
+    ['2026-12-20T00:00:00+03:00', '2026-12-27'],
+    ['2026-12-27T22:00:00+03:00', '2027-01-03'],
+  ]) {
+    const { from, until } = weeklyWindow(new Date(instant));
+    assert.equal(until - from, 7 * 86400000);
+    assert.equal(until - 1, Date.parse(sunday + 'T23:59:59.999+03:00'));
+  }
+});
+
+test('prefer Wednesday 17:30 Moscow, keep its identity through booking and cancellation', async () => {
+  const times = ['25T15:00', '23T14:30', '24T14:00', '25T13:30'].map(part =>
+    ({ ...slot, start_time: '2026-12-' + part + ':00Z' }));
+  const read = chosen => fetchEvening('test', event, now, chosen, async (url, init) => {
+    assert.equal(init.method ?? 'GET', 'GET');
+    assert.equal(url.searchParams.get('event_type'), event);
+    return Response.json({ collection: times });
+  });
+  const selected = await read();
+  assert.equal(selected.start, '2026-12-23T14:30:00.000Z');
+  assert.equal(selected.evening, true);
+  times[1].invitees_remaining = 0;
+  assert.equal(await read(selected.start), null);
+  // If Wednesday was already unavailable at the initial selection, use Friday.
+  assert.equal((await read()).start, '2026-12-25T15:00:00.000Z');
+  times[1].invitees_remaining = 1;
+  assert.deepEqual(await read(selected.start), selected);
+  times.splice(0, 2);
+  assert.equal((await read()).start, '2026-12-24T14:00:00.000Z');
+  times.shift();
+  assert.equal(await read(), null);
+});
+
+test('Sunday December 13 selects December 16 even when Friday offers the same time', async () => {
+  const read = async () => Response.json({ collection: [18, 16, 15].map(date => ({
+    ...slot, start_time: `2026-12-${date}T14:30:00Z`,
+  })) });
+  const result = await fetchEvening('test', event, new Date('2026-12-13T10:00:00Z'), undefined, read);
+  assert.equal(result.start, '2026-12-16T14:30:00.000Z');
 });
