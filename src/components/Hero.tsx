@@ -18,8 +18,31 @@ const Scene3D = dynamic(() => import('./Scene3D'), {
   loading: () => null,
 });
 
+// Draw once at a fixed resolution, without a WebGL context or animation loop.
+function ParticleBackdrop() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    let seed = 73;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    ctx.clearRect(0, 0, 800, 1600);
+    for (let i = 0; i < 6500; i++) {
+      const angle = random() * Math.PI * 2;
+      const radius = Math.sqrt(random()) * 760;
+      const size = 1 + random() ** 5 * 3;
+      ctx.fillStyle = radius < 390 && random() < 0.75 ? '#d4ff00' : '#f5f3ee';
+      ctx.globalAlpha = random() * 0.55;
+      ctx.fillRect(490 + radius * Math.cos(angle), 725 + radius * Math.sin(angle), size, size);
+    }
+  }, []);
+  return <canvas aria-hidden="true" ref={ref} width={800} height={1600}
+    className="pointer-events-none absolute inset-0 size-full object-cover" />;
+}
+
 export default function Hero() {
   const { locale, t } = useLanguage();
+  const compact = useMediaQuery('(max-width: 767px)', true);
   const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', true);
   const containerRef = useRef<HTMLDivElement>(null);
   const [showReel, setShowReel] = useState(false);
@@ -56,7 +79,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
+    <section className="hero relative flex min-h-[100svh] flex-col overflow-hidden">
       {/* Subtle 3D scene behind — idles in the right half of the hero and
           reacts to the showreel opening: the particle field converges
           toward the video panel spot. */}
@@ -64,7 +87,7 @@ export default function Hero() {
         <div aria-hidden="true" className="absolute inset-0 flex items-center justify-end pr-[10vw]">
           <div className="size-[42vmin] rounded-full border border-white/10" />
         </div>
-      ) : <Scene3D reelOpen={showReel} />}
+      ) : compact ? <ParticleBackdrop /> : <Scene3D reelOpen={showReel} />}
 
       {/* Top gradient that fades the 3D toward the type */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/30 to-[#050505]" />
