@@ -5,7 +5,7 @@ import { useMediaQuery } from './useMediaQuery';
 
 /**
  * Floating tool "balls" for the About → Toolkit row. Each tool is a
- * uniform circle that drifts inside the container, bounces off the
+ * circle that drifts inside the container, bounces off the
  * walls and softly collides with its neighbours. Pure DOM + rAF — no
  * canvas, no physics library.
  *
@@ -83,15 +83,24 @@ type Ball = {
   rgb: string;
 };
 
+function toolSize(tool: string) {
+  if (['After Effects', 'Blender', 'Cycles'].includes(tool)) return 'large';
+  if (['Houdini', 'Higgsfield', 'Octane', 'Cavalry'].includes(tool)) return 'small';
+  return 'medium';
+}
+
+const ballSizes = { large: 'size-28 text-xs', medium: 'size-[92px] text-[10px]', small: 'size-[72px] text-[9px]' };
+const pillSizes = { large: 'px-5 py-3 text-xs', medium: 'px-4 py-2 text-[11px]', small: 'px-3 py-1.5 text-[10px]' };
+
 function StaticPills({ tools }: { tools: readonly string[] }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {tools.map((tool) => {
         const rgb = colorFor(tool);
         return (
           <span
             key={tool}
-            className="rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--foreground)]/85"
+            className={`rounded-full border font-mono uppercase tracking-widest text-[var(--foreground)]/85 ${pillSizes[toolSize(tool)]}`}
             style={{
               borderColor: `rgba(${rgb}, 0.6)`,
               background: `rgba(${rgb}, 0.1)`,
@@ -120,11 +129,11 @@ export default function ToolBalls({ tools }: { tools: readonly string[] }) {
     if (balls.length === 0) return;
 
     // Layout pass: pin every ball to a deterministic-jittered slot on
-    // a 4-column grid so the first frame isn't a stack of overlaps.
+    // a responsive grid so the first frame isn't a stack of overlaps.
     const layout = () => {
       const W = container.clientWidth;
       const H = container.clientHeight;
-      const cols = Math.max(2, Math.min(5, Math.floor(W / 140)));
+      const cols = Math.max(2, Math.min(5, Math.floor(W / 120)));
       const cellW = W / cols;
       const rows = Math.ceil(balls.length / cols);
       const cellH = Math.min(H / Math.max(rows, 1), 120);
@@ -134,9 +143,9 @@ export default function ToolBalls({ tools }: { tools: readonly string[] }) {
         b.r = Math.max(rect.width, rect.height) / 2;
         const col = i % cols;
         const row = Math.floor(i / cols);
-        const cx = cellW * (col + 0.5) + (Math.random() - 0.5) * cellW * 0.4;
+        const cx = cellW * (col + 0.5) + (Math.random() - 0.5) * Math.max(0, cellW - 114);
         const cy = (H - rows * cellH) / 2 + cellH * (row + 0.5) +
-          (Math.random() - 0.5) * cellH * 0.4;
+          (Math.random() - 0.5) * Math.max(0, cellH - 114);
         b.x = Math.max(b.r + 4, Math.min(W - b.r - 4, cx));
         b.y = Math.max(b.r + 4, Math.min(H - b.r - 4, cy));
         const angle = Math.random() * Math.PI * 2;
@@ -182,7 +191,7 @@ export default function ToolBalls({ tools }: { tools: readonly string[] }) {
         }
       }
 
-      // Pair-wise ball collisions — uniform circles, so the math is
+      // Pair-wise ball collisions — circles, so the math is
       // exact: two balls overlap when the centre distance is less than
       // the sum of their radii. We resolve overlap by pushing each
       // ball along the collision normal, then swap the normal-velocity
@@ -282,13 +291,13 @@ export default function ToolBalls({ tools }: { tools: readonly string[] }) {
     <div
       ref={containerRef}
       className="relative h-[220px] w-full overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012] sm:h-[420px] lg:h-[460px]"
-      aria-hidden="true"
     >
       {tools.map((tool, i) => {
         const rgb = colorFor(tool);
         return (
           <div
             key={tool}
+            aria-hidden="true"
             ref={(node) => {
               if (!node) {
                 ballsRef.current[i] = null;
@@ -305,7 +314,7 @@ export default function ToolBalls({ tools }: { tools: readonly string[] }) {
                 rgb,
               };
             }}
-            className="tool-ball pointer-events-none absolute left-0 top-0 flex h-[42px] w-[42px] select-none items-center justify-center rounded-full border border-[rgba(var(--ball-rgb),0.6)] px-1 text-center font-mono text-[7px] uppercase leading-[1.1] tracking-[0.1em] text-[var(--foreground)]/90 backdrop-blur-[2px] will-change-transform sm:h-[84px] sm:w-[84px] sm:px-2 sm:text-[10px] sm:tracking-[0.14em]"
+            className={`tool-ball pointer-events-none absolute left-0 top-0 flex select-none items-center justify-center rounded-full border border-[rgba(var(--ball-rgb),0.6)] px-1 text-center font-mono uppercase leading-tight tracking-[0.06em] text-[var(--foreground)]/90 backdrop-blur-[2px] will-change-transform ${ballSizes[toolSize(tool)]}`}
             style={{
               transform: 'translate3d(-9999px, -9999px, 0)',
               // Custom properties consumed by the .tool-ball CSS rules
