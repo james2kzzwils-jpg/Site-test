@@ -1,0 +1,32 @@
+{
+  "/works/batara-travel/cover.jpg": {
+    "width": 1920,
+    "height": 1080,
+    "preview": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADQBACdASoYAA4APsFOoEqnpCMhsAgA8BgJbACdMoR3N6T+GYE2JPds/rTAmwHpAAD+5+C+N3hLjmq3CNhn/3vlBSZv14ja2Ri6s4KJX8YVY5h6Q4VAqKKfXRCbCb4nqO/+NQB1bIhKoN1b/6aJM5F66Tj73g9qMPoCGghkhT7ruuZwP2AGO7nYY6oOyNjoPIFJ607qo27BCAAA"
+  },
+  "/works/cosmos/cover.webp": {
+    "width": 1076,
+    "height": 1079,
+    "preview": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAAAQBQCdASoYABgAPsFcp06npSOiKAgA8BgJQBZwAbzrbXI/ec90wyapuNqBQ+bmLrwAAP7vFL8lacdutXGC2dKkltGUIwY52F1tI0GmrtLCFVRfVxsPbsfPVlqMjUIgXMumB6RTAQw/e+bfK8qLTXYmrwKTe/qHON2Y4QxR0yGnAzMJtPZ0avk4jxqf4ihEGjdYw4e/i2/udzA8IBLiKltV9Utp3gKe749yLAAA"
+  },
+  "/works/hoodi-cloth/cover.webp": {
+    "width": 1080,
+    "height": 1350,
+    "preview": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBQCdASoTABgAPsFSnUqnpKKhsBgMAPAYCWcAvdAQqTVfSDK3u7qQQJWcGWlPa2ZgAP72kgQy7r2Yx7p9w5ZhU41EQqNbIvKzFOVonbr6fA7tQmqxRyUgxBlflswwT40kaSl7qo52fONdzd3uUdlLgSzM9lbEFAlMHOS9eAn/AjKxsTq7D9rPJBZd+q484sgAAA=="
+  },
+  "/works/metallplace/cover.jpg": {
+    "width": 1618,
+    "height": 910,
+    "preview": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwAwCdASoYAA0APsFOoUqnpCMhsAgA8BgJYwCdAB6OHFovZeQ68AD+7sMKltrXurctnx+2IabM2VzzA3YUBZRnHAwb8NwoeB8BMKm3uf3F+POIPdayDpyj+GcZhR/cu7DDEEw9S+E/0AAA"
+  },
+  "/works/parfume-simulation/cover.webp": {
+    "width": 901,
+    "height": 1127,
+    "preview": "data:image/webp;base64,UklGRu4AAABXRUJQVlA4IOIAAACQBQCdASoTABgAPsFWpE0npKOiKAqo8BgJZACdMtPxgB/55jA184nDVexk9j+kg1lAyL+mAAD+5gWhlNU7pZP82YyEg8JNYc8NrAhbsFtXl9wEzvtMCgKEjRK0W+ngZorR1vwByIhdUMbME+u8AUQ66GkBTHsi0fdXBLwDN3lFws0uOxQ5r4UZ7bmJVW9OLZdjKVncT+lJ7Zt6tYsUGSPYrHhY0lGrLQedF18SY1COnbwOsNdyiaDPELP7m9cTgy72Av/QDDIouFlfjouGToHW5h48X56qOIHp1529QVEHX4AA"
+  },
+  "/works/thyname-animation/cover.png": {
+    "width": 1400,
+    "height": 788,
+    "preview": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAACwBACdASoYAA4APsFOoEqnpCMhsAgA8BgJZwAD5bn3/P+9COiY5pbjDfBmLioAAP7AUft+ZSN6r2dwCvj6Atvqzc3LPga+pOs5vvEiLwu9XU2WwsmN6shVF9brxLDJTU1hcJHac96Pl6+xQJjhmk8EE2HED8jV/If2Y0vpVdQspEQiJ7dFnuWKP/uKL3cZHPuc13KOnV3KHhbgVO7hxCPskRggAA=="
+  }
+}

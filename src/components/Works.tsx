@@ -1,29 +1,13 @@
 'use client';
+
+import { useSectionReveal } from './useSectionReveal';
+import PortfolioImage from './PortfolioImage';
 import FeaturedWork, { featuredIds } from './FeaturedWork';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/i18n/LanguageContext';
 import AmbientParticles, { type HighlightRect } from './AmbientParticles';
-
-function useReveal<T extends HTMLElement>() {
-const ref = useRef<T>(null);
-const [shown, setShown] = useState(false);
-
-useEffect(() => {
-  if (!ref.current) return;
-  const obs = new IntersectionObserver(
-    ([entry]) => {
-      if (entry.isIntersecting) setShown(true);
-    },
-    { threshold: 0.04 }
-  );
-  obs.observe(ref.current);
-  return () => obs.disconnect();
-}, []);
-
-return { ref, shown };
-}
 
 function FilterPill({
 active,
@@ -42,14 +26,14 @@ return (
     className={`hover-line inline-flex items-baseline gap-1.5 pb-1 font-mono text-[11px] uppercase tracking-[0.22em] transition-colors duration-300 ${
       active
         ? 'is-active text-[var(--foreground)]'
-        : 'text-[var(--foreground)]/40 hover:text-[var(--foreground)]/70'
+        : 'text-[var(--foreground)]/55 hover:text-[var(--foreground)]/70'
     }`}
     data-cursor="hover"
   >
     {label}
     <span
       className={`text-[10px] transition-colors duration-300 ${
-        active ? 'text-[var(--accent)]' : 'text-[var(--foreground)]/40'
+        active ? 'text-[var(--accent)]' : 'text-[var(--foreground)]/55'
       }`}
     >
       ({count})
@@ -64,7 +48,7 @@ export default function Works() {
 const { t, prefix } = useLanguage();
 const [activeFilter, setActiveFilter] = useState<string>('all');
 const [highlight, setHighlight] = useState<HighlightRect | null>(null);
-const { ref, shown } = useReveal<HTMLElement>();
+const { ref, shown } = useSectionReveal();
 
 // Floating cover preview (clan.team-style): a small thumbnail follows
 // the cursor with inertia while a project row is hovered. Desktop only.
@@ -157,14 +141,14 @@ return (
         }`}
       >
         <div className="max-w-2xl">
-          <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
+          <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
             <span className="accent-diamond">✦</span> {t.works.section_label}
           </p>
           <h2 className="font-display text-[clamp(2.6rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
             {t.works.title}
           </h2>
           {t.works.subtitle && (
-            <p className="mt-7 max-w-md text-[15px] leading-[1.7] text-[var(--foreground)]/45">
+            <p className="mt-7 max-w-md text-[15px] leading-[1.7] text-[var(--foreground)]/55">
               {t.works.subtitle}
             </p>
           )}
@@ -233,7 +217,8 @@ return (
                   }}
                 >
                   <div className="relative h-full w-full overflow-hidden bg-[var(--foreground)]/[0.02]">
-                    <img
+                    <PortfolioImage
+                      sizes="55vw"
                       src={project.cover}
                       alt=""
                       loading="lazy"
@@ -246,7 +231,7 @@ return (
                     <span className="absolute inset-0 hidden items-center justify-end pr-12 font-display text-[clamp(4rem,10vw,9rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.22] mix-blend-screen lg:flex">
                       {idx}
                     </span>
-                    <span className="absolute bottom-3 left-6 hidden font-mono text-[9px] uppercase tracking-[0.32em] text-[var(--foreground)]/40 lg:block">
+                    <span className="absolute bottom-3 left-6 hidden font-mono text-[9px] uppercase tracking-[0.32em] text-[var(--foreground)]/55 lg:block">
                       <span className="accent-diamond">✦</span> {t.works.featured.preview}
                     </span>
                   </div>
@@ -255,7 +240,7 @@ return (
 
               <div className="relative z-10 grid grid-cols-[auto_1fr_auto] items-center gap-6 py-7 pr-3 sm:gap-10 sm:py-9 lg:gap-14 lg:py-10 lg:pr-10">
                 {/* Number */}
-                <span className="font-mono text-[11px] tabular-nums tracking-[0.16em] text-[var(--foreground)]/35 transition-colors duration-500 group-hover:text-[var(--accent)]">
+                <span className="font-mono text-[11px] tabular-nums tracking-[0.16em] text-[var(--foreground)]/55 transition-colors duration-500 group-hover:text-[var(--accent)]">
                   {idx}
                   <span className="text-[var(--foreground)]/20">/{tot}</span>
                 </span>
@@ -279,7 +264,7 @@ return (
 
                 {/* Year + arrow */}
                 <div className="flex items-center gap-4">
-                  <span className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/35 md:inline">
+                  <span className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 md:inline">
                     {project.client}
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
@@ -287,7 +272,7 @@ return (
                   </span>
                   <span
                     aria-hidden="true"
-                    className="text-[18px] text-[var(--foreground)]/40 transition-[transform,color] duration-500 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
+                    className="text-[18px] text-[var(--foreground)]/55 transition-[transform,color] duration-500 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
                   >
                     →
                   </span>
@@ -299,7 +284,7 @@ return (
       </div>
 
       {/* Bottom meta */}
-      <div className="mt-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/35">
+      <div className="mt-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
         <span>
           <span className="text-[var(--accent)]">
             ({String(filtered.length).padStart(2, '0')})
@@ -317,7 +302,8 @@ return (
       className="pointer-events-none fixed left-0 top-0 z-40 hidden opacity-0 transition-opacity duration-300 lg:block"
     >
       {previewCover ? (
-        <img
+        <PortfolioImage
+          sizes="240px"
           src={previewCover}
           alt=""
           className="h-[150px] w-[240px] rounded-md border border-[var(--hairline-strong)] object-cover shadow-[0_24px_70px_rgba(0,0,0,0.55)]"

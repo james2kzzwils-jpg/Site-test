@@ -109,7 +109,7 @@ export default function ToolBalls({ tools }: { tools: readonly string[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ballsRef = useRef<(Ball | null)[]>([]);
   const rafRef = useRef<number | null>(null);
-  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', false);
+  const reduce = useMediaQuery('(prefers-reduced-motion: reduce), (max-width: 767px)', true);
 
   useEffect(() => {
     if (reduce) return;

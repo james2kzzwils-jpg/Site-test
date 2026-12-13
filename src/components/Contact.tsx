@@ -1,7 +1,8 @@
 'use client';
 
+import { useSectionReveal } from './useSectionReveal';
 import ProjectBrief from './ProjectBrief';
-import { useRef, useState, useEffect } from 'react';
+
 import { useLanguage } from '@/i18n/LanguageContext';
 
 function ContactAction({
@@ -21,13 +22,13 @@ function ContactAction({
         <span className="font-display text-[clamp(1.5rem,2.6vw,2.1rem)] font-medium tracking-[-0.02em] text-[var(--foreground)] transition-transform duration-500 group-hover:translate-x-2">
           {title}
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40 transition-transform duration-500 group-hover:translate-x-2">
+        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-transform duration-500 group-hover:translate-x-2">
           {desc}
         </span>
       </span>
       <span
         aria-hidden="true"
-        className="ml-6 font-mono text-[clamp(1.3rem,2.4vw,1.8rem)] text-[var(--foreground)]/40 transition-[transform,color] duration-500 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
+        className="ml-6 font-mono text-[clamp(1.3rem,2.4vw,1.8rem)] text-[var(--foreground)]/55 transition-[transform,color] duration-500 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
       >
         {glyph}
       </span>
@@ -52,30 +53,16 @@ function ContactAction({
 
 export default function Contact() {
   const { t } = useLanguage();
-  const sectionRef = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(false);
+  const { ref: sectionRef, shown } = useSectionReveal();
 
   const telegramHref = `https://t.me/${t.contact.info.telegram.replace(/^@/, '')}`;
   const emailHref = `mailto:${t.contact.info.email}`;
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-        }
-      },
-      { threshold: 0.04 }
-    );
-    if (sectionRef.current) obs.observe(sectionRef.current);
-    return () => obs.disconnect();
-  }, []);
 
   return (
     <section id="contact" ref={sectionRef} className="py-14 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
         <div className={shown ? 'reveal is-in' : 'reveal'}>
-          <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
+          <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
             <span className="accent-diamond">◆</span> {t.contact.section_label}
           </p>
           <h2 className="max-w-[1100px] font-display text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
@@ -94,7 +81,7 @@ export default function Contact() {
             style={{ transitionDelay: '180ms' }}
           >
             <div>
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
                 Email
               </p>
               <a
@@ -106,7 +93,7 @@ export default function Contact() {
               </a>
             </div>
             <div>
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
                 Telegram
               </p>
               <a
@@ -120,14 +107,14 @@ export default function Contact() {
               </a>
             </div>
             <div>
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
                 Location
               </p>
               <p className="font-display text-[18px] tracking-[-0.01em] text-[var(--foreground)]/70">
                 {t.contact.info.location}
               </p>
             </div>
-            <div className="mt-8 flex items-center gap-3 border-t border-[var(--hairline)] pt-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+            <div className="mt-8 flex items-center gap-3 border-t border-[var(--hairline)] pt-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
               <span
                 aria-hidden="true"
                 className="h-[6px] w-[6px] animate-pulse rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent-glow)]"
@@ -141,7 +128,7 @@ export default function Contact() {
             className={`flex flex-col ${shown ? 'reveal is-in' : 'reveal'}`}
             style={{ transitionDelay: '260ms' }}
           >
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/40">
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
               {t.contact.actions.label}
             </p>
             <ContactAction

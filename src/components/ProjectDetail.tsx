@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import PortfolioImage from './PortfolioImage';
+import gallery from '@/lib/gallery.json';
+import ScrollToTop from './ScrollToTop';
 import GalleryVideo from './GalleryVideo';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
@@ -76,8 +79,9 @@ function BentoVisual({
           {isVideo ? (
             <GalleryVideo className="absolute inset-0 h-full w-full object-cover" src={src} />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <PortfolioImage
+              sizes="(max-width: 767px) 100vw, 75vw"
+              frame={gallery[src as keyof typeof gallery]}
               src={src}
               alt={label}
               className="absolute inset-0 h-full w-full object-cover"
@@ -171,8 +175,9 @@ function BentoGallery({
                 {isVideo ? (
                   <GalleryVideo className="block h-full w-full object-cover" src={src} />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <PortfolioImage
+                    sizes="(max-width: 767px) 100vw, 75vw"
+                    frame={gallery[src as keyof typeof gallery]}
                     src={src}
                     alt={`${title} — ${label} ${i + 1}`}
                     className="block h-full w-full object-cover"
@@ -233,8 +238,9 @@ function ProjectGallery({
                 {isVideo ? (
                   <GalleryVideo className="block h-auto w-full" src={src} />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <PortfolioImage
+                    sizes="(max-width: 1600px) 100vw, 1500px"
+                    frame={gallery[src as keyof typeof gallery]}
                     src={src}
                     alt={`${title} — ${label} ${i + 1}`}
                     className="block h-auto w-full"
@@ -259,28 +265,11 @@ function ProjectGallery({
 
 export default function ProjectDetail({ slug }: { slug: string }) {
   const { t, prefix } = useLanguage();
-  const heroRef = useRef<HTMLElement>(null);
-  const [showTop, setShowTop] = useState(false);
-
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [slug]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onScroll = () => setShowTop(window.scrollY > 600);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
 
   const projects = t.works.projects;
   const index = useMemo(
@@ -323,7 +312,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
       <Navigation rooted />
       <main className="bg-[var(--background)]">
         {/* Hero */}
-        <section ref={heroRef} className="relative pb-20 pt-36 sm:pt-44 lg:pb-28">
+        <section className="relative pb-20 pt-36 sm:pt-44 lg:pb-28">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <div className="mb-12 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45">
               <Link
@@ -396,8 +385,8 @@ export default function ProjectDetail({ slug }: { slug: string }) {
             <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
               {project.cover ? (
                 <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <PortfolioImage
+                    sizes="(max-width: 1600px) 100vw, 1500px"
                     src={project.cover}
                     alt={project.title}
                     className="absolute inset-0 h-full w-full object-cover"
@@ -621,8 +610,8 @@ export default function ProjectDetail({ slug }: { slug: string }) {
             <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
               {project.cover ? (
                 <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <PortfolioImage
+                    sizes="(max-width: 1600px) 100vw, 1500px"
                     src={project.cover}
                     alt={project.title}
                     className="absolute inset-0 h-full w-full object-cover"
@@ -727,22 +716,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         <Footer />
       </main>
 
-      {/* Floating back-to-top — visible only after the visitor has
-          scrolled past the hero. Anchored to the left edge so it stays
-          clear of the custom cursor canvas on the right. */}
-      <button
-        type="button"
-        onClick={scrollToTop}
-        aria-label={t.project.back_to_works}
-        className={`fixed bottom-11 left-11 z-[60] flex h-14 w-14 items-center justify-center rounded-full border border-[var(--accent)]/45 bg-[var(--background)]/90 font-mono text-[20px] leading-none text-[var(--accent)] shadow-[0_6px_24px_rgba(0,0,0,0.45)] backdrop-blur transition-[opacity,transform,background-color,border-color] duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/[0.14] hover:text-[var(--accent)] ${
-          showTop
-            ? 'pointer-events-auto translate-y-0 opacity-100'
-            : 'pointer-events-none translate-y-2 opacity-0'
-        }`}
-        data-cursor="hover"
-      >
-        ↑
-      </button>
+      <ScrollToTop />
     </>
   );
 }

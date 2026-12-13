@@ -14,7 +14,7 @@ export default function TelegramFloat() {
       rel="noreferrer"
       aria-label="Telegram"
       data-cursor="hover"
-      className="group fixed bottom-11 right-11 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--background)]/90 shadow-[0_6px_24px_rgba(0,0,0,0.45)] backdrop-blur transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/[0.12] hover:shadow-[0_0_28px_var(--accent-glow)]"
+      className="group floating-control fixed bottom-11 right-11 z-[60] flex h-16 w-16 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--background)]/90 shadow-[0_6px_24px_rgba(0,0,0,0.45)] backdrop-blur transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/[0.12] hover:shadow-[0_0_28px_var(--accent-glow)]"
     >
       {/* Telegram SVG icon */}
       <svg

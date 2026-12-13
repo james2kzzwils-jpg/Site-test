@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from '@/i18n/LanguageContext';
 import { track } from '@/lib/conversions';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
@@ -29,32 +30,25 @@ export default function ShowreelModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const ru = useLanguage().locale === 'ru';
   const played = useRef(false);
   const reached90 = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDialogElement>(null);
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
 
-  // Close on Escape
+  // The browser top layer keeps grain, floating links and consent controls
+  // behind the reel, traps focus and restores it to the launch button.
   useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [open, onClose]);
-
-  // Lock body scroll while open
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    const dialog = backdropRef.current;
+    if (!open || !dialog) return;
+    const previous = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      dialog.close();
+      document.body.style.overflow = previous;
     };
   }, [open]);
 
@@ -100,14 +94,16 @@ export default function ShowreelModal({
   }, []);
 
   return (
-    <div
+    <dialog
       ref={backdropRef}
-      inert={!open}
-      role="dialog"
+      onCancel={event => {
+        event.preventDefault();
+        onClose();
+      }}
       aria-modal="true"
-      aria-label="Showreel"
+      aria-label={ru ? 'Шоурил' : 'Showreel'}
       onClick={handleBackdropClick}
-      className={`fixed inset-0 z-[9998] flex items-center bg-black/55 transition-all duration-500 ${
+      className={`reel-dialog fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none items-center overflow-hidden border-0 bg-black/55 p-0 text-inherit open:flex backdrop:bg-transparent ${
         open
           ? 'pointer-events-auto opacity-100'
           : 'pointer-events-none opacity-0'
@@ -118,7 +114,7 @@ export default function ShowreelModal({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={ru ? 'Закрыть' : 'Close'}
         className="absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-white/5 font-mono text-[18px] text-white/70 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
         style={{ cursor: 'pointer' }}
       >
@@ -137,7 +133,7 @@ export default function ShowreelModal({
           so the field has visibly begun gathering before the panel
           scales in. */}
       <div
-        className={`relative mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:mx-0 sm:ml-auto sm:mr-[max(1rem,calc(23.3vw-min(22.5dvh,270px)))] ${
+        className={`reel-panel relative mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:mx-0 sm:ml-auto sm:mr-[max(1rem,calc(23.3vw-min(22.5dvh,270px)))] ${
           open ? 'scale-100 opacity-100' : 'scale-[0.4] opacity-0'
         }`}
         style={{
@@ -179,7 +175,6 @@ export default function ShowreelModal({
               loop
               playsInline
               preload="none"
-              onClick={togglePlay}
               onLoadStart={() => { setMuted(true); setProgress(0); }}
               onPlaying={() => {
                 if (!played.current) track('showreel_start');
@@ -195,7 +190,12 @@ export default function ShowreelModal({
                   }
                 }
               }}
-              style={{ cursor: 'pointer' }}
+            />
+            <button
+              type="button"
+              aria-label={ru ? 'Воспроизвести или приостановить' : 'Play or pause'}
+              className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--accent)]"
+              onClick={togglePlay}
             />
           </div>
 
@@ -206,7 +206,7 @@ export default function ShowreelModal({
           <button
             type="button"
             onClick={toggleMute}
-            aria-label={muted ? 'Unmute' : 'Mute'}
+            aria-label={muted ? (ru ? 'Включить звук' : 'Unmute') : (ru ? 'Выключить звук' : 'Mute')}
             className="absolute bottom-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-black/50 text-white/80 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             style={{ cursor: 'pointer' }}
           >
@@ -266,6 +266,6 @@ export default function ShowreelModal({
           CG Generalist & Motion Designer
         </p>
       </div>
-    </div>
+    </dialog>
   );
 }

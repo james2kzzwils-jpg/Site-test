@@ -9,7 +9,7 @@ export default function Loader() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches) {
+    if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
       const frame = requestAnimationFrame(() => setDone(true));
       return () => cancelAnimationFrame(frame);
     }

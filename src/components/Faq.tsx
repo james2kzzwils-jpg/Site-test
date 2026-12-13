@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useSectionReveal } from './useSectionReveal';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 function FaqRow({
@@ -22,7 +23,7 @@ function FaqRow({
         aria-expanded={open}
         className="group flex w-full items-start gap-6 py-7 text-left lg:py-8"
       >
-        <span className="mt-1 font-mono text-[11px] tabular-nums text-[var(--foreground)]/35">
+        <span className="mt-1 font-mono text-[11px] tabular-nums text-[var(--foreground)]/55">
           {String(index + 1).padStart(2, '0')}
         </span>
         <h3 className="flex-1 font-display text-[clamp(1.15rem,2.2vw,1.6rem)] font-medium leading-[1.25] tracking-[-0.02em] text-[var(--foreground)] transition-colors group-hover:text-[var(--accent)]">
@@ -57,29 +58,12 @@ const VISIBLE_COUNT = 5;
 
 export default function Faq() {
   const { t } = useLanguage();
-  const sectionRef = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(false);
+  const { ref: sectionRef, shown } = useSectionReveal();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [showAll, setShowAll] = useState(false);
 
   const items = t.faq.items;
   const visibleItems = showAll ? items : items.slice(0, VISIBLE_COUNT);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   return (
     <section id="faq" ref={sectionRef} className="relative py-14 sm:py-24 lg:py-36">
@@ -90,14 +74,14 @@ export default function Faq() {
           }`}
         >
           <div className="max-w-2xl">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
               <span className="accent-diamond">◆</span> {t.faq.section_label}
             </p>
             <h2 className="font-display text-[clamp(2.6rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
               {t.faq.title}
             </h2>
           </div>
-          <p className="max-w-md text-[15px] leading-[1.7] text-[var(--foreground)]/45">
+          <p className="max-w-md text-[15px] leading-[1.7] text-[var(--foreground)]/55">
             {t.faq.subtitle}
           </p>
         </div>
@@ -126,7 +110,7 @@ export default function Faq() {
                   return next;
                 });
               }}
-              className="group flex w-full items-center justify-center gap-3 border-b border-[var(--foreground)]/12 py-6 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45 transition-colors duration-300 hover:bg-[var(--foreground)]/[0.015] hover:text-[var(--foreground)]/70"
+              className="group flex w-full items-center justify-center gap-3 border-b border-[var(--foreground)]/12 py-6 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors duration-300 hover:bg-[var(--foreground)]/[0.015] hover:text-[var(--foreground)]/70"
               data-cursor="hover"
             >
               <span className="accent-diamond transition-transform duration-300 group-hover:rotate-90">

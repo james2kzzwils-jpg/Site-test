@@ -2,15 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 
-// Keep the gallery layout stable before metadata arrives.
-function ratio(src: string) {
-  if (src.includes('/cosmos/')) return '1 / 1';
-  if (src.endsWith('/vid-01.mp4')) return '1430 / 1920';
-  if (src.endsWith('/vid-04.mp4')) return '9 / 16';
-  return '16 / 9';
-}
+import gallery from '@/lib/gallery.json';
 
 export default function GalleryVideo({ src, className }: { src: string; className: string }) {
+  const frame = gallery[src as keyof typeof gallery];
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
@@ -58,7 +53,7 @@ export default function GalleryVideo({ src, className }: { src: string; classNam
   }, [src]);
 
   return (
-    <video ref={ref} className={className} controls loop muted playsInline preload="none"
-      style={className.includes('h-auto') ? { aspectRatio: 'auto ' + ratio(src) } : undefined} />
+    <video ref={ref} poster={frame?.preview} width={frame?.width} height={frame?.height} className={className} controls loop muted playsInline preload="none"
+      style={className.includes('h-auto') && frame ? { aspectRatio: `auto ${frame.width} / ${frame.height}` } : undefined} />
   );
 }

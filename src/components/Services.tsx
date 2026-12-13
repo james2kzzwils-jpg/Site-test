@@ -1,5 +1,6 @@
 'use client';
 
+import { useSectionReveal } from './useSectionReveal';
 import { track } from '@/lib/conversions';
 
 import { useRef, useState, useEffect } from 'react';
@@ -58,8 +59,8 @@ function ServiceRow({
   return (
     <div
       ref={rowRef}
-      className={`group transition-all duration-1000 ${
-        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+      className={`group reveal ${
+        isVisible ? 'is-in' : ''
       }`}
       style={{ transitionDelay: `${200 + index * 110}ms` }}
       onMouseEnter={() => {
@@ -82,8 +83,7 @@ function ServiceRow({
         className="relative flex w-full items-center gap-6 overflow-hidden border-t border-[var(--hairline)] py-9 pr-3 text-left lg:gap-14 lg:py-11 lg:pr-10"
         data-cursor="hover"
       >
-        {/* Video preview — always visible at low opacity on mobile,
-            hover-revealed on desktop. Hidden when the row is expanded. */}
+        {/* Play the hover preview only while the row is collapsed. */}
         {videoSrc ? (
           <span
             aria-hidden="true"
@@ -115,7 +115,7 @@ function ServiceRow({
           </span>
         ) : null}
 
-        <span className="relative inline-block w-[3rem] shrink-0 font-mono text-[11px] uppercase tracking-[0.22em] tabular-nums text-[var(--foreground)]/40 lg:w-[3.25rem]">
+        <span className="relative inline-block w-[3rem] shrink-0 font-mono text-[11px] uppercase tracking-[0.22em] tabular-nums text-[var(--foreground)]/55 lg:w-[3.25rem]">
           <span className="text-[var(--accent)]">({service.number})</span>
         </span>
 
@@ -135,7 +135,7 @@ function ServiceRow({
         <span
           aria-hidden="true"
           className={`relative shrink-0 font-mono text-[18px] transition-[transform,color] duration-500 ${
-            open ? 'rotate-45 text-[var(--accent)]' : 'text-[var(--foreground)]/35'
+            open ? 'rotate-45 text-[var(--accent)]' : 'text-[var(--foreground)]/55'
           }`}
         >
           +
@@ -198,7 +198,7 @@ function ServiceRow({
                     className="absolute inset-0 h-full w-full object-cover"
                     src={videoSrc}
                     controls
-                    poster={reduceMotion ? example?.cover : undefined}
+                    poster={example?.cover}
                     autoPlay={!reduceMotion}
                     loop
                     muted
@@ -219,20 +219,8 @@ function ServiceRow({
 
 export default function Services() {
   const { t } = useLanguage();
-  const sectionRef = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(false);
+  const { ref: sectionRef, shown } = useSectionReveal();
   const [highlight, setHighlight] = useState<HighlightRect | null>(null);
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setShown(true);
-      },
-      { threshold: 0.04 }
-    );
-    if (sectionRef.current) obs.observe(sectionRef.current);
-    return () => obs.disconnect();
-  }, []);
 
   // Translate a hovered row's DOM rect into section-local coordinates
   // so the AmbientParticles canvas (which is pinned to the section)
@@ -262,14 +250,14 @@ export default function Services() {
           }`}
         >
           <div className="max-w-2xl">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
               <span className="accent-diamond">◆</span> {t.services.section_label}
             </p>
             <h2 className="font-display text-[clamp(2.6rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
               {t.services.title}
             </h2>
           </div>
-          <p className="max-w-md text-[15px] leading-[1.7] text-[var(--foreground)]/45">
+          <p className="max-w-md text-[15px] leading-[1.7] text-[var(--foreground)]/55">
             {t.services.subtitle}
           </p>
         </div>
