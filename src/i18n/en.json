@@ -693,7 +693,7 @@
     "items": [
       {
         "q": "How do I start a project?",
-        "a": "Use the brief below. A description, your name and email are enough to get started. We can discuss timing and budget later. I’ll follow up to confirm the scope and estimate."
+        "a": "Book a call, message me on Telegram or send an email. If you prefer to describe your project in writing, open the short brief below. Budget and timing can wait."
       },
       {
         "q": "How long does a project take?",
@@ -745,13 +745,13 @@
   },
   "schedule": {
     "section_label": "Schedule",
-    "title": "Availability",
-    "subtitle": "Book at least 14 days ahead. Outlined dates are tentative. Check availability on Calendly.",
+    "title": "Schedule",
+    "subtitle": "Select an outlined date to check times on Calendly.",
     "empty": "No times available in the displayed months.",
     "legend_free": "Check times",
     "legend_busy": "Unavailable",
     "loading": "Checking availability…",
-    "live": "Book at least 14 days ahead. Select a green date and a time in your local time zone. Confirm on Calendly.",
+    "live": "Select a green date and a time in your local time zone. Confirm on Calendly.",
     "error": "Availability could not be checked. We will retry automatically.",
     "contact": "Discuss your project",
     "available": "Times available",

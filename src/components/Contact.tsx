@@ -1,157 +1,80 @@
 'use client';
 
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { useSectionReveal } from './useSectionReveal';
 import ProjectBrief from './ProjectBrief';
 
-import { useLanguage } from '@/i18n/LanguageContext';
-
-function ContactAction({
-  title,
-  desc,
-  glyph,
-  href,
-}: {
-  title: string;
-  desc: string;
-  glyph: string;
-  href: string;
-}) {
-  const inner = (
-    <>
-      <span className="flex min-w-0 flex-col gap-1.5">
-        <span className="font-display text-[clamp(1.5rem,2.6vw,2.1rem)] font-medium tracking-[-0.02em] text-[var(--foreground)] transition-transform duration-500 group-hover:translate-x-2">
-          {title}
-        </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-transform duration-500 group-hover:translate-x-2">
-          {desc}
-        </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="ml-6 font-mono text-[clamp(1.3rem,2.4vw,1.8rem)] text-[var(--foreground)]/55 transition-[transform,color] duration-500 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
-      >
-        {glyph}
-      </span>
-    </>
-  );
-
-  const className =
-    'group flex w-full items-center justify-between border-t border-[var(--hairline)] py-7 text-left transition-colors duration-300 hover:border-[var(--foreground)]/45';
-
-  return (
-    <a
-      href={href}
-      target={href.startsWith('http') ? '_blank' : undefined}
-      rel={href.startsWith('http') ? 'noreferrer' : undefined}
-      className={className}
-      data-cursor="hover"
-    >
-      {inner}
-    </a>
-  );
-}
-
 export default function Contact() {
   const { t } = useLanguage();
-  const { ref: sectionRef, shown } = useSectionReveal();
+  const { ref, shown } = useSectionReveal();
+  const brief = useRef<HTMLDetailsElement>(null);
+  const { info, actions, form } = t.contact;
 
-  const telegramHref = `https://t.me/${t.contact.info.telegram.replace(/^@/, '')}`;
-  const emailHref = `mailto:${t.contact.info.email}`;
+  useEffect(() => {
+    // Open before the desktop smooth-scroll handler measures the target.
+    const reveal = () => {
+      if (brief.current) brief.current.open = true;
+    };
+    const followHash = () => {
+      if (location.hash !== '#brief') return;
+      reveal();
+      brief.current?.scrollIntoView({ block: 'start' });
+    };
+    const followLink = (event: MouseEvent) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.target instanceof Element && event.target.closest('a[href="#brief"]')) reveal();
+    };
+    followHash();
+    window.addEventListener('hashchange', followHash);
+    document.addEventListener('click', followLink, true);
+    return () => {
+      window.removeEventListener('hashchange', followHash);
+      document.removeEventListener('click', followLink, true);
+    };
+  }, []);
 
   return (
-    <section id="contact" ref={sectionRef} className="py-14 sm:py-24 lg:py-36">
-      <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <div className={shown ? 'reveal is-in' : 'reveal'}>
-          <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-            <span className="accent-diamond">◆</span> {t.contact.section_label}
-          </p>
-          <h2 className="max-w-[1100px] font-display text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
-            {t.contact.title}
-          </h2>
-          <p className="mt-8 max-w-lg text-[16px] leading-[1.7] text-[var(--foreground)]/55">
-            {t.contact.subtitle}
-          </p>
-        </div>
-
-        <ProjectBrief />
-        <div className="mt-12 grid gap-16 lg:grid-cols-[1fr_1.4fr] lg:gap-28">
-          {/* Left — direct coordinates */}
-          <div
-            className={`flex flex-col gap-10 ${shown ? 'reveal is-in' : 'reveal'}`}
-            style={{ transitionDelay: '180ms' }}
-          >
-            <div>
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                Email
-              </p>
-              <a
-                href={emailHref}
-                className="hover-line inline-block pb-1 font-display text-[18px] tracking-[-0.01em] text-[var(--foreground)]"
-                data-cursor="hover"
-              >
-                {t.contact.info.email}
-              </a>
-            </div>
-            <div>
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                Telegram
-              </p>
-              <a
-                href={telegramHref}
-                target="_blank"
-                rel="noreferrer"
-                className="hover-line inline-block pb-1 font-display text-[18px] tracking-[-0.01em] text-[var(--foreground)]"
-                data-cursor="hover"
-              >
-                {t.contact.info.telegram}
-              </a>
-            </div>
-            <div>
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                Location
-              </p>
-              <p className="font-display text-[18px] tracking-[-0.01em] text-[var(--foreground)]/70">
-                {t.contact.info.location}
-              </p>
-            </div>
-            <div className="mt-8 flex items-center gap-3 border-t border-[var(--hairline)] pt-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-              <span
-                aria-hidden="true"
-                className="h-[6px] w-[6px] animate-pulse rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent-glow)]"
-              />
-              {t.footer.available}
-            </div>
+    <section id="contact" ref={ref} className="scroll-mt-12 py-14 sm:py-24 lg:py-36">
+      <div className={`reveal mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14 ${shown ? 'is-in' : ''}`}>
+        <h2 className="font-display text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.98] tracking-[-0.04em]">
+          {t.contact.title}
+        </h2>
+        <div className="mt-10 grid items-start gap-8 sm:mt-14 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <a href="#schedule" data-cursor="hover"
+              className="inline-flex min-h-14 items-center gap-5 rounded-full bg-[var(--accent)] px-6 py-4 font-medium text-black transition-colors hover:bg-white">
+              {actions.call.title} <ArrowUp aria-hidden="true" size={18} />
+            </a>
+            <p className="mt-4 font-mono text-xs text-white/65">{actions.call.desc}</p>
           </div>
-
-          {/* Right — pick-a-channel CTAs */}
-          <div
-            className={`flex flex-col ${shown ? 'reveal is-in' : 'reveal'}`}
-            style={{ transitionDelay: '260ms' }}
-          >
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-              {t.contact.actions.label}
-            </p>
-            <ContactAction
-              title={t.contact.actions.telegram.title}
-              desc={t.contact.actions.telegram.desc}
-              glyph="↗"
-              href={telegramHref}
-            />
-            <ContactAction
-              title={t.contact.actions.email.title}
-              desc={t.contact.actions.email.desc}
-              glyph="↗"
-              href={emailHref}
-            />
-            <ContactAction
-              title={t.contact.actions.call.title}
-              desc={t.contact.actions.call.desc}
-              glyph="→"
-              href="#schedule"
-            />
-            <div className="border-t border-[var(--hairline)]" />
+          <div className="min-w-0">
+            {[
+              ['Telegram', info.telegram, 'https://t.me/' + info.telegram.replace(/^@/, '')],
+              ['Email', info.email, 'mailto:' + info.email],
+            ].map(([label, value, href]) => (
+              <a key={label} href={href} data-cursor="hover"
+                target={href.startsWith('https:') ? '_blank' : undefined} rel="noreferrer"
+                className="group flex items-center justify-between gap-3 border-t border-white/15 py-5 hover:text-[var(--accent)]">
+                <span className="min-w-0">
+                  <span className="block font-mono text-[11px] uppercase tracking-widest text-white/60">{label}</span>
+                  <span className="mt-1 block font-display text-lg tracking-tight [overflow-wrap:anywhere] sm:text-2xl">{value}</span>
+                </span>
+                <ArrowUpRight aria-hidden="true" className="shrink-0 text-[var(--accent)]" size={22} />
+              </a>
+            ))}
+            <p className="text-sm text-white/60">{info.location}</p>
           </div>
         </div>
+        <details ref={brief} className="group mt-10 scroll-mt-24 border-y border-white/20">
+          <summary id="brief-title" data-cursor="hover"
+            className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 font-display text-2xl hover:text-[var(--accent)] sm:text-3xl [&::-webkit-details-marker]:hidden">
+            {form.title}
+            <span aria-hidden="true" className="text-[var(--accent)] transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
+          </summary>
+          <ProjectBrief />
+        </details>
       </div>
     </section>
   );

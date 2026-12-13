@@ -51,10 +51,12 @@ export default function ProjectBrief() {
     <form id="brief" onChange={() => {
       if (!started.current) track('brief_start');
       started.current = true;
-    }} onSubmit={submit} aria-labelledby="brief-title" className="mt-12 scroll-mt-24 border-y border-white/20 py-10 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+    }} onSubmit={submit} aria-labelledby="brief-title" className="scroll-mt-40 pb-10 pt-2 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16">
       <div className="mb-8">
-        <h3 id="brief-title" className="text-3xl tracking-tight sm:text-4xl">{copy.title}</h3>
-        <p className="mt-4 max-w-sm text-base leading-relaxed text-white/65">{copy.intro}</p>
+        <p className="max-w-sm text-base leading-relaxed text-white/65">{copy.intro}</p>
+        <a href="#schedule" className="mt-3 inline-block py-3 text-[var(--accent)] hover:underline">
+          {t.contact.actions.call.title} ↗
+        </a>
       </div>
       {state === 'sent' ? (
         <div role="status">

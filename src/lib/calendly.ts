@@ -45,3 +45,33 @@ export async function fetchSlots(token: string, event: string, now: Date, reques
     controller.abort();
   }
 }
+
+// Resolve only the site's exact public booking page, never the first event
+// on the account. An explicit event URI avoids the two discovery requests.
+export async function discoverEvent(token: string, bookingPage: string, request = fetch): Promise<string> {
+  if (!token) throw new Error('Missing Calendly token');
+  const signal = AbortSignal.timeout(6000);
+  async function read(url: URL) {
+    const response = await request(url, {
+      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', redirect: 'error', signal,
+    });
+    if (!response.ok) throw new Error('Calendly discovery failed');
+    return response.json();
+  }
+  const profile = await read(new URL('https://api.calendly.com/users/me'));
+  const user = profile.resource?.uri;
+  if (typeof user !== 'string' || !user.startsWith('https://api.calendly.com/users/')) {
+    throw new Error('Invalid Calendly profile');
+  }
+  const url = new URL('https://api.calendly.com/event_types');
+  url.searchParams.set('user', user);
+  url.searchParams.set('active', 'true');
+  url.searchParams.set('count', '100');
+  const data = await read(url);
+  const event = data.collection.find((item: { active: boolean; scheduling_url: string }) =>
+    item.active && item.scheduling_url === bookingPage);
+  if (!event || !/^https:\/\/api\.calendly\.com\/event_types\/[a-zA-Z0-9_-]+$/.test(event.uri)) {
+    throw new Error('Booking page not found');
+  }
+  return event.uri;
+}

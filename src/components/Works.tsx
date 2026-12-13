@@ -141,9 +141,6 @@ return (
         }`}
       >
         <div className="max-w-2xl">
-          <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-            <span className="accent-diamond">✦</span> {t.works.section_label}
-          </p>
           <h2 className="font-display text-[clamp(2.6rem,7vw,6rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[var(--foreground)]">
             {t.works.title}
           </h2>
@@ -232,7 +229,7 @@ return (
                       {idx}
                     </span>
                     <span className="absolute bottom-3 left-6 hidden font-mono text-[9px] uppercase tracking-[0.32em] text-[var(--foreground)]/55 lg:block">
-                      <span className="accent-diamond">✦</span> {t.works.featured.preview}
+                      {t.works.featured.preview}
                     </span>
                   </div>
                 </div>
@@ -283,16 +280,6 @@ return (
         })}
       </div>
 
-      {/* Bottom meta */}
-      <div className="mt-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-        <span>
-          <span className="text-[var(--accent)]">
-            ({String(filtered.length).padStart(2, '0')})
-          </span>{' '}
-          {t.works.section_label}
-        </span>
-        <span>↗ {t.works.featured.index}</span>
-      </div>
     </div>
 
     {/* Floating cover preview that follows the cursor (desktop only) */}

@@ -1,6 +1,7 @@
 // Read-only preflight. Do not print credentials or message contents.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { discoverEvent } from '../src/lib/calendly.ts';
 import nextEnv from '@next/env';
 
 nextEnv.loadEnvConfig(process.cwd(), false);
@@ -28,14 +29,15 @@ if (configured) {
   const res = await probe(base + '/rest/v1/contact_messages?select=id,status,created_at,ip_address,name,email,message,project_type,user_agent&limit=0', headers);
   check('contact_messages columns (read only)', res?.ok);
 }
-const { CALENDLY_TOKEN: token, CALENDLY_EVENT_TYPE_URI: event } = env;
+const expected = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')).contact.info.calendly;
+const token = env.CALENDLY_TOKEN;
+const event = env.CALENDLY_EVENT_TYPE_URI || (token && await discoverEvent(token, expected).catch(() => ''));
 const valid = Boolean(token && /^https:\/\/api\.calendly\.com\/event_types\/[a-zA-Z0-9_-]+$/.test(event));
 check('Calendly live mode', valid);
 if (valid) {
   const headers = { Authorization: 'Bearer ' + token };
   const res = await probe(event, headers);
   const info = res?.ok && (await res.json()).resource;
-  const expected = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')).contact.info.calendly;
   check('Calendly active event and booking page', info?.active && info.scheduling_url === expected);
   const url = new URL('https://api.calendly.com/event_type_available_times');
   url.searchParams.set('event_type', event);
