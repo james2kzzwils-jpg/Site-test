@@ -4,7 +4,7 @@ import { useSectionReveal } from './useSectionReveal';
 import PortfolioImage from './PortfolioImage';
 import FeaturedWork, { featuredIds } from './FeaturedWork';
 
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/i18n/LanguageContext';
 import AmbientParticles, { type HighlightRect } from './AmbientParticles';
@@ -42,49 +42,11 @@ return (
 );
 }
 
-const PREVIEW_MEDIA = '(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)';
-
 export default function Works() {
 const { t, prefix } = useLanguage();
 const [activeFilter, setActiveFilter] = useState<string>('all');
 const [highlight, setHighlight] = useState<HighlightRect | null>(null);
 const { ref, shown } = useSectionReveal();
-
-// Floating cover preview (clan.team-style): a small thumbnail follows
-// the cursor with inertia while a project row is hovered. Desktop only.
-const previewRef = useRef<HTMLDivElement>(null);
-const previewState = useRef({ x: 0, y: 0, tx: 0, ty: 0, visible: false });
-const [previewCover, setPreviewCover] = useState<string | null>(null);
-
-const previewFrame = useRef(0);
-function movePreview() {
-  const el = previewRef.current;
-  const s = previewState.current;
-  previewFrame.current = 0;
-  if (!el || !s.visible) return;
-  s.x += (s.tx - s.x) * 0.16;
-  s.y += (s.ty - s.y) * 0.16;
-  el.style.transform = `translate3d(${s.x + 28}px, ${s.y - 90}px, 0)`;
-  el.style.opacity = '1';
-  if (Math.hypot(s.tx - s.x, s.ty - s.y) > 0.5) {
-    previewFrame.current = requestAnimationFrame(movePreview);
-  }
-}
-
-useEffect(() => {
-  const media = window.matchMedia(PREVIEW_MEDIA);
-  const stop = () => {
-    cancelAnimationFrame(previewFrame.current);
-    previewFrame.current = 0;
-    previewState.current.visible = false;
-    if (previewRef.current) previewRef.current.style.opacity = '0';
-  };
-  media.addEventListener('change', stop);
-  return () => {
-    media.removeEventListener('change', stop);
-    stop();
-  };
-}, []);
 
 const total = t.works.projects.length;
 const counts = useMemo(() => {
@@ -126,11 +88,6 @@ return (
     id="works"
     ref={ref}
     className="relative py-14 sm:py-24 lg:py-36"
-    onMouseMove={(e) => {
-      previewState.current.tx = e.clientX;
-      previewState.current.ty = e.clientY;
-      if (previewState.current.visible && !previewFrame.current) movePreview();
-    }}
   >
     <AmbientParticles highlight={highlight} count={260} seed={101} />
     <div className="relative z-10 mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
@@ -185,19 +142,8 @@ return (
                 shown ? 'reveal is-in' : 'reveal'
               }`}
               style={{ transitionDelay: `${120 + i * 90}ms` }}
-              onMouseEnter={(e) => {
-                handleCardEnter(e);
-                if (!project.cover || !window.matchMedia(PREVIEW_MEDIA).matches) return;
-                setPreviewCover(project.cover);
-                const x = e.clientX, y = e.clientY;
-                previewState.current = { x, y, tx: x, ty: y, visible: true };
-                if (!previewFrame.current) movePreview();
-              }}
-              onMouseLeave={() => {
-                handleCardLeave();
-                previewState.current.visible = false;
-                if (previewRef.current) previewRef.current.style.opacity = '0';
-              }}
+              onMouseEnter={handleCardEnter}
+              onMouseLeave={handleCardLeave}
               data-cursor="view"
               data-cursor-label={t.works.view_project}
             >
@@ -280,22 +226,6 @@ return (
         })}
       </div>
 
-    </div>
-
-    {/* Floating cover preview that follows the cursor (desktop only) */}
-    <div
-      ref={previewRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-40 hidden opacity-0 transition-opacity duration-300 lg:block"
-    >
-      {previewCover ? (
-        <PortfolioImage
-          sizes="240px"
-          src={previewCover}
-          alt=""
-          className="h-[150px] w-[240px] rounded-md border border-[var(--hairline-strong)] object-cover shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
-        />
-      ) : null}
     </div>
   </section>
 );
