@@ -69,7 +69,7 @@ export default function AmbientParticles({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const highlightRef = useRef<HighlightRect | null>(highlight);
-  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', false);
+  const reduce = useMediaQuery('(prefers-reduced-motion: reduce), (max-width: 767px)', true);
 
   // Mirror the latest `highlight` prop into a ref so the rAF loop —
   // which captures the ref, not the prop — always sees fresh data

@@ -738,10 +738,10 @@
   },
   "cookieConsent": {
     "ariaLabel": "Настройки cookie",
-    "text": "Мы используем файлы cookie для аналитики (Яндекс Метрика, Google Analytics), чтобы улучшать сайт. Подробнее —",
+    "text": "Разрешить cookie для аналитики в Яндекс Метрике и Google Analytics?",
     "policyLink": "Политика конфиденциальности",
     "acceptAll": "Принять всё",
-    "rejectAll": "Только необходимые"
+    "rejectAll": "Отказаться"
   },
   "schedule": {
     "section_label": "Расписание",

@@ -92,16 +92,17 @@ export default function CookieConsent() {
     <div
       role="dialog"
       aria-label={cc.ariaLabel}
-      className="fixed inset-x-0 bottom-0 z-[9999] flex justify-center p-4 sm:p-6"
+      className="fixed inset-x-0 bottom-0 z-[9999] flex justify-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-6"
     >
-      <div className="w-full max-w-[720px] rounded-2xl border border-[var(--hairline-strong)] bg-[#0c0c0c]/95 px-6 py-5 shadow-[0_-4px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:px-8 sm:py-6">
-        <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
+      <div className="w-full max-w-[720px] rounded-2xl border border-[var(--hairline-strong)] bg-[#0c0c0c]/95 max-h-[80svh] overflow-y-auto px-3 py-3 shadow-[0_-4px_40px_rgba(0,0,0,0.55)] sm:backdrop-blur-xl sm:px-8 sm:py-6">
+        <p className="mb-1 hidden sm:block font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
           <span className="accent-diamond">◆</span> Cookies
         </p>
 
-        <p className="text-[13px] leading-relaxed text-[var(--foreground)]/70 sm:text-[14px]">
+        <p className="text-[13px] leading-snug sm:leading-relaxed text-[var(--foreground)]/70 sm:text-[14px]">
           {cc.text}{' '}
           <Link
+            prefetch={false}
             href={`${prefix}/privacy`}
             className="underline decoration-[var(--foreground)]/25 underline-offset-2 transition-colors hover:text-[var(--foreground)]"
             data-cursor="hover"
@@ -110,11 +111,11 @@ export default function CookieConsent() {
           </Link>
         </p>
 
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:gap-4">
+        <div className="mt-2 flex gap-2 sm:mt-4 sm:gap-4">
           <button
             type="button"
             onClick={() => handleChoice('accepted')}
-            className="flex-1 rounded-lg bg-[var(--accent)] px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--background)] transition-opacity hover:opacity-85"
+            className="flex-1 rounded-lg bg-[var(--accent)] min-h-11 px-1 sm:px-5 py-2 font-mono text-[11px] font-medium sm:uppercase sm:tracking-[0.18em] text-[var(--background)] transition-opacity hover:opacity-85"
             data-cursor="hover"
           >
             {cc.acceptAll}
@@ -122,7 +123,7 @@ export default function CookieConsent() {
           <button
             type="button"
             onClick={() => handleChoice('rejected')}
-            className="flex-1 rounded-lg border border-[var(--hairline-strong)] bg-transparent px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--foreground)]/70 transition-colors hover:border-[var(--foreground)]/40 hover:text-[var(--foreground)]"
+            className="flex-1 rounded-lg border border-[var(--hairline-strong)] bg-transparent min-h-11 px-1 sm:px-5 py-2 font-mono text-[11px] font-medium sm:uppercase sm:tracking-[0.18em] text-[var(--foreground)]/70 transition-colors hover:border-[var(--foreground)]/40 hover:text-[var(--foreground)]"
             data-cursor="hover"
           >
             {cc.rejectAll}

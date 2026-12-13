@@ -92,7 +92,7 @@ type Moment = CometEvent | BallEvent | BurstEvent;
 
 export default function AmbientMoments() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', false);
+  const reduce = useMediaQuery('(prefers-reduced-motion: reduce), (max-width: 767px)', true);
 
   useEffect(() => {
     if (reduce) return;
