@@ -107,6 +107,22 @@ export function websiteLd() {
   };
 }
 
+export function portfolioLd(projects: Project[], locale: 'en' | 'ru') {
+  const prefix = locale === 'ru' ? '/ru' : '';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': SITE_URL + (prefix || '/') + '#works',
+    numberOfItems: projects.length,
+    itemListElement: projects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: project.title,
+      url: projectUrl(project.id, prefix),
+    })),
+  };
+}
+
 export function creativeWorkLd(project: Project, prefix = '') {
   return {
     '@context': 'https://schema.org',
