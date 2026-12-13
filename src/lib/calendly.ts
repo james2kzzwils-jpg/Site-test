@@ -49,6 +49,8 @@ export async function fetchEvening(token: string, event: string, now: Date,
   // Calendly requires future timestamps, even during a midweek refresh.
   const from = Math.max(window.from, now.getTime() + 60_000);
   const times = await readWindow(token, event, from, window.until, request, AbortSignal.timeout(5000));
+  // The window starts on Monday at midnight in Moscow.
+  const preferred = window.from + 2 * DAY + (17 * 60 + 30) * 60_000;
   let best: Slot | undefined;
   let bestMinute = -1;
   for (const slot of times) {
@@ -56,6 +58,7 @@ export async function fetchEvening(token: string, event: string, now: Date,
     const time = Date.parse(slot.start);
     const minute = Math.floor(((time + MOSCOW) % DAY) / 60_000);
     if (time >= window.until || minute < 17 * 60) continue;
+    if (time === preferred) return { ...slot, evening: true };
     if (minute > bestMinute || (minute === bestMinute && best && slot.start > best.start)) {
       best = slot;
       bestMinute = minute;

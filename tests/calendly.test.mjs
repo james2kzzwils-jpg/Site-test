@@ -67,8 +67,8 @@ test('Moscow Sunday rollover picks the next seven calendar days, including New Y
   }
 });
 
-test('choose latest Moscow clock time from 17:00, keep its identity through booking and cancellation', async () => {
-  const times = ['22T14:30', '23T14:30', '24T14:00', '25T13:30'].map(part =>
+test('prefer Wednesday 17:30 Moscow, keep its identity through booking and cancellation', async () => {
+  const times = ['25T15:00', '23T14:30', '24T14:00', '25T13:30'].map(part =>
     ({ ...slot, start_time: '2026-12-' + part + ':00Z' }));
   const read = chosen => fetchEvening('test', event, now, chosen, async (url, init) => {
     assert.equal(init.method ?? 'GET', 'GET');
@@ -80,10 +80,20 @@ test('choose latest Moscow clock time from 17:00, keep its identity through book
   assert.equal(selected.evening, true);
   times[1].invitees_remaining = 0;
   assert.equal(await read(selected.start), null);
+  // If Wednesday was already unavailable at the initial selection, use Friday.
+  assert.equal((await read()).start, '2026-12-25T15:00:00.000Z');
   times[1].invitees_remaining = 1;
   assert.deepEqual(await read(selected.start), selected);
   times.splice(0, 2);
   assert.equal((await read()).start, '2026-12-24T14:00:00.000Z');
   times.shift();
   assert.equal(await read(), null);
+});
+
+test('Sunday December 13 selects December 16 even when Friday offers the same time', async () => {
+  const read = async () => Response.json({ collection: [18, 16, 15].map(date => ({
+    ...slot, start_time: `2026-12-${date}T14:30:00Z`,
+  })) });
+  const result = await fetchEvening('test', event, new Date('2026-12-13T10:00:00Z'), undefined, read);
+  assert.equal(result.start, '2026-12-16T14:30:00.000Z');
 });
