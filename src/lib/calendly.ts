@@ -1,0 +1,47 @@
+// Server only. The caller supplies credentials, never a visitor-controlled URL.
+export type Slot = { start: string; url: string };
+
+export async function fetchSlots(token: string, event: string, now: Date, request = fetch): Promise<Slot[]> {
+  if (!token || !/^https:\/\/api\.calendly\.com\/event_types\/[a-zA-Z0-9_-]+$/.test(event)) {
+    throw new Error('Invalid Calendly configuration');
+  }
+  const day = 86_400_000;
+  // UTC padding covers the earliest local day (+14) and three calendar months.
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 13);
+  const slots = new Map<number, Slot>();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12_000);
+  try {
+    // Calendly accepts a maximum of seven days per request. Limit concurrency.
+    for (let batch = 0; batch < 12; batch += 3) {
+      await Promise.all([0, 1, 2].map(async offset => {
+        const from = start + (batch + offset) * 7 * day;
+        const until = from + 7 * day;
+        const url = new URL('https://api.calendly.com/event_type_available_times');
+        url.searchParams.set('event_type', event);
+        url.searchParams.set('start_time', new Date(from).toISOString());
+        url.searchParams.set('end_time', new Date(until).toISOString());
+        const response = await request(url, {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store', redirect: 'error', signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Calendly unavailable');
+        const data = await response.json();
+        if (!Array.isArray(data.collection)) throw new Error('Invalid schedule');
+        for (const item of data.collection) {
+          if (item.status !== 'available' || !(item.invitees_remaining > 0)) continue;
+          const time = Date.parse(item.start_time);
+          const link = new URL(item.scheduling_url);
+          if (!Number.isFinite(time) || link.origin !== 'https://calendly.com' || link.username || link.password) {
+            throw new Error('Invalid slot');
+          }
+          if (time >= from && time <= until) slots.set(time, { start: new Date(time).toISOString(), url: link.href });
+        }
+      }));
+    }
+    return [...slots.values()].sort((a, b) => a.start.localeCompare(b.start));
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+  }
+}
