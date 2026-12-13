@@ -1,5 +1,6 @@
 'use client';
 
+import CallRequest from './CallRequest';
 import { track } from '@/lib/conversions';
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -254,16 +255,16 @@ export default function ScheduleCalendar() {
             {manual ? scheduleT.subtitle : live ? (slots.size ? scheduleT.live : scheduleT.empty) : state.mode === 'loading' ? scheduleT.loading : scheduleT.error}
           </span>
           {(state.mode === 'error' || (live && !slots.size)) && (
-            <a className="ml-2 underline" href="#brief">{scheduleT.contact}</a>
+            <span className="mt-1 block"><CallRequest /></span>
           )}
         </p>
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {state.mode !== 'error' && <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {!dayKey && <div className="h-72 sm:col-span-2 lg:col-span-3" aria-hidden="true" />}
           {months.map(({ year, month }) => (
             <MonthGrid key={`${year}-${month}`} year={year} month={month} isRu={isRu} dayKey={dayKey} manual={manual} slots={slots} live={live} />
           ))}
-        </div>
+        </div>}
 
         {(manual || live) && <div className="mt-8 flex flex-wrap items-center gap-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
           <span className="flex items-center gap-2">

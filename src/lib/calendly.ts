@@ -1,9 +1,11 @@
 // Server only. The caller supplies credentials, never a visitor-controlled URL.
+export class CalendarError extends Error {}
+
 export type Slot = { start: string; url: string };
 
 export async function fetchSlots(token: string, event: string, now: Date, request = fetch): Promise<Slot[]> {
   if (!token || !/^https:\/\/api\.calendly\.com\/event_types\/[a-zA-Z0-9_-]+$/.test(event)) {
-    throw new Error('Invalid Calendly configuration');
+    throw new CalendarError('Invalid Calendly configuration');
   }
   const day = 86_400_000;
   // UTC padding covers the earliest local day (+14) and three calendar months.
@@ -25,15 +27,15 @@ export async function fetchSlots(token: string, event: string, now: Date, reques
           headers: { Authorization: 'Bearer ' + token },
           cache: 'no-store', redirect: 'error', signal: controller.signal,
         });
-        if (!response.ok) throw new Error('Calendly unavailable');
+        if (!response.ok) throw new CalendarError(`availability HTTP ${response.status}`);
         const data = await response.json();
-        if (!Array.isArray(data.collection)) throw new Error('Invalid schedule');
+        if (!Array.isArray(data.collection)) throw new CalendarError('Invalid schedule');
         for (const item of data.collection) {
           if (item.status !== 'available' || !(item.invitees_remaining > 0)) continue;
           const time = Date.parse(item.start_time);
           const link = new URL(item.scheduling_url);
           if (!Number.isFinite(time) || link.origin !== 'https://calendly.com' || link.username || link.password) {
-            throw new Error('Invalid slot');
+            throw new CalendarError('Invalid slot');
           }
           if (time >= from && time <= until) slots.set(time, { start: new Date(time).toISOString(), url: link.href });
         }
@@ -49,19 +51,19 @@ export async function fetchSlots(token: string, event: string, now: Date, reques
 // Resolve only the site's exact public booking page, never the first event
 // on the account. An explicit event URI avoids the two discovery requests.
 export async function discoverEvent(token: string, bookingPage: string, request = fetch): Promise<string> {
-  if (!token) throw new Error('Missing Calendly token');
+  if (!token) throw new CalendarError('Missing Calendly token');
   const signal = AbortSignal.timeout(6000);
   async function read(url: URL) {
     const response = await request(url, {
       headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', redirect: 'error', signal,
     });
-    if (!response.ok) throw new Error('Calendly discovery failed');
+    if (!response.ok) throw new CalendarError(`${url.pathname} HTTP ${response.status}`);
     return response.json();
   }
   const profile = await read(new URL('https://api.calendly.com/users/me'));
   const user = profile.resource?.uri;
   if (typeof user !== 'string' || !user.startsWith('https://api.calendly.com/users/')) {
-    throw new Error('Invalid Calendly profile');
+    throw new CalendarError('Invalid Calendly profile');
   }
   const url = new URL('https://api.calendly.com/event_types');
   url.searchParams.set('user', user);
@@ -71,7 +73,7 @@ export async function discoverEvent(token: string, bookingPage: string, request 
   const event = data.collection.find((item: { active: boolean; scheduling_url: string }) =>
     item.active && item.scheduling_url === bookingPage);
   if (!event || !/^https:\/\/api\.calendly\.com\/event_types\/[a-zA-Z0-9_-]+$/.test(event.uri)) {
-    throw new Error('Booking page not found');
+    throw new CalendarError('Booking page not found');
   }
   return event.uri;
 }
