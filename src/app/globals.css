@@ -182,6 +182,7 @@ a, button {
 
 /* Disable smooth-scroll on prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
+  .reveal-auto,
   .marquee-track,
   .loader-stretch {
     animation: none;
@@ -221,16 +222,16 @@ a, button {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (scripting: none), (pointer: coarse) {
   .intro-loader {
     display: none;
   }
-  .hero .reveal {
+  .reveal {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  .grain-overlay {
+  .reveal-auto, .grain-overlay {
     animation: none;
   }
 }
@@ -242,4 +243,28 @@ a, button {
   .hero h1 span:first-child { font-size: 2rem; }
   .hero h1 span:last-child { font-size: 1.6rem; }
   .hero .hero-description { font-size: 14px; line-height: 1.45; }
+}
+
+/* Native dialog keeps the player above all page decorations. */
+.reel-dialog {
+  transition: opacity 500ms, display 500ms allow-discrete, overlay 500ms allow-discrete;
+}
+@starting-style {
+  .reel-dialog[open] { opacity: 0; }
+  .reel-dialog[open] .reel-panel { opacity: 0; scale: 0.4; }
+}
+@media (prefers-reduced-motion: reduce), (max-width: 767px) {
+  .reel-dialog, .reel-dialog .reel-panel { transition: none; }
+}
+
+@media (max-width: 767px) {
+  .floating-control {
+    width: 44px;
+    height: 44px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .floating-control > svg { width: 22px; height: 22px; }
+  button.floating-control { left: 12px; }
+  a.floating-control { right: 12px; }
+  body:has(.consent-banner) .floating-control { visibility: hidden; }
 }

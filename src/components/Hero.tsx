@@ -71,8 +71,13 @@ export default function Hero() {
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    const instant = window.matchMedia('(max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches;
     const reveals = el.querySelectorAll<HTMLElement>('[data-reveal]');
     reveals.forEach((node, i) => {
+      if (instant) {
+        node.classList.add('is-in');
+        return;
+      }
       node.style.transitionDelay = `${320 + i * 110}ms`;
       window.requestAnimationFrame(() => node.classList.add('is-in'));
     });
@@ -94,12 +99,12 @@ export default function Hero() {
 
       {/* Side meta — left vertical "Click & Hold" / right vertical scroll cue */}
       <div className="pointer-events-none absolute inset-y-0 left-4 hidden items-center sm:flex">
-        <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--foreground)]/35 [writing-mode:vertical-rl]">
+        <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--foreground)]/55 [writing-mode:vertical-rl]">
           {t.hero.click_hold}
         </span>
       </div>
       <div className="pointer-events-none absolute inset-y-0 right-4 hidden items-center sm:flex">
-        <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--foreground)]/35 [writing-mode:vertical-rl]">
+        <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--foreground)]/55 [writing-mode:vertical-rl]">
           {selectedWorkLabel}
         </span>
       </div>
@@ -112,7 +117,7 @@ export default function Hero() {
         <div className="hero-kicker flex flex-wrap items-center justify-between gap-4">
           <p
             data-reveal
-            className="reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45"
+            className="reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55"
           >
             <span
               aria-hidden="true"
@@ -151,7 +156,7 @@ export default function Hero() {
               {titleLine1}
             </span>
             <span
-              className={`block ${titleSize2} font-medium tracking-[-0.045em] text-[var(--foreground)]/30`}
+              className={`block ${titleSize2} font-medium tracking-[-0.045em] text-[var(--foreground)]/45`}
             >
               {titleLine2}
             </span>
@@ -203,7 +208,7 @@ export default function Hero() {
         </div>
 
         {/* Bottom row — scroll cue */}
-        <div className="mt-20 sm:mt-16 flex items-center justify-between border-t border-[var(--hairline)] pt-6 font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/40">
+        <div className="mt-20 sm:mt-16 flex items-center justify-between border-t border-[var(--hairline)] pt-6 font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
           <ScrambleText text={scrollLabel} />
           <span className="hidden sm:inline">
             <span className="text-[var(--accent)]">◆</span> {selectedWorkLabel}

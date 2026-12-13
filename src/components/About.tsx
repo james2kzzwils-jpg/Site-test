@@ -1,30 +1,18 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useSectionReveal } from './useSectionReveal';
 import { useLanguage } from '@/i18n/LanguageContext';
 import ToolBalls from './ToolBalls';
 
 export default function About() {
   const { t } = useLanguage();
-  const sectionRef = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setShown(true);
-      },
-      { threshold: 0.04 }
-    );
-    if (sectionRef.current) obs.observe(sectionRef.current);
-    return () => obs.disconnect();
-  }, []);
+  const { ref: sectionRef, shown } = useSectionReveal();
 
   return (
     <section id="about" ref={sectionRef} className="py-14 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
         <p
-          className={`mb-10 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45 ${
+          className={`mb-10 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/55 ${
             shown ? 'reveal is-in' : 'reveal'
           }`}
         >
@@ -38,7 +26,7 @@ export default function About() {
           }`}
         >
           <div>
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45">
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
               ({t.about.philosophy_label})
             </p>
             <h2 className="font-display text-[clamp(2.4rem,6vw,5rem)] font-medium leading-none tracking-[-0.04em]">
@@ -78,7 +66,7 @@ export default function About() {
 
         {/* Toolkit — floating balls inside a soft container */}
         <div className={shown ? 'reveal is-in' : 'reveal'}>
-          <h3 className="mb-10 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45">
+          <h3 className="mb-10 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
             ({t.about.toolkit_label})
           </h3>
           <ToolBalls tools={t.about.tools} />

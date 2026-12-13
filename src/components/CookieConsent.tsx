@@ -92,7 +92,7 @@ export default function CookieConsent() {
     <div
       role="dialog"
       aria-label={cc.ariaLabel}
-      className="fixed inset-x-0 bottom-0 z-[9999] flex justify-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-6"
+      className="consent-banner fixed inset-x-0 bottom-0 z-[9999] flex justify-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-6"
     >
       <div className="w-full max-w-[720px] rounded-2xl border border-[var(--hairline-strong)] bg-[#0c0c0c]/95 max-h-[80svh] overflow-y-auto px-3 py-3 shadow-[0_-4px_40px_rgba(0,0,0,0.55)] sm:backdrop-blur-xl sm:px-8 sm:py-6">
         <p className="mb-1 hidden sm:block font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">

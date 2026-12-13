@@ -9,13 +9,15 @@ import TelegramFloat from "@/components/TelegramFloat";
 const interSans = Inter({
   variable: "--font-display",
   subsets: ["latin", "cyrillic"],
-  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
+  display: "swap",
+  preload: false,
 });
 
 export const baseMetadata: Metadata = {

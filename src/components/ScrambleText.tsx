@@ -28,7 +28,7 @@ export default function ScrambleText({
   const run = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px), (pointer: coarse)').matches) return;
     cancelAnimationFrame(rafRef.current);
     const start = performance.now();
     const tick = (now: number) => {
@@ -55,7 +55,7 @@ export default function ScrambleText({
   // Decode once when the label first becomes visible.
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px), (pointer: coarse)').matches) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

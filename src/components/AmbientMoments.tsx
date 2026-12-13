@@ -294,7 +294,7 @@ export default function AmbientMoments() {
             const dirX = ev.vx >= 0 ? 1 : -1;
             const dirY = ev.vy / (Math.abs(ev.vx) || 1);
             for (let k = 0; k < 12; k++) {
-              const fade = Math.pow(1 - k / 12, 2.2) * 0.38 * env;
+              const fade = Math.pow(1 - k / 12, 2.2) * 0.17 * env;
               if (fade <= 0.003) continue;
               ctx.fillStyle = `rgba(${rgb},${fade})`;
               ctx.beginPath();
@@ -322,9 +322,9 @@ export default function AmbientMoments() {
             }
             const env = envelope(ev.age, ev.ttl, 0.3, 0.8) * layerAlpha;
             ctx.save();
-            ctx.shadowColor = `rgba(${LIME},${0.5 * env})`;
-            ctx.shadowBlur = 10;
-            ctx.fillStyle = `rgba(${LIME},${0.65 * env})`;
+            ctx.shadowColor = `rgba(${LIME},${0.09 * env})`;
+            ctx.shadowBlur = 5;
+            ctx.fillStyle = `rgba(${LIME},${0.17 * env})`;
             ctx.beginPath();
             ctx.arc(ev.x + ox, ev.y + oy, ev.r, 0, Math.PI * 2);
             ctx.fill();
@@ -333,7 +333,7 @@ export default function AmbientMoments() {
             // burst — a ◆ that holds, then shatters into fragments
             if (ev.age <= ev.hold) {
               const t01 = ev.age / ev.hold;
-              const pulse = (0.35 + 0.3 * Math.sin(t01 * Math.PI)) * layerAlpha;
+              const pulse = (0.08 + 0.09 * Math.sin(t01 * Math.PI)) * layerAlpha;
               ctx.save();
               ctx.translate(ev.x + ox, ev.y + oy);
               ctx.rotate(Math.PI / 4);
@@ -352,7 +352,7 @@ export default function AmbientMoments() {
                 ctx.save();
                 ctx.translate(f.x + ox, f.y + oy);
                 ctx.rotate(f.rot);
-                ctx.fillStyle = `rgba(${LIME},${0.45 * env * env})`;
+                ctx.fillStyle = `rgba(${LIME},${0.17 * env * env})`;
                 ctx.fillRect(-f.size / 2, -f.size / 2, f.size, f.size);
                 ctx.restore();
               }
