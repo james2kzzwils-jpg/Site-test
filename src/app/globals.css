@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-display: "Inter Variable", Arial, sans-serif;
+  --font-geist-mono: "JetBrains Mono Variable", monospace;
   --background: #050505;
   --foreground: #f5f3ee;
   --foreground-muted: #6b6b66;
