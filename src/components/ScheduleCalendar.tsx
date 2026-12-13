@@ -9,6 +9,16 @@ import { schedule, firstBookingDay, isDateFree, localDay, bookingUrl } from '@/l
 
 import type { Slot } from '@/lib/calendly';
 
+function followSlot(event: React.MouseEvent<HTMLAnchorElement>, slot: Slot) {
+  const now = new Date();
+  const start = new Date(slot.start);
+  if (start <= now || (!slot.evening && localDay(start) < firstBookingDay(now))) {
+    event.preventDefault();
+    return;
+  }
+  track('calendly_click');
+}
+
 type Availability = { mode: 'loading' | 'manual' | 'error' } | { mode: 'live'; slots: Slot[] };
 
 function useAvailability() {
@@ -138,7 +148,7 @@ function MonthGrid({ year, month, isRu, dayKey, manual, slots, live }: {
         {days.map((date) => {
           const key = localDay(date);
           const past = key < dayKey;
-          const free = key >= earliest && (manual ? isDateFree(date) : slots.has(key));
+          const free = manual ? key >= earliest && isDateFree(date) : slots.has(key);
           const today = key === dayKey;
 
           return (
@@ -192,10 +202,7 @@ function MonthGrid({ year, month, isRu, dayKey, manual, slots, live }: {
           <div className="flex flex-wrap gap-2">
             {times?.map(slot => (
               <a key={slot.start} href={slot.url} target="_blank" rel="noopener noreferrer"
-                onClick={event => {
-                  if (selected < firstBookingDay(new Date())) return event.preventDefault();
-                  track('calendly_click');
-                }}
+                onClick={event => followSlot(event, slot)}
                 className="rounded-full border border-[var(--accent)]/50 px-4 py-3 text-sm text-[var(--accent)] hover:bg-white/10">
                 {format.format(new Date(slot.start))} ↗︎
               </a>
@@ -234,13 +241,14 @@ export default function ScheduleCalendar() {
     const lastDay = localDay(new Date(lastMonth.year, lastMonth.month + 1, 0, 12));
     for (const slot of state.slots) {
       const key = localDay(new Date(slot.start));
-      if (key < earliest || key > lastDay || schedule.busyDates.includes(key)) continue;
+      if ((!slot.evening && key < earliest) || key < dayKey || key > lastDay || schedule.busyDates.includes(key)) continue;
       const list = days.get(key) ?? [];
       list.push(slot);
       days.set(key, list);
     }
     return days;
   }, [dayKey, months, state]);
+  const evening = Array.from(slots.values()).flat().find(slot => slot.evening);
   const manual = state.mode === 'manual';
   const live = state.mode === 'live';
 
@@ -254,8 +262,18 @@ export default function ScheduleCalendar() {
           <span role="status">
             {manual ? scheduleT.subtitle : live ? (slots.size ? scheduleT.live : scheduleT.empty) : state.mode === 'loading' ? scheduleT.loading : scheduleT.error}
           </span>
-          {(state.mode === 'error' || (live && !slots.size)) && (
-            <span className="mt-1 block"><CallRequest /></span>
+          {evening ? (
+            <a href={evening.url} target="_blank" rel="noopener noreferrer"
+              onClick={event => followSlot(event, evening)}
+              className="mt-5 block w-fit rounded-xl border border-[var(--accent)]/40 px-5 py-3 text-[var(--accent)] hover:bg-white/10">
+              {scheduleT.early} · <time dateTime={evening.start}>
+                {new Date(evening.start).toLocaleString(locale, {
+                  weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
+                })}
+              </time> ↗︎
+            </a>
+          ) : state.mode !== 'loading' && (
+            <span className="mt-1 block"><CallRequest evening /></span>
           )}
         </p>
 

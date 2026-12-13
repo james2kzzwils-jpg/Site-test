@@ -1,12 +1,70 @@
 // Server only. The caller supplies credentials, never a visitor-controlled URL.
 export class CalendarError extends Error {}
 
-export type Slot = { start: string; url: string };
+export type Slot = { start: string; url: string; evening?: true };
 
-export async function fetchSlots(token: string, event: string, now: Date, request = fetch): Promise<Slot[]> {
+async function readWindow(token: string, event: string, from: number, until: number, request: typeof fetch, signal: AbortSignal) {
   if (!token || !/^https:\/\/api\.calendly\.com\/event_types\/[a-zA-Z0-9_-]+$/.test(event)) {
     throw new CalendarError('Invalid Calendly configuration');
   }
+  const result: Slot[] = [];
+  const url = new URL('https://api.calendly.com/event_type_available_times');
+  url.searchParams.set('event_type', event);
+  url.searchParams.set('start_time', new Date(from).toISOString());
+  url.searchParams.set('end_time', new Date(until).toISOString());
+  const response = await request(url, {
+    headers: { Authorization: 'Bearer ' + token },
+    cache: 'no-store', redirect: 'error', signal,
+  });
+  if (!response.ok) throw new CalendarError(`availability HTTP ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data.collection)) throw new CalendarError('Invalid schedule');
+  for (const item of data.collection) {
+    if (item.status !== 'available' || !(item.invitees_remaining > 0)) continue;
+    const time = Date.parse(item.start_time);
+    const link = new URL(item.scheduling_url);
+    if (!Number.isFinite(time) || link.origin !== 'https://calendly.com' || link.username || link.password) {
+      throw new CalendarError('Invalid slot');
+    }
+    if (time >= from && time <= until) result.push({ start: new Date(time).toISOString(), url: link.href });
+  }
+  return result;
+}
+
+const DAY = 86_400_000;
+const MOSCOW = 3 * 3600_000;
+
+// Sunday 00:00 Moscow selects the upcoming Monday–Sunday window.
+// The date is a boundary, not a required appointment day.
+export function weeklyWindow(now: Date) {
+  const local = new Date(now.getTime() + MOSCOW);
+  const from = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(),
+    local.getUTCDate() + 1 - local.getUTCDay()) - MOSCOW;
+  return { from, until: from + 7 * DAY };
+}
+
+export async function fetchEvening(token: string, event: string, now: Date,
+  chosen?: string, request = fetch): Promise<Slot | null> {
+  const window = weeklyWindow(now);
+  // Calendly requires future timestamps, even during a midweek refresh.
+  const from = Math.max(window.from, now.getTime() + 60_000);
+  const times = await readWindow(token, event, from, window.until, request, AbortSignal.timeout(5000));
+  let best: Slot | undefined;
+  let bestMinute = -1;
+  for (const slot of times) {
+    if (chosen && slot.start !== chosen) continue;
+    const time = Date.parse(slot.start);
+    const minute = Math.floor(((time + MOSCOW) % DAY) / 60_000);
+    if (time >= window.until || minute < 17 * 60) continue;
+    if (minute > bestMinute || (minute === bestMinute && best && slot.start > best.start)) {
+      best = slot;
+      bestMinute = minute;
+    }
+  }
+  return best ? { ...best, evening: true } : null;
+}
+
+export async function fetchSlots(token: string, event: string, now: Date, request = fetch): Promise<Slot[]> {
   const day = 86_400_000;
   // UTC padding covers the earliest local day (+14) and three calendar months.
   const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 13);
@@ -19,26 +77,8 @@ export async function fetchSlots(token: string, event: string, now: Date, reques
       await Promise.all([0, 1, 2].map(async offset => {
         const from = start + (batch + offset) * 7 * day;
         const until = from + 7 * day;
-        const url = new URL('https://api.calendly.com/event_type_available_times');
-        url.searchParams.set('event_type', event);
-        url.searchParams.set('start_time', new Date(from).toISOString());
-        url.searchParams.set('end_time', new Date(until).toISOString());
-        const response = await request(url, {
-          headers: { Authorization: 'Bearer ' + token },
-          cache: 'no-store', redirect: 'error', signal: controller.signal,
-        });
-        if (!response.ok) throw new CalendarError(`availability HTTP ${response.status}`);
-        const data = await response.json();
-        if (!Array.isArray(data.collection)) throw new CalendarError('Invalid schedule');
-        for (const item of data.collection) {
-          if (item.status !== 'available' || !(item.invitees_remaining > 0)) continue;
-          const time = Date.parse(item.start_time);
-          const link = new URL(item.scheduling_url);
-          if (!Number.isFinite(time) || link.origin !== 'https://calendly.com' || link.username || link.password) {
-            throw new CalendarError('Invalid slot');
-          }
-          if (time >= from && time <= until) slots.set(time, { start: new Date(time).toISOString(), url: link.href });
-        }
+        const times = await readWindow(token, event, from, until, request, controller.signal);
+        for (const slot of times) slots.set(Date.parse(slot.start), slot);
       }));
     }
     return [...slots.values()].sort((a, b) => a.start.localeCompare(b.start));
