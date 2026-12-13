@@ -738,10 +738,10 @@
   },
   "cookieConsent": {
     "ariaLabel": "Cookie settings",
-    "text": "We use cookies for analytics (Yandex Metrica, Google Analytics) to improve the site. Learn more —",
+    "text": "Allow analytics cookies for Yandex Metrica and Google Analytics?",
     "policyLink": "Privacy Policy",
     "acceptAll": "Accept all",
-    "rejectAll": "Only essential"
+    "rejectAll": "Decline"
   },
   "schedule": {
     "section_label": "Schedule",

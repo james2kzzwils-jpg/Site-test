@@ -106,10 +106,10 @@ export default function Hero() {
 
       <div
         ref={containerRef}
-        className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-14 pt-32 sm:px-10 lg:px-14 lg:pb-20 lg:pt-36"
+        className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-20 pt-20 sm:pb-14 sm:pt-32 sm:px-10 lg:px-14 lg:pb-20 lg:pt-36"
       >
         {/* Top row — kicker + role chips. Chips only on xl to avoid nav collision */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="hero-kicker flex flex-wrap items-center justify-between gap-4">
           <p
             data-reveal
             className="reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45"
@@ -139,10 +139,10 @@ export default function Hero() {
             half of the hero is deliberately empty. That emptiness is the
             stage where the particle letters live and the showreel panel
             is born. */}
-        <div className="mt-auto pt-14">
+        <div className="hero-copy mt-auto pt-6 sm:pt-14">
           <h1
             data-reveal
-            className="reveal mb-10 max-w-[1400px] font-display"
+            className="reveal mb-5 sm:mb-10 max-w-[1400px] font-display"
             style={{ lineHeight: 0.92 }}
           >
             <span
@@ -157,10 +157,10 @@ export default function Hero() {
             </span>
           </h1>
 
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-5 sm:gap-8">
             <p
               data-reveal
-              className="reveal max-w-xl text-[16px] leading-[1.65] text-[var(--foreground)]/55"
+              className="hero-description reveal max-w-xl text-[16px] leading-[1.65] text-[var(--foreground)]/55"
             >
               {subtitle}
             </p>
@@ -171,7 +171,7 @@ export default function Hero() {
                 container so it gently follows the cursor. */}
             <div
               data-reveal
-              className="reveal inline-grid auto-cols-fr grid-flow-row justify-items-stretch gap-4 self-start sm:grid-flow-col sm:gap-6"
+              className="reveal inline-grid auto-cols-fr grid-flow-row justify-items-stretch gap-2 sm:gap-4 self-start sm:grid-flow-col sm:gap-6"
             >
               <Magnetic>
                 <button
@@ -203,7 +203,7 @@ export default function Hero() {
         </div>
 
         {/* Bottom row — scroll cue */}
-        <div className="mt-16 flex items-center justify-between border-t border-[var(--hairline)] pt-6 font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/40">
+        <div className="mt-20 sm:mt-16 flex items-center justify-between border-t border-[var(--hairline)] pt-6 font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/40">
           <ScrambleText text={scrollLabel} />
           <span className="hidden sm:inline">
             <span className="text-[var(--accent)]">◆</span> {selectedWorkLabel}
