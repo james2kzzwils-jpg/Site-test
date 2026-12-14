@@ -50,7 +50,7 @@ export default function StageTaskList({ stageId, clientId, projectId, tasks, rol
         <ul className="flex flex-col gap-[2px]">
           {optimisticTasks.map(task => (
             <li key={task.id} className="group flex items-start gap-2 text-[13px] leading-[1.6]">
-              <input type="checkbox" checked={task.completed} onChange={() => handleToggle(task.id, task.completed)} className="mt-[4px] accent-[var(--accent)] shrink-0" />
+              <input type="checkbox" aria-label={task.title} disabled={isPending} checked={task.completed} onChange={() => handleToggle(task.id, task.completed)} className="mt-[4px] accent-[var(--accent)] shrink-0" />
               {editingId === task.id && role === 'admin' ? (
                 <EditForm task={task} labels={labels} onSave={(t, a) => handleUpdate(task.id, t, a)} onCancel={() => setEditingId(null)} />
               ) : (
@@ -60,7 +60,7 @@ export default function StageTaskList({ stageId, clientId, projectId, tasks, rol
                 </div>
               )}
               {role === 'admin' && editingId !== task.id ? (
-                <button type="button" onClick={() => handleDelete(task.id)} className="shrink-0 font-mono text-[10px] text-[var(--foreground)]/25 opacity-0 group-hover:opacity-100 hover:text-[var(--accent)] transition-opacity">×</button>
+                <button type="button" aria-label={labels.delete} onClick={() => handleDelete(task.id)} className="shrink-0 font-mono text-[10px] text-[var(--foreground)]/25 opacity-80 group-hover:opacity-100 hover:text-[var(--accent)] transition-opacity">×</button>
               ) : null}
             </li>
           ))}

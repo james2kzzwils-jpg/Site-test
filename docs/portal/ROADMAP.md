@@ -1,3 +1,5 @@
+> [Текущий статус реализации и запуск портала](WORKSPACE_RELEASE.md)
+
 # Client Portal — Roadmap & Current State
 
 > **Branch:** `devin/portal-phase-a`

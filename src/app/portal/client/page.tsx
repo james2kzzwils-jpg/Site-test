@@ -113,7 +113,7 @@ export default async function ClientProjectsPage() {
 
   const { data: projectsRaw } = await supabase
     .from('projects')
-    .select('id, title, status, due_date')
+    .select('id, title, status, due_date, stages(kind,state)')
     .order('created_at', { ascending: false });
 
   const projects = (projectsRaw ?? []) as Array<{
@@ -121,6 +121,7 @@ export default async function ClientProjectsPage() {
     title: string;
     status: string;
     due_date: string | null;
+    stages:{kind:string;state:string}[];
   }>;
 
   const activityByProject = new Map<
@@ -143,12 +144,9 @@ export default async function ClientProjectsPage() {
     })
   );
 
-  const hasActivityPreview = [...activityByProject.values()].some(
-    (entry) => entry.item != null
-  );
-  const hasNotReadyActivity = [...activityByProject.values()].some(
-    (entry) => entry.status === 'not_ready'
-  );
+  const active = projects.filter(p=>p.status!=='archived');
+  const waiting = active.filter(p=>p.stages.some(stage=>stage.kind===p.status&&stage.state==='in_review'));
+  const ordered = [...waiting,...active.filter(p=>!waiting.includes(p)),...projects.filter(p=>p.status==='archived')];
 
   return (
     <>
@@ -167,19 +165,11 @@ export default async function ClientProjectsPage() {
         {t('client.subtitle')}
       </p>
 
-      {hasNotReadyActivity ? (
-        <div className="mb-8 border border-[var(--accent)] bg-[var(--accent)]/10 p-4 text-[13px] leading-[1.7] text-[var(--foreground)]/75">
-          {locale === 'ru'
-            ? 'Лента быстрых обновлений начнёт показываться здесь после активации portal events на сервере.'
-            : 'Quick activity previews will start showing here once portal events are active on the server.'}
-        </div>
-      ) : hasActivityPreview ? (
-        <div className="mb-8 border border-[var(--hairline)] p-4 text-[13px] leading-[1.7] text-[var(--foreground)]/65">
-          {locale === 'ru'
-            ? 'Теперь в списке проектов сразу видно последнее заметное обновление по каждому проекту — без необходимости открывать каждый по очереди.'
-            : 'The project list now shows the latest meaningful update for each project, so you do not need to open them one by one just to see what changed.'}
-        </div>
-      ) : null}
+      {projects.length>0&&<div className="mb-6 flex flex-wrap gap-5 text-sm">
+        <span>{locale==='ru'?'В работе':'Active'} · {active.length}</span>
+        <span className="text-[var(--accent)]">{locale==='ru'?'Ждут вашего решения':'Your review'} · {waiting.length}</span>
+        <span>{locale==='ru'?'Завершено':'Completed'} · {projects.length-active.length}</span>
+      </div>}
 
       <div className="border-t border-[var(--hairline)]">
         {projects.length === 0 ? (
@@ -188,7 +178,8 @@ export default async function ClientProjectsPage() {
           </p>
         ) : (
           <ul>
-            {projects.map((p) => {
+            {ordered.map((p) => {
+              const done=p.stages.filter(stage=>stage.state==='approved').length;
               const latest = activityByProject.get(p.id);
               const latestItem = latest?.item ?? null;
 
@@ -205,6 +196,10 @@ export default async function ClientProjectsPage() {
                       {p.status}
                       {p.due_date ? ` · ${t('admin.project.due')} ${p.due_date}` : ''}
                     </p>
+                    <div className="mt-3 flex items-center gap-3">
+                      <progress className="h-1 w-28 accent-[var(--accent)]" aria-label={locale==='ru'?'Завершённые этапы':'Completed stages'} value={done} max={p.stages.length||5}/>
+                      <span className="font-mono text-xs">{done}/{p.stages.length||5}</span>
+                    </div>
                     <div className="mt-3 flex flex-col gap-1">
                       <p className="text-[13px] leading-[1.6] text-[var(--foreground)]/72">
                         {latestItem
@@ -226,7 +221,7 @@ export default async function ClientProjectsPage() {
                     href={`/portal/client/${p.id}`}
                     className="shrink-0 font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--foreground)]/55 hover:text-[var(--accent)]"
                   >
-                    {t('common.open')} →
+                    {waiting.includes(p)?(locale==='ru'?'Проверить':'Review'):t('common.open')} →
                   </Link>
                 </li>
               );

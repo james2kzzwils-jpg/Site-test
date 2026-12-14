@@ -1,3 +1,4 @@
+import Club from '@/app/portal/_shared/Club';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -10,7 +11,7 @@ import { insertPortalEvent } from '@/lib/portal/events';
 import { loadAdminInbox, type PortalInboxItem } from '@/lib/portal/inbox';
 import PortalHeader from '../../../_shared/PortalHeader';
 import Breadcrumb from '../../../_shared/Breadcrumb';
-import CopyButton from '../../../_shared/CopyButton';
+import MemberLink from '../../../_shared/MemberLink';
 import { getPortalLocale, tFactory, type PortalLocale } from '@/lib/portal/i18n';
 import { getPublicPortalOriginFromHeaders } from '@/lib/portal/public-origin';
 
@@ -21,12 +22,8 @@ interface ClientDetailParams {
 interface ClientDetailSearch {
   sent?: string;
   err?: string;
-  error_message?: string;
-  /** Magic-link URL returned by generateTestLoginAction — surfaced on
-   * the same page so the admin can copy it into a private window
-   * without spending a Supabase email quota. */
-  test_link?: string;
-  test_link_email?: string;
+
+
 }
 
 type ProjectTemplatePreset = {
@@ -39,10 +36,10 @@ type ProjectTemplatePreset = {
 
 const PROJECT_TEMPLATE_PRESETS = {
   general: {
-    label: { en: 'General production', ru: 'Общий production' },
+    label: { en: 'General production', ru: 'Общий проект' },
     hint: {
       en: 'Default starting point for a custom project with a one-week initial target.',
-      ru: 'Базовый старт для кастомного проекта с недельным первым ориентиром.',
+      ru: 'Общий план и первый показ через неделю.',
     },
     brief:
       'Scope the deliverable, confirm references, set the first review target, and lock the next production milestone.',
@@ -50,10 +47,10 @@ const PROJECT_TEMPLATE_PRESETS = {
     currency: 'USD',
   },
   product_viz: {
-    label: { en: 'Product viz', ru: 'Product viz' },
+    label: { en: 'Product viz', ru: 'Предметная визуализация' },
     hint: {
       en: 'For product renders / stills with a tighter review window and ref-first kickoff.',
-      ru: 'Для продуктовых рендеров и stills: быстрый ревью-цикл и старт от референсов.',
+      ru: 'Ракурсы, материалы и первый показ продукта.',
     },
     brief:
       'Collect product references, define hero angles, lock materials / palette, and prepare the first still review.',
@@ -61,10 +58,10 @@ const PROJECT_TEMPLATE_PRESETS = {
     currency: 'USD',
   },
   animation: {
-    label: { en: 'Animation', ru: 'Animation' },
+    label: { en: 'Animation', ru: 'Анимация' },
     hint: {
       en: 'For motion-heavy work where the first checkpoint should cover story / timing.',
-      ru: 'Для motion-проектов, где первый чекпоинт должен закрыть историю и тайминг.',
+      ru: 'Сюжет, длительность и черновой монтаж.',
     },
     brief:
       'Align on story beats, timing, references, and review cadence before the first animatic checkpoint.',
@@ -75,7 +72,7 @@ const PROJECT_TEMPLATE_PRESETS = {
     label: { en: 'Houdini FX', ru: 'Houdini FX' },
     hint: {
       en: 'For simulation-driven work with extra room for lookdev and technical setup.',
-      ru: 'Для simulation-driven задач с запасом на lookdev и техническую сборку.',
+      ru: 'Техническая подготовка и тестовая симуляция.',
     },
     brief:
       'Confirm sim goal, technical constraints, reference motion, and delivery specs before the first R&D pass.',
@@ -284,11 +281,6 @@ function summaryCard(args: {
 // server action so we never hardcode `localhost` or `NEXT_PUBLIC_SITE_URL`.
 // The forwarded headers are set by our reverse proxy (nginx) and fall
 // back to the regular `host` header for direct connections.
-async function resolveAuthCallbackUrl(redirect = '/portal'): Promise<string> {
-  const h = await headers();
-  return getPublicPortalOriginFromHeaders(h);
-}
-
 async function resolveEmailAuthRedirectUrl(redirect = '/portal'): Promise<string> {
   const h = await headers();
   const origin = getPublicPortalOriginFromHeaders(h);
@@ -323,15 +315,22 @@ async function createProjectAction(formData: FormData) {
   if (!clientId || !title) return;
 
   const preset = resolveProjectTemplatePreset(template);
+  const ru=await getPortalLocale()==='ru';
+  const defaults:Record<string,string>={
+    general:'Согласовать задачу, примеры, состав материалов и срок первого показа.',
+    product_viz:'Собрать фотографии продукта, выбрать ракурсы и согласовать материалы и палитру.',
+    animation:'Уточнить сюжет, длительность и ритм. Подготовить черновой ролик.',
+    houdini_fx:'Определить характер движения, ограничения и формат выдачи. Подготовить тест симуляции.'
+  };
 
   const { data, error } = await supabase
     .from('projects')
     .insert({
       client_id: clientId,
       title,
-      brief: briefInput || preset.brief,
-      due_date: dueDateFromNow(preset.dueDays),
-      currency: preset.currency,
+      brief: briefInput || (ru ? defaults[template]??defaults.general : preset.brief),
+      due_date: String(formData.get("due")??"") || dueDateFromNow(preset.dueDays),
+      currency: ["USD","RUB","EUR"].includes(String(formData.get("currency")))?String(formData.get("currency")):preset.currency,
     })
     .select('id')
     .single();
@@ -360,6 +359,15 @@ async function inviteMemberAction(formData: FormData) {
 
   const admin = createSupabaseAdminClient();
   const redirectTo = await resolveEmailAuthRedirectUrl('/portal');
+  const { data: existing, error: lookupError } = await admin.from('profiles')
+    .select('id,role').eq('email', email.toLowerCase()).maybeSingle();
+  if (lookupError || existing?.role === 'admin') redirect(`/portal/admin/clients/${clientId}?err=invite_failed`);
+  if (existing) {
+    const { error: linkError } = await admin.from('client_members')
+      .upsert({ client_id: clientId, profile_id: existing.id }, { ignoreDuplicates: true });
+    if (linkError) redirect(`/portal/admin/clients/${clientId}?err=invite_failed`);
+    return resendMagicLinkAction(formData);
+  }
   const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
     redirectTo,
   });
@@ -367,60 +375,38 @@ async function inviteMemberAction(formData: FormData) {
   if (error) {
     const params = new URLSearchParams({
       err: 'invite_failed',
-      error_message: error.message,
+
     });
     redirect(`/portal/admin/clients/${clientId}?${params.toString()}`);
   }
   if (data?.user) {
-    await admin.from('client_members').insert({
+    const { error: memberError } = await admin.from('client_members').insert({
       client_id: clientId,
       profile_id: data.user.id,
     });
+    if (memberError) redirect(`/portal/admin/clients/${clientId}?err=invite_failed`);
   }
 
   revalidatePath(`/portal/admin/clients/${clientId}`);
   redirect(`/portal/admin/clients/${clientId}?sent=invited`);
 }
 
-async function generateTestLoginAction(formData: FormData) {
+async function generateTestLoginAction(_previous:string|null,formData:FormData) {
   'use server';
   await requireAdmin();
-
-  const clientId = String(formData.get('client_id') ?? '');
-  const email = String(formData.get('email') ?? '').trim();
-  if (!clientId || !email) return;
-
-  const admin = createSupabaseAdminClient();
-  const redirectTo = await resolveEmailAuthRedirectUrl('/portal');
-  const h = await headers();
-  const origin = getPublicPortalOriginFromHeaders(h);
-
-  const { data, error } = await admin.auth.admin.generateLink({
-    type: 'magiclink',
-    email,
-    options: { redirectTo },
-  });
-
-  if (error || !data?.properties?.hashed_token) {
-    const params = new URLSearchParams({
-      err: 'test_link_failed',
-      error_message: error?.message ?? 'Missing token hash in generateLink response',
-    });
-    redirect(`/portal/admin/clients/${clientId}?${params.toString()}`);
-  }
-
-  const callbackParams = new URLSearchParams({
-    token_hash: data.properties.hashed_token,
-    type: 'magiclink',
-    redirect: '/portal',
-  });
-  const link = `${origin}/auth/complete?${callbackParams.toString()}`;
-
-  const params = new URLSearchParams({
-    test_link: link,
-    test_link_email: email,
-  });
-  redirect(`/portal/admin/clients/${clientId}?${params.toString()}`);
+  const clientId=String(formData.get('client_id')??'');
+  const email=String(formData.get('email')??'').trim().toLowerCase();
+  if(!clientId||!email)return '';
+  const admin=createSupabaseAdminClient();
+  const {data:member}=await admin.from('client_members').select('profile_id,profiles!inner(email,role)')
+    .eq('client_id',clientId).eq('profiles.role','client').eq('profiles.email',email).maybeSingle();
+  if(!member)return '';
+  const redirectTo=await resolveEmailAuthRedirectUrl();
+  const {data,error}=await admin.auth.admin.generateLink({type:'magiclink',email,options:{redirectTo}});
+  if(error||!data.properties?.hashed_token)return '';
+  const url=new URL(redirectTo);
+  url.hash=new URLSearchParams({token_hash:data.properties.hashed_token,type:'magiclink'}).toString();
+  return url.href;
 }
 
 async function resendMagicLinkAction(formData: FormData) {
@@ -444,7 +430,7 @@ async function resendMagicLinkAction(formData: FormData) {
   if (error) {
     const params = new URLSearchParams({
       err: 'resend_failed',
-      error_message: error.message,
+
     });
     redirect(`/portal/admin/clients/${clientId}?${params.toString()}`);
   }
@@ -461,7 +447,7 @@ export default async function ClientDetailPage({
   searchParams: Promise<ClientDetailSearch>;
 }) {
   const { id } = await params;
-  const { sent, err, error_message, test_link, test_link_email } =
+  const { sent, err } =
     await searchParams;
 
   const { user, profile } = await requireAdmin();
@@ -477,6 +463,7 @@ export default async function ClientDetailPage({
   if (!client) notFound();
 
   const adminDb = createSupabaseAdminClient();
+  const {data:lead}=await adminDb.from('contact_messages').select('email,message').eq('client_id',id).maybeSingle();
   const { data: memberRows } = await adminDb
     .from('client_members')
     .select(
@@ -522,7 +509,7 @@ export default async function ClientDetailPage({
     if (stage) currentStageByProject.set(project.id, stage);
   }
 
-  const inbox = await loadAdminInbox({ supabase, limit: 50 });
+  const inbox = await loadAdminInbox({ supabase, limit: 50, clientId:id });
   const clientEvents = inbox.items
     .filter((item) => item.clientId === id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -571,6 +558,10 @@ export default async function ClientDetailPage({
         ]}
       />
 
+      {lead && <details className="mb-6 border border-white/15 p-4">
+        <summary className="cursor-pointer break-all">{locale==='ru'?'Заявка с сайта':'Website brief'} · {lead.email}</summary>
+        <p className="mt-3 whitespace-pre-wrap break-words">{lead.message}</p>
+      </details>}
       {sent ? (
         <div className="mb-6 border border-[var(--accent)] bg-[var(--accent)]/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--accent)]">
           {t('admin.client.resentOk')}
@@ -589,28 +580,6 @@ export default async function ClientDetailPage({
               : locale === 'ru'
                 ? 'Приглашение не отправлено.'
                 : 'Invite failed.'}
-        </div>
-      ) : null}
-
-      {test_link ? (
-        <div className="mb-6 flex flex-col gap-3 border border-[var(--accent)] bg-[var(--accent)]/10 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
-              ◆ {t('admin.client.testLinkReady')}
-              {test_link_email ? ` · ${test_link_email}` : ''}
-            </p>
-            <CopyButton
-              value={test_link}
-              label={t('admin.client.testLinkCopy')}
-              labelCopied={t('admin.client.testLinkCopied')}
-            />
-          </div>
-          <p className="text-[12px] leading-[1.6] text-[var(--foreground)]/70">
-            {t('admin.client.testLinkHint')}
-          </p>
-          <code className="break-all border border-[var(--hairline)] bg-[var(--background)] p-2 font-mono text-[11px] leading-[1.5] text-[var(--foreground)]/80">
-            {test_link}
-          </code>
         </div>
       ) : null}
 
@@ -786,20 +755,7 @@ export default async function ClientDetailPage({
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <form action={generateTestLoginAction}>
-                        <input
-                          type="hidden"
-                          name="client_id"
-                          value={client.id}
-                        />
-                        <input type="hidden" name="email" value={email} />
-                        <button
-                          type="submit"
-                          className="border border-[var(--accent)] px-3 py-[6px] font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--background)]"
-                        >
-                          {t('admin.client.testLink')}
-                        </button>
-                      </form>
+                      <MemberLink action={generateTestLoginAction} client={client.id} email={email} ru={locale==='ru'}/>
                       <form action={resendMagicLinkAction}>
                         <input
                           type="hidden"
@@ -831,6 +787,7 @@ export default async function ClientDetailPage({
             type="email"
             required
             name="email"
+            defaultValue={members.length ? '' : lead?.email ?? ''}
             placeholder={t('admin.client.inviteEmail')}
             className="flex-1 border border-[var(--hairline)] bg-transparent px-3 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
           />
@@ -851,7 +808,7 @@ export default async function ClientDetailPage({
             </h2>
             <p className="mt-2 max-w-3xl text-[13px] leading-[1.7] text-[var(--foreground)]/55">
               {locale === 'ru'
-                ? 'Теперь по каждому проекту сразу видно delivery-риски, workflow state и куда перейти в inbox без лишних кликов.'
+                ? 'Сроки, текущие этапы и новые сообщения по каждому проекту.'
                 : 'Each project now surfaces delivery risk, workflow state, and the fastest scoped inbox route without extra clicks.'}
             </p>
           </div>
@@ -984,7 +941,7 @@ export default async function ClientDetailPage({
           </h2>
           <p className="max-w-3xl text-[13px] leading-[1.7] text-[var(--foreground)]/55">
             {locale === 'ru'
-              ? 'Выбери шаблон запуска — он сразу проставит стартовый brief, due date и валюту. Всё это можно потом поправить уже внутри проекта.'
+              ? 'Выберите шаблон. Бриф и срок подставятся автоматически, если оставить поля пустыми.'
               : 'Pick a kickoff template — it will immediately set a starter brief, due date, and currency. Everything can still be edited inside the project right after creation.'}
           </p>
         </div>
@@ -1029,13 +986,17 @@ export default async function ClientDetailPage({
               rows={4}
               placeholder={
                 locale === 'ru'
-                  ? 'Если оставить пустым, подтянется brief из выбранного шаблона.'
+                  ? 'Оставьте пустым, чтобы использовать бриф из шаблона.'
                   : 'Leave empty to use the starter brief from the selected template.'
               }
               className="border border-[var(--hairline)] bg-transparent px-4 py-3 text-[14px] leading-[1.6] outline-none focus:border-[var(--accent)]"
             />
           </label>
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-2 text-sm">{locale==='ru'?'Срок (по умолчанию из шаблона)':'Deadline (defaults to template)'}<input type="date" name="due" className="border border-[var(--hairline)] p-3"/></label>
+            <label className="grid gap-2 text-sm">{locale==='ru'?'Валюта':'Currency'}<select name="currency" className="border border-[var(--hairline)] bg-[var(--background)] p-3"><option>USD</option><option>RUB</option><option>EUR</option></select></label>
+          </div>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {Object.entries(PROJECT_TEMPLATE_PRESETS).map(([key, preset]) => (
               <div key={key} className="border border-[var(--hairline)] p-3">
@@ -1057,7 +1018,7 @@ export default async function ClientDetailPage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[12px] leading-[1.6] text-[var(--foreground)]/45">
               {locale === 'ru'
-                ? 'После создания откроется страница проекта, где можно сразу поправить meta, NDA и stage notes.'
+                ? 'После создания можно уточнить бюджет, условия NDA и задачи каждого этапа.'
                 : 'Right after creation you will land on the project page, where meta, NDA, and stage notes can be refined immediately.'}
             </p>
             <button
@@ -1069,6 +1030,7 @@ export default async function ClientDetailPage({
           </div>
         </form>
       </section>
+      <Club clientId={client.id} admin ru={locale==='ru'}/>
     </>
   );
 }

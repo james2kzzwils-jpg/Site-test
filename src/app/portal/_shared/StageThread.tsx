@@ -30,16 +30,18 @@ import {
   type DragEvent,
   type FormEvent,
 } from 'react';
+import { validFile,fileTypes } from '@/lib/portal/files';
 import type { StageKind } from '@/lib/portal/stages';
 import { isRoundBillable } from '@/lib/portal/rounds';
 import {
   createUploadUrlAction,
   finalizeAttachmentAction,
   postCommentAction,
-  closeRoundAction,
+  closeRoundAction,detachFile,
 } from '@/lib/portal/thread-actions';
 
 export interface ThreadAttachment {
+  own:boolean;
   id: string;
   filename: string | null;
   mime_type: string | null;
@@ -97,7 +99,9 @@ interface StageThreadProps {
   clientId: string | null;
   stageId: string;
   stageKind: StageKind;
+  archived:boolean;
   rounds: ThreadRound[];
+  ru:boolean;
   role: 'admin' | 'client';
   labels: StageThreadLabels;
 }
@@ -113,7 +117,7 @@ export default function StageThread({
   clientId,
   stageId,
   stageKind,
-  rounds,
+  rounds, ru, archived,
   role,
   labels,
 }: StageThreadProps) {
@@ -129,41 +133,44 @@ export default function StageThread({
   const nextRoundIndex =
     openRound?.index ??
     (sortedRounds.length === 0 ? 1 : sortedRounds[sortedRounds.length - 1].index + 1);
-  const nextRoundBillable = isRoundBillable(stageKind, nextRoundIndex);
+  const nextRoundBillable = openRound?.billable ?? isRoundBillable(stageKind, nextRoundIndex);
 
-  useEffect(() => {
-    return () => {
-      pending.forEach((p) => {
-        if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
-      });
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const addFiles = useCallback((files: FileList | File[]) => {
-    const accepted: PendingFile[] = [];
-    for (const file of Array.from(files)) {
-      if (file.size > 25 * 1024 * 1024) continue;
-      const isImage = file.type.startsWith('image/');
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      accepted.push({
-        id,
-        file,
-        previewUrl: isImage ? URL.createObjectURL(file) : null,
-      });
+  const [retryComment,setRetryComment]=useState<string|null>(null);
+  const [progress,setProgress]=useState<{id:string;value:number}|null>(null);
+  const previews=useRef(new Set<string>());
+  useEffect(()=>{
+    const urls=previews.current;
+    return ()=>urls.forEach(url=>URL.revokeObjectURL(url));
+  },[]);
+  const addFiles = useCallback((files:FileList|File[])=>{
+    if(isPending||retryComment)return;
+    const accepted:PendingFile[]=[];
+    for(const file of Array.from(files)){
+      if(!validFile(file.name,file.size)){
+        setUploadError(file.name+(ru?' — проверьте формат и размер до 25 МБ':' — check format and 25 MB limit'));
+        continue;
+      }
+      const previewUrl=file.type.startsWith('image/')?URL.createObjectURL(file):null;
+      if(previewUrl)previews.current.add(previewUrl);
+      accepted.push({file,previewUrl,id:crypto.randomUUID()});
     }
-    if (accepted.length === 0) return;
-    setPending((prev) => [...prev, ...accepted]);
-  }, []);
-
-  const removePending = (id: string) => {
-    setPending((prev) => {
-      const next = prev.filter((p) => p.id !== id);
-      const removed = prev.find((p) => p.id === id);
-      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
-      return next;
+    setPending(prev=>[...prev,...accepted]);
+  },[isPending,retryComment,ru]);
+  function removePending(id:string){
+    const url=pending.find(p=>p.id===id)?.previewUrl;
+    if(url){URL.revokeObjectURL(url);previews.current.delete(url)}
+    setPending(prev=>prev.filter(p=>p.id!==id));
+    if(pending.length===1){setRetryComment(null);setUploadError(null)}
+  }
+  function move(id:string,to:number) {
+    setPending(prev=>{
+      const from=prev.findIndex(p=>p.id===id);
+      if(from<0||to<0||to>=prev.length)return prev;
+      const copy=[...prev];
+      copy.splice(to,0,copy.splice(from,1)[0]);
+      return copy;
     });
-  };
+  }
 
   const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
     const items = e.clipboardData?.items;
@@ -195,91 +202,71 @@ export default function StageThread({
 
   const onDragOver = (e: DragEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    if (e.dataTransfer) e.dataTransfer.dropEffect = e.dataTransfer.types.includes('text/x-portal-file')?'move':'copy';
   };
 
-  const uploadOne = async (
-    file: File
-  ): Promise<{ storagePath: string; filename: string; mime: string; size: number } | null> => {
-    const fd = new FormData();
-    fd.set('project_id', projectId);
-    fd.set('filename', file.name);
-    const signed = await createUploadUrlAction(fd);
-    if (!signed.ok) {
-      setUploadError(signed.error ?? labels.uploadFailed);
-      return null;
-    }
-    const putResp = await fetch(signed.signedUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' },
-      body: file,
+  async function uploadOne(p:PendingFile,commentId:string,replacement?:string){
+    const file=p.file;
+    const form=new FormData();
+    form.set('project_id',projectId);
+    form.set('filename',file.name);
+    form.set('size',String(file.size));
+    const signed=await createUploadUrlAction(form);
+    if(!signed.ok)throw new Error('sign');
+    await new Promise<void>((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open('PUT',signed.signedUrl);
+      xhr.timeout=180000;
+      xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+      xhr.upload.onprogress=e=>{if(e.lengthComputable)setProgress({id:p.id,value:Math.round(e.loaded/e.total*100)})};
+      xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject();
+      xhr.onerror=xhr.ontimeout=xhr.onabort=()=>reject();
+      xhr.send(file);
     });
-    if (!putResp.ok) {
-      setUploadError(`${labels.uploadFailed} (${putResp.status})`);
-      return null;
-    }
-    return {
-      storagePath: signed.path,
-      filename: file.name,
-      mime: file.type || 'application/octet-stream',
-      size: file.size,
-    };
-  };
-
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    form.set('stage_id',stageId);
+    form.set('comment_id',commentId);
+    if(replacement)form.set('replacement',replacement);
+    form.set('storage_path',signed.path);
+    form.set('mime',file.type||'application/octet-stream');
+    form.set('size_bytes',String(file.size));
+    if(clientId)form.set('client_id',clientId);
+    const result=await finalizeAttachmentAction(form);
+    if(!result.ok)throw new Error('finalize');
+  }
+  function onSubmit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
-    if (!body.trim() && pending.length === 0) return;
-
-    startTransition(async () => {
+    if(isPending||(!body.trim()&&!pending.length))return;
+    startTransition(async()=>{
       setUploadError(null);
-
-      // 1) Post the comment first so we have a comment_id to attach
-      //    files to. If body is empty but attachments exist, use a
-      //    non-breaking space so the row stays non-null.
-      const commentBody = body.trim().length > 0 ? body.trim() : '\u00A0';
-      const commentFd = new FormData();
-      commentFd.set('project_id', projectId);
-      commentFd.set('stage_id', stageId);
-      commentFd.set('stage_kind', stageKind);
-      commentFd.set('body', commentBody);
-      if (clientId) commentFd.set('client_id', clientId);
-      const commentResult = await postCommentAction(commentFd);
-      if (!commentResult.ok) {
-        setUploadError(commentResult.error ?? labels.uploadFailed);
-        return;
-      }
-      const newCommentId = commentResult.commentId;
-
-      // 2) Upload + finalize each attachment in sequence, binding
-      //    every attachment row to the comment id we just got back
-      //    from postCommentAction (B2 gap #1 fix).
-      for (const p of pending) {
-        const up = await uploadOne(p.file);
-        if (!up) continue;
-        const fin = new FormData();
-        fin.set('project_id', projectId);
-        fin.set('stage_id', stageId);
-        fin.set('comment_id', newCommentId);
-        fin.set('storage_path', up.storagePath);
-        fin.set('filename', up.filename);
-        fin.set('mime', up.mime);
-        fin.set('size_bytes', String(up.size));
-        if (clientId) fin.set('client_id', clientId);
-        const ok = await finalizeAttachmentAction(fin);
-        if (!ok.ok) {
-          setUploadError(ok.error ?? labels.uploadFailed);
+      let commentId=retryComment;
+      try{
+        if(!commentId){
+          const fd=new FormData();
+          fd.set('project_id',projectId);
+          fd.set('stage_id',stageId);
+          fd.set('stage_kind',stageKind);
+          fd.set('body',body.trim());
+          fd.set('index',String(nextRoundIndex));
+          fd.set('charge',String(nextRoundBillable));
+          fd.set('files',String(pending.length>0));
+          if(clientId)fd.set('client_id',clientId);
+          const result=await postCommentAction(fd);
+          if(!result.ok){setUploadError(ru?'Не сохранено. Проверьте раунд и обновите страницу.':'Not saved. Refresh and check the current round.');return;}
+          commentId=result.commentId;
+          setBody('');
         }
-      }
-
-      setBody('');
-      setPending((prev) => {
-        prev.forEach((p) => {
-          if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
-        });
-        return [];
-      });
+        for(const p of pending){
+          setProgress({id:p.id,value:0});
+          await uploadOne(p,commentId);
+          removePending(p.id);
+        }
+        setRetryComment(null);
+      }catch{
+        setRetryComment(commentId);
+        setUploadError(commentId?(ru?'Сообщение сохранено. Повторите загрузку оставшихся файлов.':'Comment saved. Retry remaining uploads.'):labels.uploadFailed);
+      }finally{setProgress(null)}
     });
-  };
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -291,15 +278,24 @@ export default function StageThread({
         <ol className="flex flex-col gap-5">
           {sortedRounds.map((round) => (
             <li key={round.id} className="flex flex-col gap-3 border-l border-[var(--hairline)] pl-5">
-              <RoundHeader round={round} stageKind={stageKind} labels={labels} />
+              <RoundHeader round={round} labels={labels} />
               {round.comments.length === 0 ? null : (
                 <ul className="flex flex-col gap-3">
                   {round.comments.map((c) => (
                     <CommentRow
                       key={c.id}
-                      comment={c}
+                      comment={c} projectId={projectId} admin={role==='admin'} ru={ru}
                       labels={labels}
                       onOpenImage={setViewer}
+                      replace={archived||isPending?undefined:(attachment,file)=>{
+                        if(!validFile(file.name,file.size)){setUploadError(ru?'Проверьте формат и размер файла':'Check file type and size');return}
+                        startTransition(async()=>{
+                          setUploadError(null);
+                          try{await uploadOne({id:attachment,file,previewUrl:null},c.id,attachment)}
+                          catch{setUploadError(labels.uploadFailed)}
+                          finally{setProgress(null)}
+                        })
+                      }}
                     />
                   ))}
                 </ul>
@@ -323,7 +319,7 @@ export default function StageThread({
         </form>
       ) : null}
 
-      <form
+      {!archived&&<form
         onSubmit={onSubmit}
         onDrop={onDrop}
         onDragOver={onDragOver}
@@ -340,8 +336,9 @@ export default function StageThread({
             {labels.composerHint}
           </p>
         </div>
-        <textarea
-          ref={textareaRef}
+        {nextRoundBillable&&!openRound&&!retryComment&&<label key={nextRoundIndex} className="flex items-center gap-2 text-sm"><input type="checkbox" required className="accent-[var(--accent)]"/>{ru?'Подтверждаю начало платного раунда':'Start a paid revision round'}</label>}
+        <textarea aria-label={labels.composerPlaceholder} maxLength={10000}
+          ref={textareaRef} disabled={isPending||!!retryComment}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           onPaste={onPaste}
@@ -352,10 +349,12 @@ export default function StageThread({
 
         {pending.length > 0 ? (
           <ul className="flex flex-wrap gap-2">
-            {pending.map((p) => (
+            {pending.map((p,index) => (
               <li
-                key={p.id}
-                className="relative flex items-center gap-2 border border-[var(--hairline)] px-2 py-1 text-[11px] text-[var(--foreground)]/70"
+                key={p.id} draggable={!isPending}
+                onDragStart={e=>e.dataTransfer.setData('text/x-portal-file',p.id)}
+                onDrop={e=>{const id=e.dataTransfer.getData('text/x-portal-file');if(id&&!isPending){e.preventDefault();e.stopPropagation();move(id,index)}}}
+                className="relative flex max-w-full flex-wrap items-center gap-2 border border-[var(--hairline)] px-2 py-1 text-[11px] text-[var(--foreground)]/70"
               >
                 {p.previewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -370,8 +369,9 @@ export default function StageThread({
                   </span>
                 )}
                 <span className="max-w-[180px] truncate">{p.file.name}</span>
-                <button
-                  type="button"
+                {progress?.id===p.id&&<span role="status">{progress.value}%</span>}
+                {index>0&&<button type="button" disabled={isPending} aria-label={ru?'Переместить в начало':'Move first'} onClick={()=>move(p.id,0)}>↑</button>}
+                <button type="button" disabled={isPending} aria-label={ru?'Убрать файл':'Remove file'}
                   onClick={() => removePending(p.id)}
                   className="ml-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/45 hover:text-[var(--accent)]"
                 >
@@ -383,16 +383,16 @@ export default function StageThread({
         ) : null}
 
         {uploadError ? (
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#ff6363]">
+          <p role="alert" className="text-sm text-[var(--accent)]">
             {uploadError}
           </p>
         ) : null}
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="cursor-pointer border border-[var(--hairline)] px-3 py-[6px] font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
             {labels.composerAttach}
             <input
-              type="file"
+              type="file" accept={fileTypes} disabled={isPending||!!retryComment}
               multiple
               className="hidden"
               onChange={(e) => {
@@ -406,10 +406,10 @@ export default function StageThread({
             disabled={isPending || (body.trim().length === 0 && pending.length === 0)}
             className="border border-[var(--accent)] bg-[var(--accent)] px-4 py-[6px] font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--background)] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isPending ? labels.composerSending : labels.composerSend}
+            {isPending ? labels.composerSending : retryComment ? (ru?'Повторить загрузку':'Retry upload') : !openRound ? (ru?'Открыть раунд и отправить':'Start round and send') : labels.composerSend}
           </button>
         </div>
-      </form>
+      </form>}
 
       {viewer ? (
         <button
@@ -431,14 +431,12 @@ export default function StageThread({
 
 function RoundHeader({
   round,
-  stageKind,
   labels,
 }: {
   round: ThreadRound;
-  stageKind: StageKind;
   labels: StageThreadLabels;
 }) {
-  const billable = isRoundBillable(stageKind, round.index);
+  const billable = round.billable;
   return (
     <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
       <span className="text-[var(--accent)]">◆</span>
@@ -456,23 +454,21 @@ function RoundHeader({
 }
 
 function CommentRow({
-  comment,
+  comment,projectId,admin,ru,replace,
   labels,
   onOpenImage,
 }: {
-  comment: ThreadComment;
+  replace?: (id:string,file:File)=>void;
+  comment: ThreadComment;projectId:string;admin:boolean;ru:boolean;
   labels: StageThreadLabels;
   onOpenImage: (url: string) => void;
 }) {
   const isStudio = comment.author_role === 'admin';
-  const stamp = new Date(comment.created_at).toLocaleString(undefined, {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  });
+  const stamp = new Date(comment.created_at).toISOString().slice(0,16).replace('T',' ')+' UTC';
   const roleLabel = isStudio ? labels.studio : labels.client;
   return (
     <li className="flex flex-col gap-2">
-      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em]">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em]">
         <span
           className={`border px-2 py-[2px] ${
             isStudio
@@ -494,6 +490,16 @@ function CommentRow({
           {comment.body}
         </p>
       ) : null}
+      {comment.attachments.filter(a=>admin||a.own).map(a=><details key={a.id} className="text-xs">
+        <summary className="cursor-pointer break-all text-white/65">{a.filename} · {ru?'Управление файлом':'Manage file'}</summary>
+        {a.own&&replace&&a.comment_id&&<label className="my-3 block text-[var(--accent)]">{ru?'Заменить файл':'Replace file'}
+          <input type="file" accept={fileTypes} className="block py-2" onChange={e=>{const file=e.target.files?.[0];if(file)replace(a.id,file);e.target.value=''}}/>
+        </label>}
+        <form action={detachFile} className="py-2">
+          <input type="hidden" name="project" value={projectId}/><input type="hidden" name="attachment" value={a.id}/>
+          <button className="border border-[var(--hairline)] p-2">{ru?'Подтвердить удаление из обсуждения':'Confirm removal from thread'}</button>
+        </form>
+      </details>)}
       {comment.attachments.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {comment.attachments.map((a) => (

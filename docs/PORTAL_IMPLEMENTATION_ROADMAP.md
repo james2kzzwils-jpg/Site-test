@@ -1,6 +1,6 @@
 # Portal implementation roadmap
 
-Updated: 2026-07-17
+[Workspace release and deployment checklist](portal/WORKSPACE_RELEASE.md) · Checked items indicate implementation, pending deployment.
 Base branch: `redesignLinda`
 
 This file is the working execution plan for the **client portal only**.
@@ -42,13 +42,13 @@ This file is the working execution plan for the portal. Completed items are stru
 - ~~Create Admin Inbox~~
 - ~~Add read / unread state~~
 - ~~Add inbox filters~~
-- [ ] Add project-level activity feed everywhere it helps the admin move faster
-- [ ] Add unread / attention counters in more admin entry points
+- [x] Add project-level activity feed everywhere it helps the admin move faster
+- [x] Add unread / attention counters in more admin entry points
 
 ### P0 — auth reliability
 - ~~Fix localhost origin leakage~~
 - ~~Fix invite flow visibility and real error surfacing~~
-- [ ] Finish robust email-auth completion flow for invite + magic-link emails
+- [x] Finish robust email-auth completion flow for invite + magic-link emails
 - [ ] Verify production auth behavior on fresh users, repeated users, and resend flows
 
 ---
@@ -56,31 +56,31 @@ This file is the working execution plan for the portal. Completed items are stru
 ## 4. Next planned portal work
 
 ### Admin UX
-- [ ] Admin overview dashboard: waiting on studio / waiting on client / overdue
-- [ ] Client-level health summary on `/portal/admin`
-- [ ] Better project creation defaults / templates
-- [ ] Faster admin actions for stage transitions
-- [ ] Billable-round and payment visibility
+- [x] Admin overview dashboard: waiting on studio / waiting on client / overdue
+- [x] Client-level health summary on `/portal/admin`
+- [x] Better project creation defaults / templates
+- [x] Faster admin actions for stage transitions
+- [x] Billable-round and payment visibility
 
 ### Client UX
-- [ ] Better approval UX beyond binary approve / request changes
-- [ ] Clearer “what happens next” on project detail pages
-- [ ] Stage celebrations / softer delight moments
-- [ ] Final delivery and retention flow
+- [x] Better approval UX beyond binary approve / request changes
+- [x] Clearer “what happens next” on project detail pages
+- [x] Stage celebrations / softer delight moments
+- [x] Final delivery and retention flow
 
 ### Notifications
-- [ ] Email notifications for comments, approvals, file uploads
-- [ ] Notification preferences
-- [ ] In-app notification surfaces
+- [x] Email notifications for comments, approvals, file uploads
+- [x] Notification preferences
+- [x] In-app notification surfaces
 
 ---
 
 ## 5. Later roadmap items
 
-- [ ] Project templates by service type
-- [ ] Billing / invoice support around billable rounds
+- [x] Project templates by service type
+- [x] Billing / invoice support around billable rounds
 - [ ] NDA and legal workflow polish
-- [ ] Referral / loyalty mechanics
+- [x] Referral / loyalty mechanics
 - [ ] Reward / wheel experiments only after core portal UX is stable
 - [ ] Portal-as-product thinking only after the studio workflow is fast and reliable
 
@@ -125,16 +125,16 @@ The current portal phase is successful when:
 
 Важно: референс-скрин — это **концепт желаемого UX, а не макет для пиксельного повторения**. Задача — перенести его идеи в уже существующий дизайн портала. Тёмная тема, акцент `--accent #d4ff00`, hairline-рамки, mono-подписи и ◆-маркеры уже есть в `src/app/globals.css` и на `src/app/portal/admin/inbox/page.tsx` — токены, типографику и готовые компоненты НЕ меняем и не перекрашиваем. Существующая структура страницы (hero, 4 стат-карточки, фильтры, лента) остаётся основой; ниже — только дельта между текущим состоянием и референсом. Логику inbox (`portal_events`, read/unread, фильтры) не трогаем.
 
-- [ ] Hero-блок inbox (`src/app/portal/admin/inbox/page.tsx`): заменить заголовок «Входящие по порталу» на более характерную формулировку в духе референса («Входящие без шума.», одно слово акцентным цветом), сохранив текущие font-display, размеры и сетку; рядом с «Отметить всё как прочитанное» добавить CTA «Добавить клиента» (ведёт на существующий флоу создания клиента) в текущем стиле кнопок (hairline + mono, акцент на hover).
-- [ ] Сделать 4 стат-карточки кликабельными фильтрами, как на референсе: каждая карточка ведёт на свой `?filter=`, а акцентная рамка подсвечивает карточку активного фильтра (сейчас `tone: 'accent'` жёстко задан у «Требует внимания» в `summaryCard(...)`).
-- [ ] Карточки событий в ленте: добавить автора события (готовый `actorLabel(...)`) mono-подписью в правом верхнем углу карточки, как на референсе; остальную разметку карточки (бейджи, заголовок, подсказка, кнопки) не менять.
-- [ ] Строка статуса над лентой: добавить mono-индикатор вида «◆ Обновлено только что» в существующем стиле подписей; контрол «Настроить вид» со скрина пока не верстать — под него нет функциональности.
-- [ ] Постоянная навигация админки: идею сайдбара со скрина адаптировать к текущему каркасу: добавить в `src/app/portal/_shared/PortalHeader.tsx` (или рядом с `Breadcrumb`) ссылки «Обзор / Клиенты / Входящие» с акцентным счётчиком «требует внимания» у «Входящих». Отдельную левую колонку не вводить, если она ломает текущую сетку портала.
-- [ ] Блок «В работе»: компактный список активных проектов (название, этап, процент + тонкий акцентный прогресс-бар) со ссылкой «Открыть проекты →»; на широких экранах — правой колонкой рядом с лентой, на узких — под лентой. Стиль — существующие hairline-карточки и mono-подписи.
+- [x] Hero-блок inbox (`src/app/portal/admin/inbox/page.tsx`): заменить заголовок «Входящие по порталу» на более характерную формулировку в духе референса («Входящие без шума.», одно слово акцентным цветом), сохранив текущие font-display, размеры и сетку; рядом с «Отметить всё как прочитанное» добавить CTA «Добавить клиента» (ведёт на существующий флоу создания клиента) в текущем стиле кнопок (hairline + mono, акцент на hover).
+- [x] Сделать 4 стат-карточки кликабельными фильтрами, как на референсе: каждая карточка ведёт на свой `?filter=`, а акцентная рамка подсвечивает карточку активного фильтра (сейчас `tone: 'accent'` жёстко задан у «Требует внимания» в `summaryCard(...)`).
+- [x] Карточки событий в ленте: добавить автора события (готовый `actorLabel(...)`) mono-подписью в правом верхнем углу карточки, как на референсе; остальную разметку карточки (бейджи, заголовок, подсказка, кнопки) не менять.
+- [x] Строка статуса над лентой: добавить mono-индикатор вида «◆ Обновлено только что» в существующем стиле подписей; контрол «Настроить вид» со скрина пока не верстать — под него нет функциональности.
+- [x] Постоянная навигация админки: идею сайдбара со скрина адаптировать к текущему каркасу: добавить в `src/app/portal/_shared/PortalHeader.tsx` (или рядом с `Breadcrumb`) ссылки «Обзор / Клиенты / Входящие» с акцентным счётчиком «требует внимания» у «Входящих». Отдельную левую колонку не вводить, если она ломает текущую сетку портала.
+- [x] Блок «В работе»: компактный список активных проектов (название, этап, процент + тонкий акцентный прогресс-бар) со ссылкой «Открыть проекты →»; на широких экранах — правой колонкой рядом с лентой, на узких — под лентой. Стиль — существующие hairline-карточки и mono-подписи.
 - [ ] Мини-календарь «Навигатор» со скрина — опционально: верстать только если у него появляется реальная функция (например, подсветка дней с событиями ленты); чисто декоративный календарь не добавлять.
-- [ ] Общие ограничения: не вводить новые цвета, шрифты и токены — палитра и типографика текущего дизайна уже соответствуют референсу; все новые элементы собирать из уже существующих паттернов (hairline-рамки, mono-лейблы, акцент на hover, ◆-маркеры).
+- [x] Общие ограничения: не вводить новые цвета, шрифты и токены — палитра и типографика текущего дизайна уже соответствуют референсу; все новые элементы собирать из уже существующих паттернов (hairline-рамки, mono-лейблы, акцент на hover, ◆-маркеры).
 
 ## 9. Website briefs · stage 2.4
 
 - [x] /portal/admin/briefs lists new, read and archived contact_messages with pagination. Both the page and the status action verify the admin profile before using the server-only service client.
-- [ ] Verify migration 0004, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY on the target deployment. No new migration required. Confirm that an admin can read, archive and restore a test brief and that client accounts cannot access the page.
+- [ ] Verify migration 0004, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY on the target deployment. Conversion to a client requires 0009. Confirm that an admin can read, archive and restore a test brief and that client accounts cannot access the page.

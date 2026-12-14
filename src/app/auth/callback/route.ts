@@ -3,10 +3,7 @@ import type { EmailOtpType } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getPublicPortalOriginFromRequest } from '@/lib/portal/public-origin';
 
-function normalizeRedirectPath(redirect: string | null) {
-  if (!redirect || !redirect.startsWith('/')) return '/portal';
-  return redirect;
-}
+import { normalizeRedirectPath } from '@/lib/portal/redirect';
 
 // Magic-link / OAuth callback. We support two arrival shapes:
 //

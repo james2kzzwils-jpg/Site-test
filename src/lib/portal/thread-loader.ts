@@ -32,6 +32,7 @@ interface CommentDbRow {
 }
 
 interface AttachmentDbRow {
+  uploaded_by: string|null;
   id: string;
   comment_id: string | null;
   stage_id: string | null;
@@ -51,6 +52,7 @@ export async function loadProjectThreads(
 ): Promise<Record<string, ThreadRound[]>> {
   const supabase = await createSupabaseServerClient();
 
+  const {data:{user}}=await supabase.auth.getUser();
   const { data: stages } = await supabase
     .from('stages')
     .select('id')
@@ -108,7 +110,7 @@ export async function loadProjectThreads(
   // attachments by stage and attachments by comment — instead of one
   // OR'd query.
   const attachmentSelect =
-    'id, comment_id, stage_id, kind, filename, mime_type, size_bytes, storage_bucket, storage_path, external_url, created_at';
+    'id, uploaded_by, comment_id, stage_id, kind, filename, mime_type, size_bytes, storage_bucket, storage_path, external_url, created_at';
   const [byStage, byComment] = await Promise.all([
     stageIds.length > 0
       ? supabase
@@ -165,6 +167,7 @@ export async function loadProjectThreads(
       a.external_url ?? (a.storage_path ? signedMap.get(a.storage_path) ?? null : null);
     const item: ThreadAttachment = {
       id: a.id,
+      own: !!user && user.id===a.uploaded_by,
       filename: a.filename,
       mime_type: a.mime_type,
       kind: a.kind,

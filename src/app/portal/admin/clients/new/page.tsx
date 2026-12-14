@@ -35,17 +35,20 @@ async function createClientAction(formData: FormData) {
 
   const name = String(formData.get('name') ?? '').trim();
   const company = String(formData.get('company') ?? '').trim() || null;
-  const inviteEmail = String(formData.get('invite_email') ?? '').trim();
+  const inviteEmail = formData.has('send_invitation')?String(formData.get('invite_email') ?? '').trim():'';
 
   if (!name) return;
 
   const admin = createSupabaseAdminClient();
 
-  const { data: clientRow, error: insertErr } = await admin
+  const briefId=String(formData.get('brief_id')??'');
+  const { data: clientRow, error: insertErr } = briefId ? await supabase.rpc('convert_portal_brief',{brief_id:briefId,client_name:name,company_name:company}) : await admin
     .from('clients')
     .insert({ name, company, created_by: user.id })
     .select('id')
     .single();
+  if(clientRow?.existing)redirect('/portal/admin/clients/'+clientRow.id);
+  revalidatePath('/portal/admin/briefs');
   if (insertErr || !clientRow) {
     throw new Error(insertErr?.message ?? 'Failed to create client');
   }
@@ -54,25 +57,17 @@ async function createClientAction(formData: FormData) {
   //    auth.users row and dispatch an email automatically.
   if (inviteEmail) {
     const origin = await resolvePublicPortalOrigin();
-    const inviteRedirectTo = `${origin}/auth/callback?redirect=${encodeURIComponent('/portal')}`;
-    const { data: inviteData, error: inviteErr } =
-      await admin.auth.admin.inviteUserByEmail(inviteEmail, {
-        redirectTo: inviteRedirectTo,
-      });
-
-    if (inviteErr) {
-      const params = new URLSearchParams({
-        err: 'invite_failed',
-        error_message: inviteErr.message,
-      });
-      redirect(`/portal/admin/clients/${clientRow.id}?${params.toString()}`);
-    }
-
-    if (inviteData?.user) {
-      await admin.from('client_members').insert({
-        client_id: clientRow.id,
-        profile_id: inviteData.user.id,
-      });
+    const inviteRedirectTo = `${origin}/auth/complete?redirect=${encodeURIComponent('/portal')}`;
+    const failed=`/portal/admin/clients/${clientRow.id}?err=invite_failed`;
+    const {data:existing,error:findError}=await admin.from('profiles').select('id,role').eq('email',inviteEmail.toLowerCase()).maybeSingle();
+    if(findError||existing?.role==='admin')redirect(failed);
+    const profileId=existing?.id??(await admin.auth.admin.inviteUserByEmail(inviteEmail,{redirectTo:inviteRedirectTo})).data.user?.id;
+    if(!profileId)redirect(failed);
+    const {error:linkError}=await admin.from('client_members').insert({client_id:clientRow.id,profile_id:profileId});
+    if(linkError)redirect(failed);
+    if(existing){
+      const {error}=await admin.auth.signInWithOtp({email:inviteEmail,options:{shouldCreateUser:false,emailRedirectTo:inviteRedirectTo}});
+      if(error)redirect(`/portal/admin/clients/${clientRow.id}?err=resend_failed`);
     }
   }
 
@@ -80,7 +75,7 @@ async function createClientAction(formData: FormData) {
   redirect(`/portal/admin/clients/${clientRow.id}${inviteEmail ? '?sent=invited' : ''}`);
 }
 
-export default async function NewClientPage() {
+export default async function NewClientPage({searchParams}:{searchParams:Promise<{brief?:string}>}) {
   const supabase = await createSupabaseServerClient();
   const locale = await getPortalLocale();
   const t = tFactory(locale);
@@ -95,6 +90,9 @@ export default async function NewClientPage() {
     .eq('id', user.id)
     .maybeSingle();
   if (profile?.role !== 'admin') redirect('/portal');
+
+  const {brief}=await searchParams;
+  const lead=brief?(await createSupabaseAdminClient().from('contact_messages').select('id,name,email,message').eq('id',brief).maybeSingle()).data:null;
 
   return (
     <>
@@ -120,13 +118,14 @@ export default async function NewClientPage() {
         </p>
 
         <form action={createClientAction} className="flex flex-col gap-6">
+          {lead && <input type="hidden" name="brief_id" value={lead.id}/>}
           <label className="flex flex-col gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--foreground)]/55">
               {t('admin.newClient.name')}
             </span>
             <input
               required
-              name="name"
+              name="name" defaultValue={lead?.name}
               className="border border-[var(--hairline)] bg-transparent px-4 py-3 text-[14px] outline-none focus:border-[var(--accent)]"
               placeholder={locale === 'ru' ? 'Иван Петров' : 'Alex Petrov'}
             />
@@ -149,17 +148,21 @@ export default async function NewClientPage() {
             </span>
             <input
               type="email"
-              name="invite_email"
+              name="invite_email" defaultValue={lead?.email}
               className="border border-[var(--hairline)] bg-transparent px-4 py-3 text-[14px] outline-none focus:border-[var(--accent)]"
               placeholder="contact@studio.com"
             />
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--foreground)]/35">
               {locale === 'ru'
-                ? 'Оставь пустым — добавишь емейлы позже с страницы клиента.'
-                : 'Leave empty to add later from the client detail screen.'}
+                ? 'Приглашение отправится только при включённой галочке ниже.'
+                : 'Check the box below to send an invitation.'}
             </span>
           </label>
 
+          {lead&&<>
+            <details><summary className="cursor-pointer">{locale==='ru'?'Исходная заявка':'Original brief'}</summary><p className="mt-3 whitespace-pre-wrap text-white/70">{lead.message}</p></details>
+          </>}
+            <label className="flex gap-2"><input type="checkbox" name="send_invitation"/>{locale==='ru'?'Отправить приглашение на указанный адрес':'Email an invitation'}</label>
           <button
             type="submit"
             className="mt-4 inline-flex items-center justify-center border border-[var(--accent)] bg-[var(--accent)] px-6 py-3 font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--background)]"

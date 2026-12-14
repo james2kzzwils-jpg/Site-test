@@ -1,4 +1,5 @@
 'use server';
+import { validFile } from './files';
 
 // Server actions used by the per-stage comment thread on both the
 // admin and client project pages. Each action enforces RLS at the DB
@@ -22,8 +23,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { insertPortalEvent } from '@/lib/portal/events';
-import { isRoundBillable } from '@/lib/portal/rounds';
-import type { StageKind } from '@/lib/portal/stages';
+
 
 // Shared auth helper. Returns the supabase client + profile or
 // redirects to /portal/login. Profile shape carries the role so the
@@ -56,54 +56,6 @@ function pathsFor(opts: {
   return { clientView, adminView };
 }
 
-/**
- * Find the currently-open round on a stage, or open one if there isn't
- * one yet. The new round inherits its `billable` flag from the policy:
- * round 1 is included on stages 1-4, every other round is billable.
- *
- * Returns the round id and its (computed) round index.
- */
-async function ensureOpenRound(
-  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
-  stageId: string,
-  stageKind: StageKind
-) {
-  const { data: open } = await supabase
-    .from('rounds')
-    .select('id, index, billable, closed_at')
-    .eq('stage_id', stageId)
-    .is('closed_at', null)
-    .order('index', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (open) return { id: open.id, index: open.index };
-
-  // Find the highest index used so far so we know what to bump to.
-  const { data: latest } = await supabase
-    .from('rounds')
-    .select('index')
-    .eq('stage_id', stageId)
-    .order('index', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const nextIndex = (latest?.index ?? 0) + 1;
-  const billable = isRoundBillable(stageKind, nextIndex);
-
-  const { data: created, error } = await supabase
-    .from('rounds')
-    .insert({
-      stage_id: stageId,
-      index: nextIndex,
-      billable,
-    })
-    .select('id, index')
-    .single();
-  if (error || !created) throw error ?? new Error('round insert failed');
-  return { id: created.id, index: created.index };
-}
-
 export type PostCommentResult =
   | { ok: true; commentId: string }
   | { ok: false; error: string };
@@ -121,51 +73,19 @@ export async function postCommentAction(
   const projectId = String(formData.get('project_id') ?? '');
   const stageId = String(formData.get('stage_id') ?? '');
   const stageKindRaw = String(formData.get('stage_kind') ?? '');
-  const body = String(formData.get('body') ?? '').trim();
+  const body = String(formData.get('body') ?? '').trim() ||
+    (formData.get('files') === 'true' ? '📎' : '');
   const clientIdRaw = String(formData.get('client_id') ?? '');
 
   if (!projectId || !stageId || !stageKindRaw || !body) {
     return { ok: false, error: 'missing params' };
   }
-  const stageKind = stageKindRaw as StageKind;
-
-  const { supabase, profile } = await requireProfile();
-
-  const round = await ensureOpenRound(supabase, stageId, stageKind);
-
-  const { data: inserted, error: insertError } = await supabase
-    .from('comments')
-    .insert({
-      round_id: round.id,
-      author_id: profile.id,
-      author_role: profile.role,
-      body,
-    })
-    .select('id')
-    .single();
-  if (insertError || !inserted) {
-    return {
-      ok: false,
-      error: insertError?.message ?? 'comment insert failed',
-    };
-  }
-
-  await insertPortalEvent({
-    supabase,
-    projectId,
-    clientId: clientIdRaw || null,
-    actorId: profile.id,
-    type: 'comment_added',
-    payload: {
-      stage_id: stageId,
-      stage_kind: stageKind,
-      round_id: round.id,
-      round_index: round.index,
-      comment_id: inserted.id,
-      thread: 'round',
-    },
+  const {supabase}=await requireProfile();
+  const {data:commentId,error}=await supabase.rpc('post_round_note',{
+    target:projectId,stage:stageId,expected_index:Number(formData.get('index')),
+    expected_charge:formData.get('charge')==='true',body_text:body
   });
-
+  if(error||!commentId) return {ok:false,error:'Refresh the stage and check the current round.'};
   const { clientView, adminView } = pathsFor({
     clientId: clientIdRaw || null,
     projectId,
@@ -173,7 +93,7 @@ export async function postCommentAction(
   revalidatePath(clientView);
   if (adminView) revalidatePath(adminView);
 
-  return { ok: true, commentId: inserted.id };
+  return { ok: true, commentId };
 }
 
 /**
@@ -216,7 +136,7 @@ export async function closeRoundAction(formData: FormData) {
 export async function createUploadUrlAction(formData: FormData) {
   const projectId = String(formData.get('project_id') ?? '');
   const filename = String(formData.get('filename') ?? '').trim();
-  if (!projectId || !filename) {
+  if (!projectId || !validFile(filename,Number(formData.get('size')))) {
     return { ok: false as const, error: 'missing params' };
   }
 
@@ -265,9 +185,21 @@ export async function finalizeAttachmentAction(formData: FormData) {
   }
 
   const size = Number(sizeRaw);
+  if (!commentId || !validFile(filename,size) || !storagePath.startsWith(projectId+'/') ||
+      storagePath.split('/').length!==3 || storagePath.includes('..')) return {ok:false as const,error:'Invalid file'};
   const kind = pickKind(mime, filename);
 
   const { supabase, profile } = await requireProfile();
+  const {data:comment}=await supabase.from('comments')
+    .select('id,rounds!inner(stage_id,stages!inner(project_id))')
+    .eq('id',commentId).eq('author_id',profile.id).eq('rounds.stage_id',stageId)
+    .eq('rounds.stages.project_id',projectId).maybeSingle();
+  if(!comment) return {ok:false as const,error:'Comment unavailable'};
+  const replacement=String(formData.get('replacement')??'');
+  if(replacement){
+    const {data,error}=await supabase.rpc('replace_portal_file',{target:projectId,attachment:replacement,parent_comment:commentId,new_path:storagePath,new_name:filename,new_kind:kind,new_mime:mime,new_size:size});
+    if(error||!data)return {ok:false as const,error:'Replacement not saved'};
+  }else{
   const { error } = await supabase.from('attachments').insert({
     stage_id: stageId,
     comment_id: commentId,
@@ -280,6 +212,7 @@ export async function finalizeAttachmentAction(formData: FormData) {
     mime_type: mime,
   });
   if (error) return { ok: false as const, error: error.message };
+  }
 
   await insertPortalEvent({
     supabase,
@@ -321,4 +254,12 @@ function pickKind(
   if (['pdf', 'doc', 'docx', 'txt', 'md', 'csv', 'xls', 'xlsx'].includes(ext))
     return 'document';
   return 'other';
+}
+
+export async function detachFile(form:FormData) {
+  const {supabase}=await requireProfile();
+  const projectId=String(form.get('project'));
+  const {data,error}=await supabase.rpc('detach_portal_file',{target:projectId,attachment:String(form.get('attachment'))});
+  if(error||!data) throw new Error('Attachment not removed');
+  revalidatePath('/portal','layout');
 }

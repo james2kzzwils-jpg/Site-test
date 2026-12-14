@@ -6,8 +6,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { insertPortalEvent } from '@/lib/portal/events';
 import {
   STAGE_ORDER,
-  nextStageKind,
-  type ProjectStatus,
+
   type StageKind,
 } from '@/lib/portal/stages';
 
@@ -45,55 +44,21 @@ function pathsFor(clientId: string, projectId: string) {
  * Sets the current stage to fully approved and bumps project.status
  * to the next stage (or archived if final).
  */
-export async function confirmAndAdvanceAction(formData: FormData) {
-  const clientId = String(formData.get('client_id') || '');
-  const projectId = String(formData.get('project_id') || '');
-  if (!clientId || !projectId) return;
-
-  const { supabase, userId } = await requireAdmin();
-
-  const { data: project } = await supabase
-    .from('projects')
-    .select('id, status')
-    .eq('id', projectId)
-    .maybeSingle();
-  if (!project) return;
-
-  const currentStatus = project.status as ProjectStatus;
-  if (currentStatus === 'archived') return;
-
-  const current = currentStatus as StageKind;
-  const next = nextStageKind(current);
-
-  // Mark current stage fully approved
-  await supabase
-    .from('stages')
-    .update({ state: 'approved', approved_at: new Date().toISOString() })
-    .eq('project_id', projectId)
-    .eq('kind', current);
-
-  // Advance project to next stage (or archive if final)
-  await supabase
-    .from('projects')
-    .update({ status: next ?? 'archived' })
-    .eq('id', projectId);
-
-  await insertPortalEvent({
-    supabase,
-    projectId,
-    clientId,
-    actorId: userId,
-    type: 'stage_changed',
-    payload: {
-      from_stage: current,
-      to_stage: next ?? 'archived',
-      trigger: 'confirm_and_advance',
-    },
+async function advance(form:FormData,confirmation:boolean){
+  const projectId=String(form.get('project_id'));
+  const clientId=String(form.get('client_id'));
+  const {supabase}=await requireAdmin();
+  const {data,error}=await supabase.rpc('advance_portal_stage',{
+    target:projectId,expected:String(form.get('expected')),confirmation
   });
-
-  const { adminProject, clientProject } = pathsFor(clientId, projectId);
+  const {adminProject,clientProject}=pathsFor(clientId,projectId);
   revalidatePath(adminProject);
   revalidatePath(clientProject);
+  if(error||!data)redirect(adminProject+'?transition=stale');
+}
+
+export async function confirmAndAdvanceAction(form:FormData){
+  await advance(form,true);
 }
 
 /**
@@ -147,53 +112,8 @@ export async function navigateStageAction(formData: FormData) {
 // the next stage. If we're already on the last stage, the project is
 // flipped to 'archived'. Kept for backward compatibility but internal
 // flow should prefer confirmAndAdvanceAction.
-export async function advanceStageAction(formData: FormData) {
-  const clientId = String(formData.get('client_id') || '');
-  const projectId = String(formData.get('project_id') || '');
-  if (!clientId || !projectId) return;
-
-  const { supabase, userId } = await requireAdmin();
-
-  const { data: project } = await supabase
-    .from('projects')
-    .select('id, status')
-    .eq('id', projectId)
-    .maybeSingle();
-  if (!project) return;
-
-  const currentStatus = project.status as ProjectStatus;
-  if (currentStatus === 'archived') return;
-
-  const current = currentStatus as StageKind;
-  const next = nextStageKind(current);
-
-  await supabase
-    .from('stages')
-    .update({ state: 'approved', approved_at: new Date().toISOString() })
-    .eq('project_id', projectId)
-    .eq('kind', current);
-
-  await supabase
-    .from('projects')
-    .update({ status: next ?? 'archived' })
-    .eq('id', projectId);
-
-  await insertPortalEvent({
-    supabase,
-    projectId,
-    clientId,
-    actorId: userId,
-    type: 'stage_changed',
-    payload: {
-      from_stage: current,
-      to_stage: next ?? 'archived',
-      trigger: 'legacy_advance',
-    },
-  });
-
-  const { adminProject, clientProject } = pathsFor(clientId, projectId);
-  revalidatePath(adminProject);
-  revalidatePath(clientProject);
+export async function advanceStageAction(form:FormData){
+  await advance(form,false);
 }
 
 // Move a stage state forward without finalising the project.
@@ -212,7 +132,7 @@ export async function setStageStateAction(formData: FormData) {
   if (!projectId || !clientId || !stageId || !allowed.has(stateRaw)) return;
 
   const { supabase, userId } = await requireAdmin();
-  await supabase
+  const {data:updated,error}=await supabase
     .from('stages')
     .update({
       state: stateRaw,
@@ -221,7 +141,8 @@ export async function setStageStateAction(formData: FormData) {
           ? new Date().toISOString()
           : null,
     })
-    .eq('id', stageId);
+    .eq('id', stageId).eq('project_id',projectId).select('id,kind').single();
+  if(error||!updated)redirect(pathsFor(clientId,projectId).adminProject+'?transition=stale');
 
   await insertPortalEvent({
     supabase,
@@ -231,7 +152,7 @@ export async function setStageStateAction(formData: FormData) {
     type: stateRaw === 'in_review' ? 'approval_requested' : 'stage_changed',
     payload: {
       stage_id: stageId,
-      stage_state: stateRaw,
+      stage_state: stateRaw,stage_kind:updated.kind,
       trigger: 'set_stage_state',
     },
   });
@@ -244,6 +165,7 @@ export async function setStageStateAction(formData: FormData) {
 // Reset everything: bump project back to 'discovery' and wipe all
 // stage approvals. Used while iterating, not exposed in default UI yet.
 export async function resetProjectAction(formData: FormData) {
+  if(!formData.has('confirmed'))return;
   const clientId = String(formData.get('client_id') || '');
   const projectId = String(formData.get('project_id') || '');
   if (!projectId || !clientId) return;
@@ -337,10 +259,11 @@ export async function togglePublishAction(formData: FormData) {
 
   const { data: current } = await supabase
     .from('projects')
-    .select('status')
+    .select('status,nda_until')
     .eq('id', projectId)
     .maybeSingle();
   if (!current) return;
+  if (next && current.nda_until && current.nda_until > new Date().toISOString().slice(0,10)) return;
   if (current.status !== 'final' && current.status !== 'archived') return;
 
   await supabase

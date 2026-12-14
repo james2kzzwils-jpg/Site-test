@@ -16,7 +16,7 @@ create table if not exists public.stage_tasks (
   id          uuid primary key default gen_random_uuid(),
   stage_id    uuid not null references public.stages(id) on delete cascade,
   title       text not null,
-  assignee    text,                          // free-text name or role hint
+  assignee    text,                          -- free-text name or role hint
   completed   boolean not null default false,
   completed_at timestamptz,
   created_by  uuid not null references public.profiles(id) on delete cascade,
@@ -116,7 +116,7 @@ create policy stage_discussions_member_insert on public.stage_discussions
   for insert
   to authenticated
   with check (
-    author_id = auth."uid()
+    author_id = auth.uid()
     and exists (
       select 1
       from public.stages s

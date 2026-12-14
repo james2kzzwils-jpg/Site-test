@@ -20,8 +20,10 @@ export default function ProjectBrief() {
     const values = new FormData(form);
     const read = (name: string) => String(values.get(name) ?? '').trim();
     if (!read('name') || !read('message')) return setState('validation');
+    const referral = new URLSearchParams(window.location.search).get('ref') ?? '';
     const message = [
       read('message'),
+      /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(referral) && 'Referral · ' + referral,
       read('budget') && copy.budget + ' — ' + read('budget'),
       read('deadline') && copy.deadline + ' — ' + read('deadline'),
     ].filter(Boolean).join('\n\n');

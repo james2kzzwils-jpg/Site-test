@@ -10,7 +10,8 @@ import {
 // Browser-side Supabase client. Holds the publishable key, never the
 // secret key. Cookie handling is delegated to @supabase/ssr which
 // matches what the server-side helper expects.
-export function createSupabaseBrowserClient() {
+export function createSupabaseBrowserClient(manualExchange = false) {
   assertPublicSupabaseEnv();
-  return createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  return createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+    manualExchange ? { isSingleton: false, auth: { detectSessionInUrl: false } } : undefined);
 }

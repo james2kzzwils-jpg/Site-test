@@ -10,6 +10,7 @@ import type { ProjectStatus, StageKind, StageState } from '@/lib/portal/stages';
 interface ProjectRow {
   id: string;
   client_id: string;
+  title: string;
   status: ProjectStatus;
   due_date: string | null;
 }
@@ -155,16 +156,17 @@ function summaryCard(args: {
 
 function workflowBucketCard(args: {
   label: string;
+  bucket:string; active:boolean;
   value: number;
   caption: string;
-  tone?: 'default' | 'accent';
+
 }) {
-  const { label, value, caption, tone = 'default' } = args;
+  const { label, value, caption, bucket, active } = args;
 
   return (
-    <div
-      className={`border p-4 ${
-        tone === 'accent'
+    <Link href={active?"/portal/admin#projects":"/portal/admin?bucket="+bucket+"#projects"} aria-current={active?"page":undefined}
+      className={`border p-4 hover:border-[var(--accent)] ${
+        active
           ? 'border-[var(--accent)] bg-[var(--accent)]/8'
           : 'border-[var(--hairline)]'
       }`}
@@ -178,13 +180,15 @@ function workflowBucketCard(args: {
       <p className="mt-3 text-[12px] leading-[1.6] text-[var(--foreground)]/55">
         {caption}
       </p>
-    </div>
+    </Link>
   );
 }
 
 // Admin dashboard: list of all clients. RLS guarantees only admins can
 // read these rows, but the middleware redirected non-admins already.
-export default async function AdminClientsPage() {
+export default async function AdminClientsPage({searchParams}:{searchParams:Promise<{bucket?:string;q?:string}>}) {
+  const {bucket,q}=await searchParams;
+  const term=typeof q==='string'?q.trim().toLowerCase():'';
   const supabase = await createSupabaseServerClient();
   const locale = await getPortalLocale();
   const t = tFactory(locale);
@@ -207,7 +211,7 @@ export default async function AdminClientsPage() {
 
   const { data: projectsRaw } = await supabase
     .from('projects')
-    .select('id, client_id, status, due_date')
+    .select('id, title, client_id, status, due_date')
     .order('created_at', { ascending: false });
 
   const projects = (projectsRaw ?? []) as ProjectRow[];
@@ -239,7 +243,7 @@ export default async function AdminClientsPage() {
   const waitingOnClient = projects.filter((project) => {
     const currentStage = currentStageByProject.get(project.id);
     return currentStage?.state === 'in_review';
-  }).length;
+  });
 
   const waitingOnStudio = projects.filter((project) => {
     const currentStage = currentStageByProject.get(project.id);
@@ -248,15 +252,17 @@ export default async function AdminClientsPage() {
       currentStage?.state === 'changes_requested' ||
       currentStage?.state === 'client_approved'
     );
-  }).length;
+  });
 
   const overdueProjects = projects.filter(
     (project) =>
       project.status !== 'archived' &&
       project.due_date != null &&
       project.due_date < today
-  ).length;
+  );
 
+  const selected = bucket==='client'? waitingOnClient : bucket==='studio'?waitingOnStudio:bucket==='late'?overdueProjects:null;
+  const matching = (clients??[]).filter(c=>!term||[c.name,c.company,...projects.filter(p=>p.client_id===c.id).map(p=>p.title)].join(' ').toLowerCase().includes(term));
   const inbox = await loadAdminInbox({ supabase, limit: 50 });
   const needsAttention = inbox.items.filter(isActionRequired).length;
   const unreadCount = inbox.items.filter((item) => item.readAt == null).length;
@@ -342,7 +348,7 @@ export default async function AdminClientsPage() {
 
       <Breadcrumb trail={[{ label: t('crumb.clients') }]} />
 
-      <div className="mb-8 flex items-end justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-[1.05] tracking-[-0.03em]">
             {t('admin.clients.title')}
@@ -410,16 +416,16 @@ export default async function AdminClientsPage() {
         })}
       </section>
 
-      <section className="mb-8">
+      <section id="projects" className="mb-8">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-[22px] font-medium tracking-[-0.01em]">
-              {locale === 'ru' ? 'Workflow buckets' : 'Workflow buckets'}
+              {locale === 'ru' ? 'Проекты' : 'Projects'}
             </h2>
             <p className="mt-2 max-w-3xl text-[13px] leading-[1.7] text-[var(--foreground)]/55">
               {locale === 'ru'
-                ? 'Быстрый operational-срез: где студия ждёт клиента, где команда ещё внутри продакшна и сколько проектов уже выбились по сроку.'
-                : 'A fast operational slice of where the studio is waiting on the client, where work is still in production, and how many live projects are already overdue.'}
+                ? 'Выберите группу, чтобы перейти к проекту.'
+                : 'Choose a group to see its projects.'}
             </p>
           </div>
           <Link
@@ -433,8 +439,7 @@ export default async function AdminClientsPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {workflowBucketCard({
             label: locale === 'ru' ? 'Ждут клиента' : 'Waiting on client',
-            value: waitingOnClient,
-            tone: 'accent',
+            value: waitingOnClient.length, bucket:'client',active:bucket==='client',
             caption:
               locale === 'ru'
                 ? 'Этапы уже отправлены на ревью и ждут утверждения или комментариев клиента.'
@@ -442,21 +447,29 @@ export default async function AdminClientsPage() {
           })}
           {workflowBucketCard({
             label: locale === 'ru' ? 'Ждут студию' : 'Waiting on studio',
-            value: waitingOnStudio,
+            value: waitingOnStudio.length, bucket:'studio',active:bucket==='studio',
             caption:
               locale === 'ru'
-                ? 'Проекты, где команда ещё производит апдейт, дорабатывает правки или подтверждает клиентское approve.'
+                ? 'Работа над этапом, внесение правок и подтверждение согласованных этапов.'
                 : 'Projects where the team is still producing the update, iterating on revisions, or confirming client approval.',
           })}
           {workflowBucketCard({
             label: locale === 'ru' ? 'Просрочены' : 'Overdue',
-            value: overdueProjects,
+            value: overdueProjects.length, bucket:'late',active:bucket==='late',
             caption:
               locale === 'ru'
                 ? 'Живые проекты с дедлайном в прошлом. Полезно для ежедневного контроля нагрузки.'
                 : 'Live projects whose due date is already in the past. Useful as a daily load and risk check.',
           })}
         </div>
+        {selected && <div className="mt-5 border border-[var(--hairline)] px-5">
+          {!selected.length&&<p className="py-4">{locale==='ru'?'Здесь пока нет проектов':'No projects in this group'}</p>}
+          {[...selected].sort((a,b)=>(a.due_date??'z').localeCompare(b.due_date??'z')).map(p=>
+            <Link className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hairline)] py-4 last:border-none hover:text-[var(--accent)]" href={`/portal/admin/clients/${p.client_id}/projects/${p.id}`} key={p.id}>
+              <span>{p.title} · {clients?.find(c=>c.id===p.client_id)?.name}</span>
+              <span className="font-mono text-xs">{p.due_date} →</span>
+            </Link>)}
+        </div>}
       </section>
 
       {inbox.status === 'not_ready' ? (
@@ -467,14 +480,19 @@ export default async function AdminClientsPage() {
         </div>
       ) : null}
 
-      <div className="border-t border-[var(--hairline)]">
-        {(clients ?? []).length === 0 ? (
+      <div id="clients" className="border-t border-[var(--hairline)]">
+        <form action="/portal/admin#clients" className="my-5 flex flex-wrap items-center gap-3">
+          <input className="min-w-0 flex-1 border border-[var(--hairline)] p-3" type="search" name="q" aria-label={locale==='ru'?'Поиск':'Search'} defaultValue={term} placeholder={locale==='ru'?'Клиент, компания или проект':'Client, company or project'} />
+          <button className="p-3 text-[var(--accent)]">{locale==='ru'?'Найти':'Search'}</button>
+          {term && <Link href="/portal/admin#clients">{locale==='ru'?'Сбросить':'Clear'}</Link>}
+        </form>
+        {matching.length === 0 ? (
           <p className="py-10 font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--foreground)]/45">
-            {t('admin.clients.empty')}
+            {term ? (locale==='ru'?'Ничего не найдено':'No matches') : t('admin.clients.empty')}
           </p>
         ) : (
           <ul>
-            {clients!.map((c) => {
+            {matching.map((c) => {
               const counts = countsByClient.get(c.id) ?? {
                 attention: 0,
                 unread: 0,

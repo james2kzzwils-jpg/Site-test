@@ -120,6 +120,7 @@ async function loadPortalEvents(args: {
   supabase: SupabaseServerClient;
   limit: number;
   projectId?: string;
+  clientId?: string;
 }): Promise<AdminInboxLoadResult> {
   const { supabase, limit, projectId } = args;
 
@@ -129,6 +130,7 @@ async function loadPortalEvents(args: {
     .order('created_at', { ascending: false })
     .limit(limit);
 
+  if (args.clientId) query = query.eq('client_id', args.clientId);
   if (projectId) {
     query = query.eq('project_id', projectId);
   }
@@ -156,9 +158,11 @@ async function loadPortalEvents(args: {
 export async function loadAdminInbox(args: {
   supabase: SupabaseServerClient;
   limit?: number;
+  projectId?: string;
+  clientId?: string;
 }): Promise<AdminInboxLoadResult> {
   const { supabase, limit = 40 } = args;
-  return loadPortalEvents({ supabase, limit });
+  return loadPortalEvents({ ...args, supabase, limit });
 }
 
 export async function loadProjectActivity(args: {
