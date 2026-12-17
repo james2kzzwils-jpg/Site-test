@@ -3,9 +3,10 @@
 import { useSectionReveal } from './useSectionReveal';
 import { useLanguage } from '@/i18n/LanguageContext';
 import ToolBalls from './ToolBalls';
+import PortalProcessPreview from './PortalProcessPreview';
 
 export default function About() {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const { ref: sectionRef, shown } = useSectionReveal();
 
   return (
@@ -46,27 +47,7 @@ export default function About() {
             {t.about.approach_label}
           </p>
           <h3 className="mb-10 font-display text-4xl tracking-tight sm:text-5xl">{t.about.approach_title}</h3>
-          <div className="hidden grid-cols-[3rem_1fr_1.3fr_1.3fr] gap-x-6 pb-4 font-mono text-[11px] uppercase tracking-widest text-white/65 lg:grid">
-            <span className="col-span-2">{locale === 'ru' ? 'Этап' : 'Stage'}</span>
-            <span>{locale === 'ru' ? 'Что делаем' : 'What we do'}</span>
-            <span className="pl-7 text-[var(--accent)]">{t.about.deliverable_label}</span>
-          </div>
-          <ol className="border-t border-[var(--hairline)]">
-            {t.about.approach_steps.map(step => (
-              <li key={step.number} className="grid items-baseline grid-cols-[2rem_1fr] gap-x-3 gap-y-4 border-b border-[var(--hairline)] py-7 sm:gap-x-6 lg:grid-cols-[3rem_1fr_1.3fr_1.3fr] lg:py-9">
-                <span className="font-mono text-sm text-[var(--accent)]">{step.number}</span>
-                <h4 className="font-display text-2xl leading-tight tracking-tight">{step.title}</h4>
-                <p className="col-start-2 leading-relaxed text-white/65 lg:col-start-auto">{step.description}</p>
-                <div className="col-start-2 flex gap-2 leading-relaxed lg:col-start-auto lg:pl-7">
-                  <span aria-hidden="true" className="text-[var(--accent)] lg:hidden">→</span>
-                  <p><span className="sr-only">{t.about.deliverable_label} — </span>{step.deliverable}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-7 max-w-3xl text-sm leading-relaxed text-white/65">
-            <span aria-hidden="true" className="accent-diamond mr-2">◆</span> {t.about.rounds_note}
-          </p>
+          <PortalProcessPreview />
         </div>
 
         {/* Toolkit — floating balls inside a soft container */}
