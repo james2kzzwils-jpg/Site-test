@@ -7,7 +7,6 @@ import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useMediaQuery } from './useMediaQuery';
 import { useLanguage } from '@/i18n/LanguageContext';
-import AmbientParticles, { type HighlightRect } from './AmbientParticles';
 
 // Each clip is paired with its service by item number. Videos live in
 // /public/services and are H.264 yuv420p with no audio, ~720p, ≈1-2MB each.
@@ -24,14 +23,11 @@ function ServiceRow({
   service,
   index,
   isVisible,
-  onHover,
 }: {
   service: ReturnType<typeof useLanguage>['t']['services']['items'][number];
   index: number;
   isVisible: boolean;
-  onHover?: (el: HTMLElement | null) => void;
 }) {
-  const rowRef = useRef<HTMLDivElement>(null);
   const { t, prefix } = useLanguage();
   const example = t.works.projects.find(project => project.id === service.exampleId);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', true);
@@ -58,19 +54,12 @@ function ServiceRow({
 
   return (
     <div
-      ref={rowRef}
       className={`group reveal ${
         isVisible ? 'is-in' : ''
       }`}
       style={{ transitionDelay: `${200 + index * 110}ms` }}
-      onMouseEnter={() => {
-        setHovering(true);
-        onHover?.(rowRef.current);
-      }}
-      onMouseLeave={() => {
-        setHovering(false);
-        onHover?.(null);
-      }}
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
     >
       <button
         type="button"
@@ -80,7 +69,7 @@ function ServiceRow({
           if (!open) track('service_open');
           setOpen(value => !value);
         }}
-        className="relative flex w-full items-center gap-6 overflow-hidden border-t border-[var(--hairline)] py-9 pr-3 text-left lg:gap-14 lg:py-11 lg:pr-10"
+        className="relative flex w-full items-center gap-6 overflow-hidden border-t border-[var(--hairline)] py-9 pr-3 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]/60 lg:gap-14 lg:py-11 lg:pr-10"
         data-cursor="hover"
       >
         {/* Play the hover preview only while the row is collapsed. */}
@@ -220,29 +209,9 @@ function ServiceRow({
 export default function Services() {
   const { t } = useLanguage();
   const { ref: sectionRef, shown } = useSectionReveal();
-  const [highlight, setHighlight] = useState<HighlightRect | null>(null);
-
-  // Translate a hovered row's DOM rect into section-local coordinates
-  // so the AmbientParticles canvas (which is pinned to the section)
-  // can brighten particles in the row's neighbourhood.
-  const handleRowHover = (el: HTMLElement | null) => {
-    if (!el || !sectionRef.current) {
-      setHighlight(null);
-      return;
-    }
-    const tr = el.getBoundingClientRect();
-    const sr = sectionRef.current.getBoundingClientRect();
-    setHighlight({
-      x: tr.left - sr.left,
-      y: tr.top - sr.top,
-      w: tr.width,
-      h: tr.height,
-    });
-  };
 
   return (
-    <section id="services" ref={sectionRef} className="relative py-14 sm:py-24 lg:py-36">
-      <AmbientParticles highlight={highlight} count={220} seed={202} />
+    <section id="services" ref={sectionRef} className="relative scroll-mt-24 py-14 sm:py-24 lg:py-36">
       <div className="relative z-10 mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
         <div
           className={`mb-20 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between ${
@@ -266,7 +235,6 @@ export default function Services() {
               service={service}
               index={i}
               isVisible={shown}
-              onHover={handleRowHover}
             />
           ))}
           <div className="border-t border-[var(--hairline)]" />

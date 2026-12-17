@@ -83,7 +83,7 @@ export default function Hero() {
     <section className="hero relative flex min-h-[100svh] flex-col overflow-hidden bg-[var(--background)]">
       <div
         ref={containerRef}
-        className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-10 pt-24 sm:px-10 sm:pb-14 sm:pt-28 lg:px-14 lg:pb-16 lg:pt-32"
+        className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-8 pt-20 sm:px-10 sm:pb-14 sm:pt-28 lg:px-14 lg:pb-16 lg:pt-32"
       >
         {/* Top bar: Studio Kicker + Clear Open for Collaborations Pill */}
         <div className="hero-kicker flex flex-wrap items-center justify-between gap-4">
@@ -113,7 +113,7 @@ export default function Hero() {
         </div>
 
         {/* Main Split Composition: Left Message & CTAs + Right 16:9 Live Video Canvas */}
-        <div className="my-auto grid items-center gap-10 py-8 lg:grid-cols-[1.02fr_1.08fr] lg:gap-14 lg:py-10">
+        <div className="my-auto grid items-center gap-6 py-4 sm:gap-10 sm:py-8 lg:grid-cols-[1.02fr_1.08fr] lg:gap-14 lg:py-10">
           <div className="hero-copy">
             <h1
               data-reveal
@@ -126,7 +126,7 @@ export default function Hero() {
                 {titleLine1}
               </span>
               <span
-                className={`block ${titleSize2} font-medium tracking-[-0.045em] text-[var(--foreground)]/45`}
+                className={`block ${titleSize2} font-medium tracking-[-0.045em] text-[var(--foreground)]/72`}
               >
                 {titleLine2}
               </span>
@@ -219,15 +219,15 @@ export default function Hero() {
             </div>
 
             {/* Scene switcher strip under video */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
                 {HERO_CLIPS.map((clip, idx) => (
                   <button
                     key={clip.id}
                     type="button"
                     data-cursor="hover"
                     onClick={() => setClipIdx(idx)}
-                    className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                    className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
                       idx === clipIdx
                         ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]'
                         : 'border-[var(--hairline)] text-white/55 hover:border-[var(--hairline-strong)] hover:text-white'

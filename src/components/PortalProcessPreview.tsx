@@ -137,17 +137,18 @@ function StageVisual({
   };
 
   return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--background)]">
-      {/* Stage 01: Live Figma / Miro Kick-off Board */}
-      {activeIdx === 0 && (
-        // Drop-in slot: replace with your own Figma/Miro board screenshot if desired
-        <div
-          className="relative flex h-full w-full flex-col justify-between p-4 sm:p-5"
-          style={{
-            backgroundImage:
-              'radial-gradient(rgba(245, 243, 238, 0.14) 1px, transparent 1px)',
-            backgroundSize: '18px 18px',
-          }}
+    <div className="flex flex-col gap-2.5">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--background)]">
+        {/* Stage 01: Live Figma / Miro Kick-off Board */}
+        {activeIdx === 0 && (
+          // Drop-in slot: replace with your own Figma/Miro board screenshot if desired
+          <div
+            className="relative flex h-full w-full flex-col justify-between p-4 sm:p-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(245, 243, 238, 0.14) 1px, transparent 1px)',
+              backgroundSize: '18px 18px',
+            }}
         >
           {/* Board Top Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-2.5">
@@ -213,8 +214,6 @@ function StageVisual({
               </p>
             </div>
           </div>
-
-          <div className="h-6" aria-hidden="true" />
         </div>
       )}
 
@@ -332,46 +331,12 @@ function StageVisual({
           </div>
 
           {/* Mode labels */}
-          <span className="pointer-events-none absolute left-3 top-11 rounded-sm bg-black/80 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/80">
-            {ru ? 'SOLID / БЕЗ МАТЕРИАЛОВ' : 'SOLID / CLAY PASS'}
+          <span className="pointer-events-none absolute left-3 top-3 rounded-sm bg-black/80 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/80">
+            SOLID
           </span>
-          <span className="pointer-events-none absolute right-3 top-11 rounded-sm bg-black/80 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[var(--accent)]">
-            {ru ? 'РЕНДЕР / СВЕТ И ШЕЙДЕРЫ' : 'FINAL RENDER'}
+          <span className="pointer-events-none absolute right-3 top-3 rounded-sm bg-black/80 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[var(--accent)]">
+            RENDER
           </span>
-
-          {/* Scene Switcher + Accessible Slider */}
-          <div
-            onPointerDown={(e) => e.stopPropagation()}
-            className="absolute bottom-11 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2"
-          >
-            <div className="flex items-center gap-1 rounded-full border border-[var(--hairline-strong)] bg-black/75 p-0.5 backdrop-blur-sm">
-              {LOOKDEV_PAIRS.map((pair, idx) => (
-                <button
-                  key={pair.id}
-                  type="button"
-                  data-cursor="hover"
-                  onClick={() => setLookdevIdx(idx)}
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors ${
-                    idx === lookdevIdx
-                      ? 'bg-[var(--accent)] text-black font-medium'
-                      : 'text-white/65 hover:text-white'
-                  }`}
-                >
-                  {ru ? pair.labelRu : pair.labelEn}
-                </button>
-              ))}
-            </div>
-
-            <input
-              type="range"
-              min={6}
-              max={94}
-              value={Math.round(splitPct)}
-              onChange={(e) => setSplitPct(Number(e.target.value))}
-              aria-label={ru ? 'Сравнить Solid и рендер' : 'Compare Solid and Render'}
-              className="h-1 w-24 accent-[var(--accent)] sm:w-32"
-            />
-          </div>
         </div>
       )}
 
@@ -389,32 +354,69 @@ function StageVisual({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--background)]/45 via-transparent to-[var(--background)]/80"
           />
-          <span className="pointer-events-none absolute right-3.5 top-11 rounded-sm border border-[var(--hairline-strong)] bg-black/75 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/80">
+          <span className="pointer-events-none absolute right-3.5 top-3 rounded-sm border border-[var(--hairline-strong)] bg-black/75 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/80">
             16:9 · 9:16 · EXR / PRORES
           </span>
         </>
       )}
-
-      {/* Shared Corner Badges */}
-      <div className="pointer-events-none absolute left-3.5 top-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/85">
-        <span className="rounded-sm bg-black/80 px-2.5 py-1 backdrop-blur-sm">
-          <span className="text-[var(--accent)]">{stepNumber}</span> / 0{totalSteps}
-        </span>
       </div>
 
-      {ndaLocked && activeIdx !== 0 && (
-        <span className="pointer-events-none absolute right-3.5 top-3 rounded-sm border border-[var(--accent)]/35 bg-black/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--accent)] backdrop-blur-sm">
-          NDA LOCKED
-        </span>
+      {/* Stage 04 Controls Below Frame */}
+      {activeIdx === 3 && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-sm border border-[var(--hairline)] bg-[var(--background)]/75 px-3 py-2">
+          <div className="flex items-center gap-1 rounded-full border border-[var(--hairline-strong)] bg-black/75 p-0.5">
+            {LOOKDEV_PAIRS.map((pair, idx) => (
+              <button
+                key={pair.id}
+                type="button"
+                data-cursor="hover"
+                onClick={() => setLookdevIdx(idx)}
+                className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors ${
+                  idx === lookdevIdx
+                    ? 'bg-[var(--accent)] text-black font-medium'
+                    : 'text-white/65 hover:text-white'
+                }`}
+              >
+                {ru ? pair.labelRu : pair.labelEn}
+              </button>
+            ))}
+          </div>
+
+          <input
+            type="range"
+            min={6}
+            max={94}
+            value={Math.round(splitPct)}
+            aria-valuemin={6}
+            aria-valuemax={94}
+            aria-valuenow={Math.round(splitPct)}
+            onChange={(e) => setSplitPct(Number(e.target.value))}
+            aria-label={ru ? 'Сравнить Solid и рендер' : 'Compare Solid and Render'}
+            className="h-1 w-28 accent-[var(--accent)] sm:w-36"
+          />
+        </div>
       )}
 
-      <div className="pointer-events-none absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] text-white/80">
-        <span className="truncate rounded-sm border border-[var(--hairline-strong)] bg-black/80 px-2.5 py-1 backdrop-blur-sm">
-          {artifact}
-        </span>
-        <span className="shrink-0 rounded-sm bg-black/80 px-2.5 py-1 uppercase text-white/65">
-          {approvedCount}/{totalSteps} {ru ? 'готово' : 'done'}
-        </span>
+      {/* Stage Metadata Bar Below Frame */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[var(--hairline)] bg-[var(--background)]/60 px-3 py-2 font-mono text-[10px] tracking-[0.14em] text-white/75">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 uppercase tracking-[0.2em] text-[var(--foreground)]/85">
+            <span className="text-[var(--accent)]">{stepNumber}</span> / 0{totalSteps}
+          </span>
+          <span aria-hidden="true" className="text-white/25">·</span>
+          <span className="truncate text-white/75">{artifact}</span>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 uppercase tracking-[0.16em]">
+          {ndaLocked && activeIdx !== 0 && (
+            <span className="rounded-sm border border-[var(--accent)]/35 bg-[var(--accent)]/[0.08] px-2 py-0.5 text-[9px] text-[var(--accent)]">
+              NDA LOCKED
+            </span>
+          )}
+          <span className="text-white/55">
+            {approvedCount}/{totalSteps} {ru ? 'готово' : 'done'}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -535,7 +537,7 @@ export default function PortalProcessPreview() {
         <div
           role="tablist"
           aria-label={t.about.approach_title}
-          className="grid grid-cols-2 border-b border-[var(--hairline)] sm:grid-cols-5"
+          className="flex overflow-x-auto border-b border-[var(--hairline)] sm:grid sm:grid-cols-5"
         >
           {steps.map((s, idx) => {
             const active = idx === activeIdx;
@@ -548,7 +550,7 @@ export default function PortalProcessPreview() {
                 aria-selected={active}
                 data-cursor="hover"
                 onClick={() => setActiveIdx(idx)}
-                className={`relative flex items-start justify-between gap-2 border-b border-[var(--hairline)] px-4 py-4 text-left transition-colors duration-300 sm:border-b-0 sm:border-r sm:last:border-r-0 ${
+                className={`relative flex min-w-[148px] shrink-0 items-start justify-between gap-2 border-r border-[var(--hairline)] px-4 py-4 text-left transition-colors duration-300 last:border-r-0 sm:min-w-0 ${
                   active
                     ? 'bg-[var(--accent)]/[0.06] text-[var(--foreground)]'
                     : 'text-white/55 hover:bg-[var(--foreground)]/[0.025] hover:text-white/85'
@@ -568,7 +570,7 @@ export default function PortalProcessPreview() {
                   >
                     {s.number}
                   </span>
-                  <span className="mt-1 block truncate font-display text-sm font-medium tracking-tight sm:text-base">
+                  <span className="mt-1 block whitespace-nowrap font-display text-sm font-medium tracking-tight sm:truncate sm:text-base">
                     {s.title}
                   </span>
                 </div>

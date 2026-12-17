@@ -132,17 +132,17 @@ function BentoVisual({
 // 12-column grid; the pattern repeats every 7 items so neighbouring
 // pages don't look identical.
 const BENTO_PATTERN: Array<{ cls: string; aspect: string }> = [
-  // wide hero — full width on mobile, 8/12 on desktop
-  { cls: 'col-span-12 lg:col-span-8', aspect: 'aspect-[16/10]' },
-  // tall companion
-  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[3/4]' },
-  // square trio
-  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square' },
-  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square' },
-  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[3/4]' },
-  // wide
-  { cls: 'col-span-12 lg:col-span-7', aspect: 'aspect-[16/9]' },
-  { cls: 'col-span-12 lg:col-span-5', aspect: 'aspect-[4/3]' },
+  // wide hero — shared 460px row height on desktop
+  { cls: 'col-span-12 lg:col-span-8', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[460px]' },
+  // tall companion — matches row 1 height
+  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[460px]' },
+  // 3-up row — shared 380px row height on desktop
+  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square lg:aspect-auto lg:h-[380px]' },
+  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square lg:aspect-auto lg:h-[380px]' },
+  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[380px]' },
+  // 2-up row — shared 420px row height on desktop
+  { cls: 'col-span-12 lg:col-span-7', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[420px]' },
+  { cls: 'col-span-12 lg:col-span-5', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[420px]' },
 ];
 
 function BentoGallery({
@@ -166,7 +166,11 @@ function BentoGallery({
         <div className="grid grid-cols-12 gap-3 sm:gap-4">
           {items.map((src, i) => {
             const isVideo = src.toLowerCase().endsWith('.mp4');
-            const cell = BENTO_PATTERN[i % BENTO_PATTERN.length];
+            const isTrailingOrphan =
+              i === items.length - 1 && (i % 7 === 0 || i % 7 === 2 || i % 7 === 5);
+            const cell = isTrailingOrphan
+              ? { cls: 'col-span-12', aspect: 'aspect-[16/9] lg:aspect-auto lg:h-[520px]' }
+              : BENTO_PATTERN[i % BENTO_PATTERN.length];
             return (
               <figure
                 key={`${src}-${i}`}

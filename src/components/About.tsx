@@ -15,7 +15,7 @@ export default function About() {
   const aiTools = t.about.tools.filter((tool) => AI_TOOLS.has(tool));
 
   return (
-    <section id="about" ref={sectionRef} className="py-14 sm:py-24 lg:py-36">
+    <section id="about" ref={sectionRef} className="scroll-mt-24 py-14 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
         <p
           className={`mb-10 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/55 ${
