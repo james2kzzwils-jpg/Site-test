@@ -59,7 +59,7 @@ export default function Hero() {
     : 'text-[clamp(2.5rem,6.8vw,6.6rem)]';
 
   const ctaBase =
-    'inline-flex w-full items-center justify-center gap-3 rounded-full border px-7 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-all duration-300';
+    'inline-flex w-full items-center justify-center gap-3 rounded-full border-2 px-8 py-3.5 font-mono text-[12px] uppercase tracking-[0.22em] transition-all duration-300';
 
   useEffect(() => {
     const el = containerRef.current;
@@ -173,7 +173,7 @@ export default function Hero() {
               <Magnetic>
                 <a
                   href="#contact"
-                  className={`${ctaBase} border-[var(--accent)] bg-[var(--accent)] font-medium text-[var(--background)] shadow-[0_0_24px_var(--accent-glow)] hover:border-white hover:bg-white`}
+                  className={`${ctaBase} border-[var(--accent)] bg-[var(--accent)]/[0.08] text-[var(--accent)] shadow-[0_0_24px_var(--accent-glow)] backdrop-blur-sm hover:bg-[var(--accent)]/[0.18] hover:shadow-[0_0_40px_var(--accent-glow)]`}
                   data-cursor="hover"
                 >
                   {startProjectCta}
@@ -185,7 +185,7 @@ export default function Hero() {
               <Magnetic>
                 <a
                   href="#works"
-                  className={`${ctaBase} group border-[var(--hairline-strong)] bg-black/40 text-[var(--foreground)]/90 backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)]`}
+                  className={`${ctaBase} group border-[var(--foreground)]/30 bg-black/35 text-[var(--foreground)]/85 backdrop-blur-sm hover:border-[var(--foreground)]/60 hover:text-[var(--foreground)]`}
                   data-cursor="hover"
                 >
                   {ru ? 'Смотреть работы' : 'Explore works'}

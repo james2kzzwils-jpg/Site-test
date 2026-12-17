@@ -59,7 +59,7 @@ export default function FeaturedWork() {
           const item = copy.items[index];
           return (
             <Link key={id} href={`${prefix}/works/${id}`} data-cursor="view" data-cursor-label={t.works.view_project}
-              className={`group block overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.025] transition-colors duration-300 hover:border-[var(--hairline-strong)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${index === 0 ? 'md:col-span-2' : ''}`}>
+              className={`group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${index === 0 ? 'md:col-span-2' : ''}`}>
               <div className={`relative overflow-hidden bg-neutral-900 ${index === 0 ? 'aspect-[4/3] md:aspect-[2.18]' : 'aspect-[4/5] md:aspect-[6/5]'}`}>
                 {id === 'cosmos' ? (
                   <Image src={blackHole} placeholder="blur" alt="" fill loading="eager" fetchPriority="low"
@@ -76,7 +76,7 @@ export default function FeaturedWork() {
                   <span className="text-[var(--accent)]">0{index + 1}</span> / {item.label}
                 </span>
               </div>
-              <div className="flex items-start justify-between gap-4 border-t border-[var(--hairline)] px-5 py-5 sm:px-7 sm:py-6">
+              <div className="mt-5 flex items-start justify-between gap-4 border-b border-[var(--hairline)] pb-7 transition-colors duration-300 group-hover:border-[var(--accent)]/50">
                 <div>
                   <h3 className="font-display text-[clamp(1.7rem,3.1vw,3.2rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--foreground)]">{project.title}</h3>
                   <p className="mt-2.5 max-w-2xl font-mono text-[12px] leading-[1.7] tracking-[0.03em] text-[var(--foreground)]/62 sm:text-[13px]">{item.line}</p>

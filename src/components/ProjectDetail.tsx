@@ -427,14 +427,18 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* Collapsible Case Study Details — animated interactive header bar, no cluttering Outputs */}
+        {/* Collapsible Case Study Details — borderless-sides architectural row with animated hairline */}
         <section className="py-12 lg:py-16">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <details className="group overflow-hidden rounded-sm border border-[var(--hairline-strong)] bg-[var(--foreground)]/[0.02] transition-colors duration-300 hover:border-[var(--accent)]/60">
+            <details className="group border-y border-[var(--hairline)]">
               <summary
                 data-cursor="hover"
-                className="group/summary flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 transition-colors duration-300 hover:bg-[var(--foreground)]/[0.04] sm:px-7 [&::-webkit-details-marker]:hidden"
+                className="group/summary relative flex cursor-pointer list-none items-center justify-between gap-4 py-6 [&::-webkit-details-marker]:hidden"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-500 group-hover/summary:scale-x-100"
+                />
                 <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
                     {t.project.case_meta_label}
@@ -459,7 +463,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                 </div>
               </summary>
 
-              <div className="border-t border-[var(--hairline-strong)] px-5 pb-10 pt-8 sm:px-7">
+              <div className="border-t border-[var(--hairline)] pb-10 pt-8">
                 {project.caseStudy ? (
                   <>
                     <div className="mb-10 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-6 font-mono text-[11px] uppercase tracking-[0.22em]">

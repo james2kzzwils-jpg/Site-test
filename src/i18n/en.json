@@ -444,12 +444,12 @@
   "services": {
     "section_label": "Services",
     "title": "Services",
-    "subtitle": "Choose a track to see an example, deliverables and typical timeline.",
+    "subtitle": "Choose a track to see an example, deliverables and typical timeline. Detailed project estimate within 24 hours.",
     "items": [
       {
         "number": "01",
         "title": "Motion & visual effects",
-        "price": "1–3 weeks · 24h estimate",
+        "price": "1–3 weeks",
         "description": "I match cloth, fluid or particle simulations to your camera and shot timing.",
         "bizDescription": "Show how a material moves, stretches or changes shape. Review the motion before the final render.",
         "tools": [
@@ -465,7 +465,7 @@
       {
         "number": "02",
         "title": "CGI production",
-        "price": "2–4 weeks · 24h estimate",
+        "price": "2–4 weeks",
         "description": "I take the sequence from storyboard to final composite. We lock pacing and camera angles in an animatic.",
         "bizDescription": "I design the film around its destination, from a product launch page to an overhead exhibition screen.",
         "tools": [
@@ -480,7 +480,7 @@
       {
         "number": "03",
         "title": "Art direction & look development",
-        "price": "5–10 days · 24h estimate",
+        "price": "5–10 days",
         "description": "I build reference boards and test frames with lighting, materials and camera settings your team can carry across shots.",
         "bizDescription": "Compare lighting and material studies to choose how your product should feel before animation begins.",
         "tools": [
@@ -495,7 +495,7 @@
       {
         "number": "04",
         "title": "AI + CG production & integration",
-        "price": "5–14 days · 24h estimate",
+        "price": "5–14 days",
         "description": "I combine AI background replacement, concepting and high-res upscaling with exact 3D product geometry and compositing.",
         "bizDescription": "Swap environments, adapt scenes across aspect ratios, and upscale footage while keeping your product 100% brand-accurate.",
         "tools": [
