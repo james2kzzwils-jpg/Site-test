@@ -427,70 +427,78 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* Collapsible Case Study Details — hidden by default so visuals & motion lead */}
+        {/* Collapsible Case Study Details — animated interactive header bar, no cluttering Outputs */}
         <section className="py-12 lg:py-16">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <details className="group border-y border-[var(--hairline-strong)]">
+            <details className="group overflow-hidden rounded-sm border border-[var(--hairline-strong)] bg-[var(--foreground)]/[0.02] transition-colors duration-300 hover:border-[var(--accent)]/60">
               <summary
                 data-cursor="hover"
-                className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 [&::-webkit-details-marker]:hidden"
+                className="group/summary flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 transition-colors duration-300 hover:bg-[var(--foreground)]/[0.04] sm:px-7 [&::-webkit-details-marker]:hidden"
               >
                 <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--accent)]">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
                     {t.project.case_meta_label}
                   </span>
-                  <span className="font-display text-lg text-[var(--foreground)]/80 sm:text-xl">
+                  <span className="font-display text-lg font-medium text-[var(--foreground)] sm:text-xl">
                     {project.client} · {project.caseStudy?.caseTools ?? project.tags.join(', ')}
                   </span>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="font-mono text-xl text-[var(--accent)] transition-transform duration-300 group-open:rotate-45"
-                >
-                  +
-                </span>
+
+                <div className="flex items-center gap-4">
+                  {project.outputs.length > 0 && (
+                    <span className="hidden translate-x-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--foreground)]/80 opacity-0 transition-all duration-300 group-hover/summary:translate-x-0 group-hover/summary:opacity-100 lg:inline-block">
+                      {project.outputs.slice(0, 3).join(' · ')}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent)]/55 font-mono text-lg text-[var(--accent)] transition-all duration-300 group-hover/summary:-translate-x-1 group-hover/summary:rotate-90 group-hover/summary:border-[var(--accent)] group-hover/summary:bg-[var(--accent)] group-hover/summary:text-black group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </div>
               </summary>
 
-              <div className="border-t border-[var(--hairline)] pb-10 pt-8">
+              <div className="border-t border-[var(--hairline-strong)] px-5 pb-10 pt-8 sm:px-7">
                 {project.caseStudy ? (
                   <>
                     <div className="mb-10 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-6 font-mono text-[11px] uppercase tracking-[0.22em]">
                       <div>
-                        <span className="text-[var(--foreground)]/45">{t.project.client_label}: </span>
-                        <span className="text-[var(--foreground)]/85">{project.client}</span>
+                        <span className="text-[var(--foreground)]/65">{t.project.client_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.client}</span>
                       </div>
                       <div>
-                        <span className="text-[var(--foreground)]/45">{t.project.role_label}: </span>
-                        <span className="text-[var(--foreground)]/85">{project.caseStudy.role}</span>
+                        <span className="text-[var(--foreground)]/65">{t.project.role_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.caseStudy.role}</span>
                       </div>
                       <div>
-                        <span className="text-[var(--foreground)]/45">{t.project.tools_label}: </span>
-                        <span className="text-[var(--foreground)]/85">{project.caseStudy.caseTools}</span>
+                        <span className="text-[var(--foreground)]/65">{t.project.tools_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.caseStudy.caseTools}</span>
                       </div>
                     </div>
 
                     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
                       <div>
-                        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.26em] text-[var(--foreground)]/50">
+                        <p className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
                           {t.project.theProject_label}
                         </p>
-                        <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--foreground)]/75">
+                        <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--foreground)]/90">
                           <p>
-                            <strong className="text-[var(--foreground)]">{t.project.challenge_label}:</strong>{' '}
+                            <strong className="font-semibold text-[var(--foreground)]">{t.project.challenge_label}:</strong>{' '}
                             {project.caseStudy.challenge}
                           </p>
                           <p>
-                            <strong className="text-[var(--foreground)]">{t.project.outcome_label}:</strong>{' '}
+                            <strong className="font-semibold text-[var(--foreground)]">{t.project.outcome_label}:</strong>{' '}
                             {project.caseStudy.outcome}
                           </p>
                         </div>
                       </div>
 
                       <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
-                        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.26em] text-[var(--foreground)]/50">
+                        <p className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
                           {t.project.techBreakdown_label}
                         </p>
-                        <ul className="space-y-3 text-[15px] leading-[1.75] text-[var(--foreground)]/75">
+                        <ul className="space-y-3 text-[15px] leading-[1.75] text-[var(--foreground)]/90">
                           {project.caseStudy.techBreakdown.map((item: string, i: number) => (
                             <li key={i} className="flex gap-3">
                               <span className="mt-0.5 shrink-0 text-[var(--accent)]">+</span>
@@ -502,20 +510,6 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                     </div>
                   </>
                 ) : null}
-
-                <div className="mt-10 grid gap-6 border-t border-[var(--hairline)] pt-8 lg:grid-cols-[1fr_2fr] lg:gap-24">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[var(--foreground)]/50">
-                    {t.project.outputs_label}
-                  </p>
-                  <div className="flex flex-wrap gap-x-8 gap-y-2 font-display text-xl font-medium text-[var(--foreground)] sm:text-2xl">
-                    {project.outputs.map((o) => (
-                      <span key={o} className="flex items-baseline gap-2.5">
-                        <span aria-hidden="true" className="text-[var(--accent)]">+</span>
-                        {o}
-                      </span>
-                    ))}
-                  </div>
-                </div>
               </div>
             </details>
           </div>

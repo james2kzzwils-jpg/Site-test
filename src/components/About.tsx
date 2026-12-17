@@ -145,10 +145,11 @@ export default function About() {
     <section id="about" ref={sectionRef} className="scroll-mt-24 py-14 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
         <p
-          className={`mb-10 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/55 ${
+          className={`mb-10 inline-flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--accent)] ${
             shown ? 'reveal is-in' : 'reveal'
           }`}
         >
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           {t.about.section_label}
         </p>
 
@@ -159,7 +160,7 @@ export default function About() {
           }`}
         >
           <div>
-            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--foreground)]/55">
+            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--foreground)]/75">
               {t.about.philosophy_label}
             </p>
             <h2 className="font-display text-[clamp(2.4rem,6vw,5rem)] font-medium leading-none tracking-[-0.04em]">
@@ -167,7 +168,7 @@ export default function About() {
             </h2>
           </div>
           <div className="max-w-xl lg:pt-8">
-            <p className="text-lg leading-relaxed text-white/80">{t.about.philosophy_text}</p>
+            <p className="text-lg leading-relaxed text-[var(--foreground)]/90">{t.about.philosophy_text}</p>
             <a href="#contact" className="mt-5 inline-block py-2 text-[var(--accent)] hover:underline" data-cursor="hover">
               {t.services.contact} →
             </a>
@@ -187,7 +188,7 @@ export default function About() {
           <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-10">
             <div className="space-y-5">
               <div>
-                <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--foreground)]/60">
+                <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--foreground)]/85">
                   {ru ? 'Основной 3D и моушн-стек' : 'Core 3D & Motion Pipeline'}
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -214,7 +215,7 @@ export default function About() {
               </div>
 
               <div>
-                <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--foreground)]/60">
+                <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--foreground)]/85">
                   {ru ? 'AI-пайплайны и автоматизация' : 'AI Workflows & Automation'}
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -242,7 +243,7 @@ export default function About() {
             </div>
 
             {detail && (
-              <div className="rounded-sm border border-[var(--hairline-strong)] bg-[var(--foreground)]/[0.02] p-5 sm:p-6">
+              <div className="rounded-sm border border-[var(--hairline-strong)] border-l-2 border-l-[var(--accent)] bg-[#0c0d09] p-5 sm:p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h4 className="font-display text-xl font-medium tracking-tight text-[var(--foreground)]">
                     {selectedTool}
@@ -252,7 +253,7 @@ export default function About() {
                   </span>
                 </div>
 
-                <p className="mt-3 text-sm leading-relaxed text-[var(--foreground)]/75">
+                <p className="mt-3 text-sm leading-relaxed text-[var(--foreground)]/88">
                   {ru ? detail.descRu : detail.descEn}
                 </p>
 
@@ -266,7 +267,7 @@ export default function About() {
                   </Link>
                 )}
 
-                <p className="mt-4 border-t border-[var(--hairline)] pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
+                <p className="mt-4 border-t border-[var(--hairline)] pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--foreground)]/55">
                   {ru
                     ? 'Нажмите на инструмент, чтобы увидеть применение'
                     : 'Select any tool to see how it is used in production'}

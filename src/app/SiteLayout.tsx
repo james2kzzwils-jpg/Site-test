@@ -5,6 +5,7 @@ import "./globals.css";
 import Providers from "./providers";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import CookieConsent from "@/components/CookieConsent";
+import TelegramFloat from "@/components/TelegramFloat";
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL("https://aepovcg.pro"),
@@ -25,6 +26,7 @@ export default function SiteLayout({ children, locale = 'en', marketing = false 
         <Providers locale={locale}>
           {children}
           {marketing && <CookieConsent />}
+          {marketing && <TelegramFloat />}
         </Providers>
       </body>
     </html>

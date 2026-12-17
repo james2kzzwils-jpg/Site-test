@@ -46,7 +46,6 @@ export default function Hero() {
     subtitle,
     cta_showreel: showreelCta,
     cta_contact: startProjectCta,
-    selected_work: selectedWorkLabel,
     scroll: scrollLabel,
   } = t.hero;
 
@@ -81,15 +80,43 @@ export default function Hero() {
 
   return (
     <section className="hero relative flex min-h-[100svh] flex-col overflow-hidden bg-[var(--background)]">
+      {/* Full-bleed 100svh Background Video Layer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-black"
+      >
+        {reduce ? (
+          <PortfolioImage
+            src={activeClip.poster}
+            alt={activeClip.labelEn}
+            sizes="100vw"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <video
+            key={activeClip.src}
+            src={activeClip.src}
+            poster={activeClip.poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="h-full w-full object-cover"
+          />
+        )}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505]/88 via-[#050505]/50 to-[#050505]/25" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/65" />
+      </div>
+
       <div
         ref={containerRef}
-        className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-8 pt-20 sm:px-10 sm:pb-14 sm:pt-28 lg:px-14 lg:pb-16 lg:pt-32"
+        className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-8 pt-24 sm:px-10 sm:pb-12 sm:pt-28 lg:px-14 lg:pb-14 lg:pt-32"
       >
         {/* Top bar: Studio Kicker + Clear Open for Collaborations Pill */}
         <div className="hero-kicker flex flex-wrap items-center justify-between gap-4">
           <p
             data-reveal
-            className="reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/60"
+            className="reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/75"
           >
             <span
               aria-hidden="true"
@@ -102,7 +129,7 @@ export default function Hero() {
             href="#contact"
             data-reveal
             data-cursor="hover"
-            className="reveal inline-flex items-center gap-2.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--foreground)]/[0.03] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--foreground)]/85 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="reveal inline-flex items-center gap-2.5 rounded-full border border-[var(--hairline-strong)] bg-black/45 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--foreground)]/90 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <span
               aria-hidden="true"
@@ -112,8 +139,8 @@ export default function Hero() {
           </a>
         </div>
 
-        {/* Main Split Composition: Left Message & CTAs + Right 16:9 Live Video Canvas */}
-        <div className="my-auto grid items-center gap-6 py-4 sm:gap-10 sm:py-8 lg:grid-cols-[1.02fr_1.08fr] lg:gap-14 lg:py-10">
+        {/* Main Single-Column Editorial Copy Over Full-Bleed Video */}
+        <div className="my-auto max-w-4xl py-8 sm:py-12">
           <div className="hero-copy">
             <h1
               data-reveal
@@ -126,7 +153,7 @@ export default function Hero() {
                 {titleLine1}
               </span>
               <span
-                className={`block ${titleSize2} font-medium tracking-[-0.045em] text-[var(--foreground)]/72`}
+                className={`block ${titleSize2} font-medium tracking-[-0.045em] text-[var(--foreground)]/78`}
               >
                 {titleLine2}
               </span>
@@ -134,7 +161,7 @@ export default function Hero() {
 
             <p
               data-reveal
-              className="hero-description reveal max-w-xl text-[16px] leading-[1.65] text-[var(--foreground)]/65"
+              className="hero-description reveal max-w-xl text-[16px] leading-[1.65] text-[var(--foreground)]/80"
             >
               {subtitle}
             </p>
@@ -144,117 +171,68 @@ export default function Hero() {
               className="reveal mt-7 inline-grid auto-cols-fr grid-flow-row justify-items-stretch gap-3 self-start sm:mt-9 sm:grid-flow-col sm:gap-5"
             >
               <Magnetic>
-                <button
-                  type="button"
-                  onClick={() => setShowReel(true)}
-                  className={`${ctaBase} border-[var(--accent)] bg-[var(--accent)] text-[var(--background)] font-medium shadow-[0_0_24px_var(--accent-glow)] hover:bg-white hover:border-white`}
-                  data-cursor="hover"
-                >
-                  <span aria-hidden="true" className="text-[12px]">
-                    ▶
-                  </span>
-                  {showreelCta}
-                </button>
-              </Magnetic>
-              <Magnetic>
                 <a
                   href="#contact"
-                  className={`${ctaBase} group border-[var(--hairline-strong)] text-[var(--foreground)]/85 hover:border-[var(--accent)] hover:text-[var(--accent)]`}
+                  className={`${ctaBase} border-[var(--accent)] bg-[var(--accent)] font-medium text-[var(--background)] shadow-[0_0_24px_var(--accent-glow)] hover:border-white hover:bg-white`}
                   data-cursor="hover"
                 >
                   {startProjectCta}
-                  <span aria-hidden="true" className="text-[var(--accent)]">
+                  <span aria-hidden="true" className="text-[12px]">
                     ↗
+                  </span>
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a
+                  href="#works"
+                  className={`${ctaBase} group border-[var(--hairline-strong)] bg-black/40 text-[var(--foreground)]/90 backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)]`}
+                  data-cursor="hover"
+                >
+                  {ru ? 'Смотреть работы' : 'Explore works'}
+                  <span aria-hidden="true" className="text-[var(--accent)]">
+                    ↓
                   </span>
                 </a>
               </Magnetic>
             </div>
           </div>
-
-          {/* Locomotive-inspired 16:9 Live Video Focal Window */}
-          <div data-reveal className="reveal flex flex-col gap-3">
-            <div className="group relative aspect-[16/9] w-full overflow-hidden rounded-sm border border-[var(--hairline-strong)] bg-black shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
-              {reduce ? (
-                <PortfolioImage
-                  src={activeClip.poster}
-                  alt={activeClip.labelEn}
-                  sizes="(max-width: 1024px) 100vw, 55vw"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <video
-                  key={activeClip.src}
-                  src={activeClip.src}
-                  poster={activeClip.poster}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                />
-              )}
-
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowReel(true)}
-                data-cursor="view"
-                data-cursor-label="16:9 REEL"
-                aria-label={showreelCta}
-                className="absolute inset-0"
-              />
-
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-3">
-                <span className="rounded-sm bg-black/75 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/85 backdrop-blur-sm">
-                  {ru ? activeClip.labelRu : activeClip.labelEn}
-                </span>
-                <span className="rounded-full border border-[var(--accent)]/60 bg-black/75 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] backdrop-blur-sm">
-                  ▶ 16:9 REEL
-                </span>
-              </div>
-            </div>
-
-            {/* Scene switcher strip under video */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
-                {HERO_CLIPS.map((clip, idx) => (
-                  <button
-                    key={clip.id}
-                    type="button"
-                    data-cursor="hover"
-                    onClick={() => setClipIdx(idx)}
-                    className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-                      idx === clipIdx
-                        ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--accent)]'
-                        : 'border-[var(--hairline)] text-white/55 hover:border-[var(--hairline-strong)] hover:text-white'
-                    }`}
-                  >
-                    {ru ? clip.labelRu : clip.labelEn}
-                  </button>
-                ))}
-              </div>
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-white/40 sm:inline">
-                Houdini · Blender · UE5
-              </span>
-            </div>
-          </div>
         </div>
 
-        {/* Bottom row — scroll cue */}
-        <div className="flex items-center justify-between border-t border-[var(--hairline)] pt-5 font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--foreground)]/55">
-          <span>{scrollLabel}</span>
-          <a
-            href="#works"
-            data-cursor="hover"
-            className="hidden transition-colors hover:text-[var(--accent)] sm:inline"
-          >
-            {selectedWorkLabel} ↓
-          </a>
-          <span>2026</span>
+        {/* Bottom row — Background Reel Switcher + 16:9 Showreel Modal + Scroll Cue */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-strong)] pt-4">
+          <div className="flex min-w-0 flex-nowrap gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
+            {HERO_CLIPS.map((clip, idx) => (
+              <button
+                key={clip.id}
+                type="button"
+                data-cursor="hover"
+                onClick={() => setClipIdx(idx)}
+                className={`shrink-0 rounded-full border bg-black/55 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] backdrop-blur-sm transition-colors ${
+                  idx === clipIdx
+                    ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
+                    : 'border-[var(--hairline-strong)] text-white/75 hover:border-white/50 hover:text-white'
+                }`}
+              >
+                {ru ? clip.labelRu : clip.labelEn}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setShowReel(true)}
+              aria-label={showreelCta}
+              data-cursor="hover"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/55 bg-black/55 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black"
+            >
+              <span aria-hidden="true">▶</span>
+              16:9 REEL
+            </button>
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--foreground)]/65 sm:inline">
+              {scrollLabel}
+            </span>
+          </div>
         </div>
       </div>
 
