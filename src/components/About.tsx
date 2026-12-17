@@ -203,7 +203,7 @@ export default function About() {
                         onClick={() => setSelectedTool(tool)}
                         className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] transition-colors ${
                           active
-                            ? 'border-[var(--accent)] bg-[var(--accent)]/[0.12] text-[var(--accent)]'
+                            ? 'border-white/55 bg-white/[0.10] text-white shadow-[0_0_16px_rgba(255,255,255,0.06)]'
                             : 'border-[var(--hairline-strong)] text-[var(--foreground)]/75 hover:border-[var(--foreground)]/40 hover:text-[var(--foreground)]'
                         }`}
                       >
@@ -230,7 +230,7 @@ export default function About() {
                         onClick={() => setSelectedTool(tool)}
                         className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] transition-colors ${
                           active
-                            ? 'border-[var(--accent)] bg-[var(--accent)]/[0.12] text-[var(--accent)]'
+                            ? 'border-white/55 bg-white/[0.10] text-white shadow-[0_0_16px_rgba(255,255,255,0.06)]'
                             : 'border-[var(--hairline)] text-[var(--foreground)]/70 hover:border-[var(--foreground)]/40 hover:text-[var(--foreground)]'
                         }`}
                       >
@@ -243,12 +243,12 @@ export default function About() {
             </div>
 
             {detail && (
-              <div className="rounded-sm border border-[var(--hairline-strong)] border-l-2 border-l-[var(--accent)] bg-[#0c0d09] p-5 sm:p-6">
+              <div className="rounded-sm border border-[var(--hairline-strong)] border-l-2 border-l-white/60 bg-white/[0.03] p-5 sm:p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h4 className="font-display text-xl font-medium tracking-tight text-[var(--foreground)]">
                     {selectedTool}
                   </h4>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
                     {ru ? detail.categoryRu : detail.categoryEn}
                   </span>
                 </div>
@@ -261,7 +261,7 @@ export default function About() {
                   <Link
                     href={`${prefix}/works/${exampleProject.id}`}
                     data-cursor="hover"
-                    className="mt-4 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] hover:underline"
+                    className="mt-4 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/85 underline underline-offset-4 hover:text-white"
                   >
                     {ru ? 'Пример в портфолио' : 'Portfolio example'}: {exampleProject.title} ↗
                   </Link>

@@ -487,9 +487,7 @@ export default function PortalProcessPreview() {
         {/* Top Portal Chrome Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] bg-[var(--background)]/70 px-4 py-3.5 sm:px-6">
           <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
-            <span>
-              <span className="text-[var(--accent)]">●</span> portal.aepovcg.pro
-            </span>
+            <span>portal.aepovcg.pro</span>
             <span className="hidden text-white/25 sm:inline">/</span>
             <span className="hidden text-white/50 sm:inline">
               {ru ? 'интерактивный пример совместной работы' : 'interactive workflow preview'}
@@ -610,13 +608,12 @@ export default function PortalProcessPreview() {
               ru={ru}
             />
 
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">
-              <span className="text-[var(--accent)]">+</span>{' '}
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
               {ru ? meta.clientHintRu : meta.clientHintEn}
             </p>
           </div>
 
-          {/* Right: Collaboration Details, Round Tracker & Interactive Actions */}
+          {/* Right: Collaboration Details, Interactive Actions & Stage Revisions Below */}
           <div className="flex flex-col justify-between gap-6">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -624,7 +621,7 @@ export default function PortalProcessPreview() {
                   <span className="font-mono text-sm text-[var(--accent)]">
                     {step.number}
                   </span>
-                  <h4 className="font-display text-2xl tracking-tight sm:text-3xl">
+                  <h4 className="font-display text-2xl font-semibold tracking-tight text-[var(--foreground)] sm:text-3xl">
                     {step.title}
                   </h4>
                 </div>
@@ -652,7 +649,7 @@ export default function PortalProcessPreview() {
                 </span>
               </div>
 
-              <p className="mt-3 text-[15px] leading-relaxed text-white/70">
+              <p className="mt-3 text-[15px] font-light leading-relaxed text-[var(--foreground)]/72">
                 {step.description}
               </p>
 
@@ -661,56 +658,17 @@ export default function PortalProcessPreview() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
                   {t.about.deliverable_label}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-[var(--foreground)]">
+                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-[var(--foreground)]">
                   {step.deliverable}
                 </p>
               </div>
 
-              {/* Revision Slot Card */}
-              <div className="mt-5 rounded-sm border border-[var(--hairline)] bg-[var(--background)]/65 px-4 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
-                    {ru ? 'Правки на этапе' : 'Stage revisions'}
-                  </span>
-
-                  {isFinal ? (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">
-                      {ru ? 'Финал · отдельно' : 'Final · scoped separately'}
-                    </span>
-                  ) : roundConsumed ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/85" />
-                      1 / 1 {ru ? 'раунд использован' : 'round used'}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/[0.08] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                      {ru ? '1 раунд включён' : '1 round included'}
-                    </span>
-                  )}
-                </div>
-
-                <p className="mt-1.5 text-[12px] leading-snug text-white/50">
-                  {isFinal
-                    ? ru
-                      ? 'Правки сверх утверждённых этапов согласуются отдельно.'
-                      : 'Changes outside approved stages are scoped separately.'
-                    : roundConsumed
-                    ? ru
-                      ? 'Включённый раунд правок на этом этапе зафиксирован; дополнительные — по согласованию.'
-                      : 'Included revision round logged for this stage; extra rounds scoped separately.'
-                    : ru
-                    ? 'Включён в стоимость этапа. Дополнительные итерации — по согласованию.'
-                    : 'Included in the stage fee. Additional rounds are scoped separately.'}
-                </p>
-              </div>
-
               {/* Compact Thread Activity */}
-              <div className="mt-4 space-y-2.5 text-xs leading-relaxed text-white/60">
+              <div className="mt-5 space-y-2.5 text-xs leading-relaxed text-white/65">
                 <p className="flex gap-2">
-                  <span className="font-mono text-[var(--accent)]">→</span>
+                  <span className="font-mono text-white/45">→</span>
                   <span>
-                    <strong className="font-medium text-white/85">
+                    <strong className="font-medium text-white/90">
                       {ru ? 'Андрей Эпов:' : 'Andrey Epov:'}
                     </strong>{' '}
                     {ru ? meta.studioNoteRu : meta.studioNoteEn}
@@ -725,51 +683,92 @@ export default function PortalProcessPreview() {
               </div>
             </div>
 
-            {/* Interactive Controls */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              {decision === 'approved' && !isFinal ? (
-                <button
-                  type="button"
-                  data-cursor="hover"
-                  onClick={() => setActiveIdx((i) => Math.min(steps.length - 1, i + 1))}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-white"
-                >
-                  {ru ? 'Следующий этап →' : 'Next stage →'}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  data-cursor="hover"
-                  onClick={approveCurrentStage}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-white"
-                >
-                  <Check size={14} />
-                  {ru ? 'Утвердить этап' : 'Approve stage'}
-                </button>
-              )}
+            <div className="space-y-4">
+              {/* Interactive Controls */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {decision === 'approved' && !isFinal ? (
+                  <button
+                    type="button"
+                    data-cursor="hover"
+                    onClick={() => setActiveIdx((i) => Math.min(steps.length - 1, i + 1))}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-white"
+                  >
+                    {ru ? 'Следующий этап →' : 'Next stage →'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-cursor="hover"
+                    onClick={approveCurrentStage}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-white"
+                  >
+                    <Check size={14} />
+                    {ru ? 'Утвердить этап' : 'Approve stage'}
+                  </button>
+                )}
 
-              {!isFinal && (
-                <button
-                  type="button"
-                  data-cursor="hover"
-                  onClick={requestStageRevision}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--hairline-strong)] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--foreground)]/80 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                >
-                  <RotateCcw size={13} />
-                  {ru ? 'Запросить правку' : 'Request changes'}
-                </button>
-              )}
+                {!isFinal && (
+                  <button
+                    type="button"
+                    data-cursor="hover"
+                    onClick={requestStageRevision}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--hairline-strong)] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--foreground)]/80 transition-colors hover:border-white/50 hover:text-white"
+                  >
+                    <RotateCcw size={13} />
+                    {ru ? 'Запросить правку' : 'Request changes'}
+                  </button>
+                )}
 
-              {hasCustomState && (
-                <button
-                  type="button"
-                  data-cursor="hover"
-                  onClick={resetSandbox}
-                  className="ml-auto font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 underline underline-offset-4 transition-colors hover:text-white"
-                >
-                  {ru ? 'Сбросить' : 'Reset'}
-                </button>
-              )}
+                {hasCustomState && (
+                  <button
+                    type="button"
+                    data-cursor="hover"
+                    onClick={resetSandbox}
+                    className="ml-auto font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 underline underline-offset-4 transition-colors hover:text-white"
+                  >
+                    {ru ? 'Сбросить' : 'Reset'}
+                  </button>
+                )}
+              </div>
+
+              {/* Stage Revisions Footer (Bottom of Right Column) */}
+              <div className="mt-2 border-t border-[var(--hairline)] pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--foreground)]/80">
+                    {ru ? 'Правки на этапе' : 'Stage revisions'}
+                  </span>
+
+                  {isFinal ? (
+                    <span className="rounded-full border border-white/20 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/75">
+                      {ru ? 'Финал · отдельно' : 'Final · scoped separately'}
+                    </span>
+                  ) : roundConsumed ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/90">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/90" />
+                      1 / 1 {ru ? 'раунд использован' : 'round used'}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/90">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/80" />
+                      {ru ? '1 раунд включён' : '1 round included'}
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-1.5 text-[12px] font-light leading-snug text-[var(--foreground)]/55">
+                  {isFinal
+                    ? ru
+                      ? 'Правки сверх утверждённых этапов согласуются отдельно.'
+                      : 'Changes outside approved stages are scoped separately.'
+                    : roundConsumed
+                    ? ru
+                      ? 'Включённый раунд правок на этом этапе зафиксирован; дополнительные — по согласованию.'
+                      : 'Included revision round logged for this stage; extra rounds scoped separately.'
+                    : ru
+                    ? 'Включён в стоимость этапа. Дополнительные итерации — по согласованию.'
+                    : 'Included in the stage fee. Additional rounds are scoped separately.'}
+                </p>
+              </div>
             </div>
           </div>
         </div>

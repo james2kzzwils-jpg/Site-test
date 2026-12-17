@@ -27,7 +27,7 @@ export default function ShowreelModal({
   const backdropRef = useRef<HTMLDialogElement>(null);
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
-  const [format, setFormat] = useState<'16:9' | '9:16'>('16:9');
+  const [format, setFormat] = useState<'16:9' | '9:16'>('9:16');
 
   const activeSrc = format === '16:9' ? SHOWREEL_16X9_SRC : SHOWREEL_9X16_SRC;
 

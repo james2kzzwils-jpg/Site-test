@@ -135,8 +135,12 @@ function ServiceRow({
         <div className="grid gap-10 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pl-[calc(2rem+5rem)]">
           <div className="flex flex-col gap-8">
             <div className="border-l-2 border-[var(--accent)] pl-5">
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">{t.services.result}</p>
-              <p className="text-lg leading-snug">{service.outcome}</p>
+              <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
+                {t.services.result}
+              </p>
+              <p className="font-display text-xl font-medium leading-snug text-[var(--foreground)] sm:text-2xl">
+                {service.outcome}
+              </p>
             </div>
             <div className="grid gap-6 sm:grid-cols-2">
               {[
@@ -144,8 +148,12 @@ function ServiceRow({
                 [t.services.audience_tech_label, service.description],
               ].map(([label, description]) => (
                 <div key={label}>
-                  <p className="mb-2 font-mono text-[11px] uppercase tracking-widest">{label}</p>
-                  <p className="text-[15px] leading-relaxed text-white/70">{description}</p>
+                  <p className="mb-3 border-b border-white/15 pb-2 font-display text-sm font-semibold tracking-tight text-[var(--foreground)]">
+                    {label}
+                  </p>
+                  <p className="text-[14px] font-light leading-[1.7] text-[var(--foreground)]/68">
+                    {description}
+                  </p>
                 </div>
               ))}
             </div>
@@ -158,16 +166,6 @@ function ServiceRow({
                 {service.price}
               </p>
             ) : null}
-            <div className="flex flex-wrap items-start gap-2">
-              {service.tools.map((tool) => (
-                <span
-                  key={tool}
-                  className="rounded-full border border-[var(--hairline)] px-3 py-[6px] font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--foreground)]/55"
-                >
-                  {tool}
-                </span>
-              ))}
-            </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
               <a href="#contact" className="rounded-full bg-[var(--accent)] px-5 py-3 font-medium text-black hover:bg-white">{t.services.contact} →</a>
               {example && (
