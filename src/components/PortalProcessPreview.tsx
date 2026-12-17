@@ -4,12 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Check, Lock, LockOpen, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useMediaQuery } from './useMediaQuery';
 import PortfolioImage from './PortfolioImage';
 
 type StageDecision = 'review' | 'approved' | 'changes_requested';
 
 interface StageMeta {
-  preview: string;
   artifact: string;
   studioNoteEn: string;
   studioNoteRu: string;
@@ -17,46 +17,85 @@ interface StageMeta {
   clientHintRu: string;
 }
 
+// Drop-in media slots — replace with your own renders / breakdown / screenshots anytime:
+// Stage 03 (Animatic breakdown video)
+const ANIMATIC_BREAKDOWN_VIDEO = '/works/cosmos/01.mp4';
+const ANIMATIC_BREAKDOWN_POSTER = '/works/cosmos/frame-07.webp';
+
+// Stage 04 (Lookdev Solid/Clay vs Final Render comparison pairs)
+const LOOKDEV_PAIRS = [
+  {
+    id: 'hoodi',
+    labelEn: 'Hoodi · Cloth',
+    labelRu: 'Hoodi · Ткань',
+    solidSrc: '/works/hoodi-cloth/experiment.jpg',
+    renderSrc: '/works/hoodi-cloth/cover.webp',
+  },
+  {
+    id: 'perfume',
+    labelEn: 'Perfume · Glass',
+    labelRu: 'Perfume · Стекло',
+    solidSrc: '/works/parfume-simulation/01.webp',
+    renderSrc: '/works/parfume-simulation/cover.webp',
+  },
+] as const;
+
+// Stage 02 (Editorial Refboard tiles)
+const REFBOARD_TILES = [
+  { src: '/works/hoodi-cloth/moodboard.jpg', tag: 'MOOD / CLOTH' },
+  { src: '/works/hoodi-cloth/ref-motion.jpg', tag: 'MOTION / FLOW' },
+  { src: '/works/parfume-simulation/01.webp', tag: 'LIGHT / GLASS' },
+  { src: '/works/cosmos/frame-01.webp', tag: 'SCALE / SPACE' },
+] as const;
+
+// Stage 05 (Final Master delivery preview)
+const FINAL_MASTER_PREVIEW = '/works/hoodi-cloth/cover.webp';
+
 const STAGE_META: readonly StageMeta[] = [
   {
-    preview: '/works/cosmos/cover.webp',
-    artifact: '01_brief_schedule_nda.pdf',
-    studioNoteEn: 'Scope, shot list, milestones & NDA terms locked in portal.',
-    studioNoteRu: 'Бриф, список шотов, календарный план и NDA зафиксированы в портале.',
-    clientHintEn: 'Confirm goals, target aspect ratios & launch date.',
-    clientHintRu: 'Подтверждаете задачи, форматы площадок и дату релиза.',
+    artifact: '01_figma_miro_kickoff_brief.pdf',
+    studioNoteEn:
+      'Live call on a shared Figma / Miro board: we map goals, shots, refs & lock schedule.',
+    studioNoteRu:
+      'Созвон на общей доске Figma / Miro: собираем рефы, цели, список шотов и смету.',
+    clientHintEn: 'Shared Figma / Miro kick-off board during our first call.',
+    clientHintRu: 'Совместная доска в Figma или Miro прямо на первом созвоне.',
   },
   {
-    preview: '/works/hoodi-cloth/moodboard.jpg',
     artifact: '02_moodboard_references_v1.pdf',
-    studioNoteEn: 'Uploaded 14 optical, fabric & lighting references for alignment.',
-    studioNoteRu: 'Загружены референсы света, фактур и пластики движения.',
-    clientHintEn: 'Lock the visual direction before any 3D simulation starts.',
-    clientHintRu: 'Фиксируем визуальное направление до начала 3D-производства.',
+    studioNoteEn:
+      'Curated refboard with lighting, material textures, colour palette & motion cues.',
+    studioNoteRu:
+      'Собран рефборд: свет, фактуры материалов, палитра и пластика движения.',
+    clientHintEn: 'Lock the visual direction with real references before 3D.',
+    clientHintRu: 'Утверждаем визуальный ориентир по живым рефам до старта 3D.',
   },
   {
-    preview: '/works/cosmos/frame-07.webp',
-    artifact: '03_animatic_blocking_v1.mp4',
-    studioNoteEn: 'Camera trajectory & shot pacing assembled at 24fps.',
-    studioNoteRu: 'Собраны движение камеры, длительность сцен и ритм монтажа.',
-    clientHintEn: 'Review timing & framing directly in the round thread.',
-    clientHintRu: 'Проверяете темп, ракурсы и оставляете комментарии по таймингу.',
+    artifact: '03_animatic_breakdown_v1.mp4',
+    studioNoteEn:
+      'Breakdown cut: blocking, camera path, timing passes & transitions at 24fps.',
+    studioNoteRu:
+      'Breakdown аниматика: блокинг, траектория камеры, ритм сцен и склейки.',
+    clientHintEn: 'Breakdown preview showing what each pass adds before final render.',
+    clientHintRu: 'Слот для breakdown-ролика: видно блокинг, камеру и тайминг сцен.',
   },
   {
-    preview: '/works/parfume-simulation/04.webp',
-    artifact: '04_lookdev_keyframes_v2.exr',
-    studioNoteEn: 'Hero frame shaders, glass caustics & key lighting ready for review.',
-    studioNoteRu: 'Готовы ключевые кадры с финальными материалами и светом.',
-    clientHintEn: 'Inspect final surface look before full-sequence render.',
-    clientHintRu: 'Утверждаете картинку на стоп-кадрах перед длинным рендером.',
+    artifact: '04_lookdev_solid_vs_render_v2.exr',
+    studioNoteEn:
+      'Drag the divider left/right to compare Solid clay pass vs final shaded render.',
+    studioNoteRu:
+      'Потяните ползунок влево/вправо: сравнение Solid-режима и финального света с материалами.',
+    clientHintEn: 'Drag left or right: Solid / no-materials pass vs final render.',
+    clientHintRu: 'Тяните ползунок: Solid без материалов ↔ свет и шейдеры.',
   },
   {
-    preview: '/works/hoodi-cloth/cover.webp',
     artifact: '05_master_16x9_9x16_files.zip',
-    studioNoteEn: 'Color-graded masters, compositing passes & project archive uploaded.',
-    studioNoteRu: 'Загружены мастер-ролики, версии под площадки и исходники.',
-    clientHintEn: 'Download deliverables or keep NDA portfolio lock enabled.',
-    clientHintRu: 'Скачиваете финальный пакет и управляете правами публикации (NDA).',
+    studioNoteEn:
+      'Color-graded masters, compositing passes & documented project files delivered.',
+    studioNoteRu:
+      'Загружены мастер-ролики, версии под площадки и документированные исходники.',
+    clientHintEn: 'Download final deliverables or keep NDA portfolio lock enabled.',
+    clientHintRu: 'Скачиваете финальный пакет и управляете NDA-блокировкой.',
   },
 ];
 
@@ -67,6 +106,319 @@ const INITIAL_DECISIONS: StageDecision[] = [
   'review',
   'review',
 ];
+
+function StageVisual({
+  activeIdx,
+  ndaLocked,
+  approvedCount,
+  totalSteps,
+  artifact,
+  stepNumber,
+  ru,
+}: {
+  activeIdx: number;
+  ndaLocked: boolean;
+  approvedCount: number;
+  totalSteps: number;
+  artifact: string;
+  stepNumber: string;
+  ru: boolean;
+}) {
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false);
+  const [lookdevIdx, setLookdevIdx] = useState(0);
+  const [splitPct, setSplitPct] = useState(52);
+  const activePair = LOOKDEV_PAIRS[lookdevIdx] ?? LOOKDEV_PAIRS[0];
+
+  const updateSplitFromClientX = (el: HTMLDivElement, clientX: number) => {
+    const rect = el.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setSplitPct(Math.min(94, Math.max(6, pct)));
+  };
+
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--background)]">
+      {/* Stage 01: Live Figma / Miro Kick-off Board */}
+      {activeIdx === 0 && (
+        // Drop-in slot: replace with your own Figma/Miro board screenshot if desired
+        <div
+          className="relative flex h-full w-full flex-col justify-between p-4 sm:p-5"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(245, 243, 238, 0.14) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }}
+        >
+          {/* Board Top Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-2.5">
+            <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--foreground)]/75">
+              <span className="text-[var(--accent)]">◆</span> FIGMA / MIRO ·{' '}
+              {ru ? 'СОВМЕСТНЫЙ БРИФ' : 'LIVE KICK-OFF BOARD'}
+            </span>
+            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em]">
+              <span className="rounded-full border border-[var(--accent)]/45 bg-[var(--accent)]/10 px-2 py-0.5 text-[var(--accent)]">
+                ● {ru ? 'Андрей' : 'Andrey'}
+              </span>
+              <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--background)]/80 px-2 py-0.5 text-white/75">
+                ● {ru ? 'Клиент' : 'Client'}
+              </span>
+            </div>
+          </div>
+
+          {/* 3 Board Cards */}
+          <div className="my-auto grid grid-cols-3 gap-2.5 py-2 sm:gap-3">
+            <div className="rounded-sm border border-[var(--hairline-strong)] bg-[#0b0b0a]/95 p-2.5 sm:p-3">
+              <span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-[var(--accent)]">
+                01 / {ru ? 'ЦЕЛЬ' : 'GOAL'}
+              </span>
+              <p className="mt-1.5 text-[11px] leading-snug text-white/85 sm:text-xs">
+                {ru
+                  ? 'Запуск продукта · 15с + версии 9:16'
+                  : 'Product launch · 15s + 9:16 cuts'}
+              </p>
+            </div>
+
+            <div className="rounded-sm border border-[var(--hairline-strong)] bg-[#0b0b0a]/95 p-2.5 sm:p-3">
+              <span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-[var(--accent)]">
+                02 / {ru ? 'РЕФЫ' : 'REFS'}
+              </span>
+              <div className="mt-1.5 grid grid-cols-2 gap-1">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] border border-[var(--hairline)]">
+                  <PortfolioImage
+                    src="/works/parfume-simulation/01.webp"
+                    alt="Ref 1"
+                    sizes="120px"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] border border-[var(--hairline)]">
+                  <PortfolioImage
+                    src="/works/hoodi-cloth/moodboard.jpg"
+                    alt="Ref 2"
+                    sizes="120px"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-sm border border-[var(--accent)]/40 bg-[#0b0b0a]/95 p-2.5 sm:p-3">
+              <span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-[var(--accent)]">
+                03 / {ru ? 'ИТОГ' : 'OUTPUT'}
+              </span>
+              <p className="mt-1.5 text-[11px] leading-snug text-white/85 sm:text-xs">
+                {ru
+                  ? 'Шот-лист, смета и даты'
+                  : 'Shot list, quote & schedule'}
+              </p>
+            </div>
+          </div>
+
+          <div className="h-6" aria-hidden="true" />
+        </div>
+      )}
+
+      {/* Stage 02: 4-Tile Visual Refboard Collage */}
+      {activeIdx === 1 && (
+        <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-1 bg-[var(--background)] p-1">
+          {REFBOARD_TILES.map((tile) => (
+            <div
+              key={tile.src}
+              className="relative overflow-hidden rounded-[2px] border border-[var(--hairline)]"
+            >
+              <PortfolioImage
+                src={tile.src}
+                alt={tile.tag}
+                sizes="(max-width: 1024px) 50vw, 25vw"
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"
+              />
+              <span className="absolute left-2 top-2 rounded-sm bg-black/75 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/80">
+                {tile.tag}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Stage 03: Animatic Breakdown Video Slot */}
+      {activeIdx === 2 && (
+        <div className="relative h-full w-full bg-black">
+          {reduceMotion ? (
+            <PortfolioImage
+              src={ANIMATIC_BREAKDOWN_POSTER}
+              alt="Animatic breakdown poster"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <video
+              key={ANIMATIC_BREAKDOWN_VIDEO}
+              src={ANIMATIC_BREAKDOWN_VIDEO}
+              poster={ANIMATIC_BREAKDOWN_POSTER}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="h-full w-full object-cover"
+            />
+          )}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/80"
+          />
+          <div className="pointer-events-none absolute right-3.5 top-3.5 flex flex-wrap gap-1.5 font-mono text-[8px] uppercase tracking-[0.18em]">
+            <span className="rounded-sm bg-black/75 px-2 py-1 text-[var(--accent)]">
+              01 BLOCKING
+            </span>
+            <span className="rounded-sm bg-black/75 px-2 py-1 text-white/75">
+              02 CAMERA
+            </span>
+            <span className="hidden rounded-sm bg-black/75 px-2 py-1 text-white/75 sm:inline">
+              03 TIMING
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Stage 04: Interactive Solid / Clay ↔ Final Render Drag Slider */}
+      {activeIdx === 3 && (
+        <div
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            updateSplitFromClientX(e.currentTarget, e.clientX);
+          }}
+          onPointerMove={(e) => {
+            if ((e.buttons & 1) === 1 || e.pointerType === 'touch') {
+              updateSplitFromClientX(e.currentTarget, e.clientX);
+            }
+          }}
+          className="relative h-full w-full cursor-ew-resize touch-none select-none bg-black"
+        >
+          {/* Right layer: Final Shaded Render */}
+          <PortfolioImage
+            src={activePair.renderSrc}
+            alt={ru ? 'Финальный рендер' : 'Final render'}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+
+          {/* Left layer: Solid / Clay (no materials) pass */}
+          <div
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+            style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
+          >
+            <PortfolioImage
+              src={activePair.solidSrc}
+              alt={ru ? 'Solid без материалов' : 'Solid clay pass'}
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="h-full w-full object-cover grayscale contrast-125 brightness-95"
+            />
+          </div>
+
+          {/* Accent vertical divider + handle */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 w-px bg-[var(--accent)] shadow-[0_0_14px_var(--accent-glow)]"
+            style={{ left: `${splitPct}%` }}
+          >
+            <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--accent)] bg-[#050505]/95 font-mono text-[11px] text-[var(--accent)] shadow-[0_0_20px_var(--accent-glow)]">
+              ↔
+            </div>
+          </div>
+
+          {/* Mode labels */}
+          <span className="pointer-events-none absolute left-3 top-11 rounded-sm bg-black/80 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/80">
+            {ru ? 'SOLID / БЕЗ МАТЕРИАЛОВ' : 'SOLID / CLAY PASS'}
+          </span>
+          <span className="pointer-events-none absolute right-3 top-11 rounded-sm bg-black/80 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-[var(--accent)]">
+            {ru ? 'РЕНДЕР / СВЕТ И ШЕЙДЕРЫ' : 'FINAL RENDER'}
+          </span>
+
+          {/* Scene Switcher + Accessible Slider */}
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute bottom-11 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div className="flex items-center gap-1 rounded-full border border-[var(--hairline-strong)] bg-black/75 p-0.5 backdrop-blur-sm">
+              {LOOKDEV_PAIRS.map((pair, idx) => (
+                <button
+                  key={pair.id}
+                  type="button"
+                  data-cursor="hover"
+                  onClick={() => setLookdevIdx(idx)}
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors ${
+                    idx === lookdevIdx
+                      ? 'bg-[var(--accent)] text-black font-medium'
+                      : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  {ru ? pair.labelRu : pair.labelEn}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="range"
+              min={6}
+              max={94}
+              value={Math.round(splitPct)}
+              onChange={(e) => setSplitPct(Number(e.target.value))}
+              aria-label={ru ? 'Сравнить Solid и рендер' : 'Compare Solid and Render'}
+              className="h-1 w-24 accent-[var(--accent)] sm:w-32"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Stage 05: Final Master Delivery */}
+      {activeIdx === 4 && (
+        <>
+          <PortfolioImage
+            src={FINAL_MASTER_PREVIEW}
+            alt={ru ? 'Финальный мастер' : 'Final delivery master'}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--background)]/45 via-transparent to-[var(--background)]/80"
+          />
+          <span className="pointer-events-none absolute right-3.5 top-11 rounded-sm border border-[var(--hairline-strong)] bg-black/75 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] text-white/80">
+            16:9 · 9:16 · EXR / PRORES
+          </span>
+        </>
+      )}
+
+      {/* Shared Corner Badges */}
+      <div className="pointer-events-none absolute left-3.5 top-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/85">
+        <span className="rounded-sm bg-black/80 px-2.5 py-1 backdrop-blur-sm">
+          <span className="text-[var(--accent)]">◆</span> {stepNumber} / 0{totalSteps}
+        </span>
+      </div>
+
+      {ndaLocked && activeIdx !== 0 && (
+        <span className="pointer-events-none absolute right-3.5 top-3 rounded-sm border border-[var(--accent)]/35 bg-black/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--accent)] backdrop-blur-sm">
+          NDA LOCKED
+        </span>
+      )}
+
+      <div className="pointer-events-none absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] text-white/80">
+        <span className="truncate rounded-sm border border-[var(--hairline-strong)] bg-black/80 px-2.5 py-1 backdrop-blur-sm">
+          {artifact}
+        </span>
+        <span className="shrink-0 rounded-sm bg-black/80 px-2.5 py-1 uppercase text-white/65">
+          {approvedCount}/{totalSteps} {ru ? 'готово' : 'done'}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export default function PortalProcessPreview() {
   const { t, locale } = useLanguage();
@@ -248,44 +600,17 @@ export default function PortalProcessPreview() {
 
         {/* Active Stage Workspace Split */}
         <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.08fr_1fr] lg:gap-10">
-          {/* Left: Stage Visual Preview */}
+          {/* Left: Custom Stage Visual (Figma/Miro, Refboard, Breakdown Video, Solid/Render Slider, Master) */}
           <div className="flex flex-col gap-3">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--background)]">
-              <PortfolioImage
-                src={meta.preview}
-                alt={`${step.title} — ${t.about.approach_title}`}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--background)]/45 via-transparent to-[var(--background)]/75"
-              />
-
-              <div className="absolute left-3.5 top-3.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/80">
-                <span className="rounded-sm bg-black/75 px-2.5 py-1 backdrop-blur-sm">
-                  <span className="text-[var(--accent)]">◆</span> {step.number} / 0
-                  {steps.length}
-                </span>
-              </div>
-
-              {ndaLocked && (
-                <span className="absolute right-3.5 top-3.5 rounded-sm border border-[var(--accent)]/35 bg-black/75 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--accent)] backdrop-blur-sm">
-                  NDA LOCKED
-                </span>
-              )}
-
-              <div className="absolute inset-x-3.5 bottom-3.5 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] text-white/80">
-                <span className="truncate rounded-sm border border-[var(--hairline-strong)] bg-black/75 px-2.5 py-1 backdrop-blur-sm">
-                  {meta.artifact}
-                </span>
-                <span className="shrink-0 rounded-sm bg-black/75 px-2.5 py-1 uppercase text-white/60">
-                  {approvedCount}/{steps.length}{' '}
-                  {ru ? 'готово' : 'done'}
-                </span>
-              </div>
-            </div>
+            <StageVisual
+              activeIdx={activeIdx}
+              ndaLocked={ndaLocked}
+              approvedCount={approvedCount}
+              totalSteps={steps.length}
+              artifact={meta.artifact}
+              stepNumber={step.number}
+              ru={ru}
+            />
 
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">
               <span className="text-[var(--accent)]">+</span>{' '}
