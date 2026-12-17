@@ -49,15 +49,15 @@ export default function Footer() {
 
           <div className="grid grid-cols-2 gap-12">
             <div>
-              <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
+              <h3 className="mb-5 border-b border-[var(--hairline-strong)] pb-3 font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--foreground)]">
                 Sitemap
-              </p>
+              </h3>
               <div className="flex flex-col gap-3">
                 {(['works', 'services', 'about', 'faq', 'contact'] as const).map((item) => (
                   <a
                     key={item}
                     href={`${prefix || "/"}#${item}`}
-                    className="hover-line inline-block w-fit pb-[3px] font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors duration-300 hover:text-[var(--foreground)]"
+                    className="hover-line inline-block w-fit pb-[3px] font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/60 transition-colors duration-300 hover:text-[var(--foreground)]"
                     data-cursor="hover"
                   >
                     {t.nav[item]}
@@ -67,9 +67,9 @@ export default function Footer() {
             </div>
 
             <div>
-              <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
+              <h3 className="mb-5 border-b border-[var(--hairline-strong)] pb-3 font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--foreground)]">
                 Social
-              </p>
+              </h3>
               <div className="flex flex-col gap-3">
                 {(
                   [
@@ -85,7 +85,7 @@ export default function Footer() {
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover-line inline-block w-fit pb-[3px] font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors duration-300 hover:text-[var(--foreground)]"
+                    className="hover-line inline-block w-fit pb-[3px] font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/60 transition-colors duration-300 hover:text-[var(--foreground)]"
                     data-cursor="hover"
                   >
                     {label} <span className="text-[var(--accent)]">↗</span>

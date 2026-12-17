@@ -55,18 +55,18 @@ const STAGE_META: readonly StageMeta[] = [
   {
     artifact: '01_figma_miro_kickoff_brief.pdf',
     studioNoteEn:
-      'Live call on a shared Figma / Miro board: we map goals, shots, refs & lock schedule.',
+      'Live call on a shared Figma / Miro board: we review your brief, product files & initial refs, then lock quote and schedule.',
     studioNoteRu:
-      'Созвон на общей доске Figma / Miro: собираем рефы, цели, список шотов и смету.',
+      'Созвон на общей доске Figma / Miro: разбираем задачу, смотрим ваши рефы и вводные, фиксируем смету и график.',
     clientHintEn: 'Shared Figma / Miro kick-off board during our first call.',
     clientHintRu: 'Совместная доска в Figma или Miro прямо на первом созвоне.',
   },
   {
     artifact: '02_moodboard_references_v1.pdf',
     studioNoteEn:
-      'Curated refboard with lighting, material textures, colour palette & motion cues.',
+      'I separately curate the visual direction for your project: lighting, material textures, palette & motion cues.',
     studioNoteRu:
-      'Собран рефборд: свет, фактуры материалов, палитра и пластика движения.',
+      'Отдельно отбираю визуальную стилистику под проект: свет, фактуры материалов, палитру и пластику движения.',
     clientHintEn: 'Lock the visual direction with real references before 3D.',
     clientHintRu: 'Утверждаем визуальный ориентир по живым рефам до старта 3D.',
   },
@@ -181,26 +181,22 @@ function StageVisual({
 
             <div className="rounded-sm border border-[var(--hairline-strong)] bg-[#0b0b0a]/95 p-2.5 sm:p-3">
               <span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-[var(--accent)]">
-                02 / {ru ? 'РЕФЫ' : 'REFS'}
+                02 / {ru ? 'ВВОДНЫЕ' : 'INPUTS'}
               </span>
-              <div className="mt-1.5 grid grid-cols-2 gap-1">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] border border-[var(--hairline)]">
-                  <PortfolioImage
-                    src="/works/parfume-simulation/01.webp"
-                    alt="Ref 1"
-                    sizes="120px"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] border border-[var(--hairline)]">
-                  <PortfolioImage
-                    src="/works/hoodi-cloth/moodboard.jpg"
-                    alt="Ref 2"
-                    sizes="120px"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </div>
+              <ul className="mt-1.5 space-y-1 text-[10px] leading-tight text-white/80 sm:text-[11px]">
+                <li className="flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">·</span>
+                  {ru ? 'CAD / фото продукта' : 'Product CAD / photos'}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">·</span>
+                  {ru ? 'Брендбук и площадки' : 'Brand book & formats'}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="text-[var(--accent)]">·</span>
+                  {ru ? 'Рефы от заказчика' : "Client's initial refs"}
+                </li>
+              </ul>
             </div>
 
             <div className="rounded-sm border border-[var(--accent)]/40 bg-[#0b0b0a]/95 p-2.5 sm:p-3">
@@ -670,32 +666,43 @@ export default function PortalProcessPreview() {
                 </p>
               </div>
 
-              {/* Revision Round Policy Bar */}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-y border-[var(--hairline)] py-3 font-mono text-[10px] uppercase tracking-[0.18em]">
-                <span className="text-white/50">
-                  {ru ? 'Раунды правок' : 'Revision round'}
-                </span>
-                <span
-                  className={
-                    isFinal
-                      ? 'text-white/65'
-                      : roundConsumed
-                      ? 'text-white/85'
-                      : 'text-[var(--accent)]'
-                  }
-                >
+              {/* Revision Slot Card */}
+              <div className="mt-5 rounded-sm border border-[var(--hairline)] bg-[var(--background)]/65 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
+                    {ru ? 'Правки на этапе' : 'Stage revisions'}
+                  </span>
+
+                  {isFinal ? (
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">
+                      {ru ? 'Финал · отдельно' : 'Final · scoped separately'}
+                    </span>
+                  ) : roundConsumed ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/85" />
+                      1 / 1 {ru ? 'раунд использован' : 'round used'}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/[0.08] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                      {ru ? '1 раунд включён' : '1 round included'}
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-1.5 text-[12px] leading-snug text-white/50">
                   {isFinal
                     ? ru
-                      ? 'Финал · правки отдельно'
-                      : 'Final · extra rounds billed'
+                      ? 'Правки сверх утверждённых этапов согласуются отдельно.'
+                      : 'Changes outside approved stages are scoped separately.'
                     : roundConsumed
                     ? ru
-                      ? '1 / 1 бесплатный раунд использован'
-                      : '1 / 1 free round used'
+                      ? 'Включённый раунд правок на этом этапе зафиксирован; дополнительные — по согласованию.'
+                      : 'Included revision round logged for this stage; extra rounds scoped separately.'
                     : ru
-                    ? '1 бесплатный раунд включён'
-                    : '1 free round included'}
-                </span>
+                    ? 'Включён в стоимость этапа. Дополнительные итерации — по согласованию.'
+                    : 'Included in the stage fee. Additional rounds are scoped separately.'}
+                </p>
               </div>
 
               {/* Compact Thread Activity */}
@@ -776,10 +783,6 @@ export default function PortalProcessPreview() {
           </li>
         ))}
       </ol>
-
-      <p className="mt-7 max-w-3xl text-sm leading-relaxed text-white/65">
-        {t.about.rounds_note}
-      </p>
     </div>
   );
 }
