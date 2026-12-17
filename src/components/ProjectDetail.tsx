@@ -106,15 +106,15 @@ function BentoVisual({
           }}
         />
       )}
-      <span className="relative font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-        <span className="accent-diamond">◆</span> {label}
+      <span className="relative font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--foreground)]/55">
+        {label}
       </span>
       {big && !hasMedia && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(4rem,12vw,10rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
         >
-          ◆
+          +
         </span>
       )}
       {caption && (
@@ -160,8 +160,8 @@ function BentoGallery({
   return (
     <section className="relative pb-24 lg:pb-32" data-gallery={kind}>
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-          <span className="accent-diamond">◆</span> {label}
+        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+          {label}
         </p>
         <div className="grid grid-cols-12 gap-3 sm:gap-4">
           {items.map((src, i) => {
@@ -223,8 +223,8 @@ function ProjectGallery({
   return (
     <section className="relative pb-24 lg:pb-32" data-gallery={kind}>
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-          <span className="accent-diamond">◆</span> {label}
+        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+          {label}
         </p>
         <div className="flex flex-col gap-3 sm:gap-4">
           {items.map((src, i) => {
@@ -324,7 +324,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
               </Link>
               <span>
                 <span className="text-[var(--accent)]">({idx}/{tot})</span>{' '}
-                <span className="accent-diamond">◆</span> {project.client}
+                · {project.client}
               </span>
             </div>
 
@@ -413,8 +413,8 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                   </span>
                 </>
               )}
-              <span className="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                <span className="accent-diamond">◆</span> {project.client}
+              <span className="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
+                {project.client}
               </span>
               <span className="absolute right-6 top-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
                 {project.year}
@@ -423,80 +423,97 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* Case Study Overview */}
-        {project.caseStudy ? (
-          <section className="py-24 lg:py-32">
-            <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-              {/* Meta bar — Client / Role / Tools */}
-              <div className="mb-12 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-8 font-mono text-[11px] uppercase tracking-[0.22em]">
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.client_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.client}</span>
+        {/* Collapsible Case Study Details — hidden by default so visuals & motion lead */}
+        <section className="py-12 lg:py-16">
+          <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
+            <details className="group border-y border-[var(--hairline-strong)]">
+              <summary
+                data-cursor="hover"
+                className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 [&::-webkit-details-marker]:hidden"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--accent)]">
+                    {t.project.case_meta_label}
+                  </span>
+                  <span className="font-display text-lg text-[var(--foreground)]/80 sm:text-xl">
+                    {project.client} · {project.caseStudy?.caseTools ?? project.tags.join(', ')}
+                  </span>
                 </div>
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.role_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.caseStudy.role}</span>
-                </div>
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.tools_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.caseStudy.caseTools}</span>
-                </div>
-              </div>
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-xl text-[var(--accent)] transition-transform duration-300 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
 
-              {/* Two-column: Business Story + Tech Breakdown */}
-              <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-                <div>
-                  <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                    <span className="accent-diamond">◆</span> {t.project.theProject_label}
+              <div className="border-t border-[var(--hairline)] pb-10 pt-8">
+                {project.caseStudy ? (
+                  <>
+                    <div className="mb-10 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-6 font-mono text-[11px] uppercase tracking-[0.22em]">
+                      <div>
+                        <span className="text-[var(--foreground)]/45">{t.project.client_label}: </span>
+                        <span className="text-[var(--foreground)]/85">{project.client}</span>
+                      </div>
+                      <div>
+                        <span className="text-[var(--foreground)]/45">{t.project.role_label}: </span>
+                        <span className="text-[var(--foreground)]/85">{project.caseStudy.role}</span>
+                      </div>
+                      <div>
+                        <span className="text-[var(--foreground)]/45">{t.project.tools_label}: </span>
+                        <span className="text-[var(--foreground)]/85">{project.caseStudy.caseTools}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+                      <div>
+                        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.26em] text-[var(--foreground)]/50">
+                          {t.project.theProject_label}
+                        </p>
+                        <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--foreground)]/75">
+                          <p>
+                            <strong className="text-[var(--foreground)]">{t.project.challenge_label}:</strong>{' '}
+                            {project.caseStudy.challenge}
+                          </p>
+                          <p>
+                            <strong className="text-[var(--foreground)]">{t.project.outcome_label}:</strong>{' '}
+                            {project.caseStudy.outcome}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
+                        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.26em] text-[var(--foreground)]/50">
+                          {t.project.techBreakdown_label}
+                        </p>
+                        <ul className="space-y-3 text-[15px] leading-[1.75] text-[var(--foreground)]/75">
+                          {project.caseStudy.techBreakdown.map((item: string, i: number) => (
+                            <li key={i} className="flex gap-3">
+                              <span className="mt-0.5 shrink-0 text-[var(--accent)]">+</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+
+                <div className="mt-10 grid gap-6 border-t border-[var(--hairline)] pt-8 lg:grid-cols-[1fr_2fr] lg:gap-24">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[var(--foreground)]/50">
+                    {t.project.outputs_label}
                   </p>
-                  <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--foreground)]/70">
-                    <p>
-                      <strong className="text-[var(--foreground)]">{t.project.challenge_label}:</strong>{' '}
-                      {project.caseStudy.challenge}
-                    </p>
-                    <p>
-                      <strong className="text-[var(--foreground)]">{t.project.outcome_label}:</strong>{' '}
-                      {project.caseStudy.outcome}
-                    </p>
+                  <div className="flex flex-wrap gap-x-8 gap-y-2 font-display text-xl font-medium text-[var(--foreground)] sm:text-2xl">
+                    {project.outputs.map((o) => (
+                      <span key={o} className="flex items-baseline gap-2.5">
+                        <span aria-hidden="true" className="text-[var(--accent)]">+</span>
+                        {o}
+                      </span>
+                    ))}
                   </div>
                 </div>
-
-                <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
-                  <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                    <span className="accent-diamond">◆</span> {t.project.techBreakdown_label}
-                  </p>
-                  <ul className="space-y-3 text-[15px] leading-[1.75] text-[var(--foreground)]/70">
-                    {project.caseStudy.techBreakdown.map((item: string, i: number) => (
-                      <li key={i} className="flex gap-3">
-                        <span className="mt-1 shrink-0 text-[var(--accent)]">+</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               </div>
-            </div>
-          </section>
-        ) : null}
-
-        {/* Outputs */}
-        <section className="py-24 lg:py-32">
-          <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <div className="grid gap-10 border-t border-[var(--hairline)] pt-12 lg:grid-cols-[1fr_2fr] lg:gap-24">
-              <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                ({t.project.outputs_label})
-              </p>
-              <div className="flex flex-wrap gap-y-3 gap-x-10 font-display text-[clamp(1.6rem,3.4vw,2.4rem)] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--foreground)]">
-                {project.outputs.map((o) => (
-                  <span key={o} className="flex items-baseline gap-3">
-                    <span aria-hidden="true" className="text-[var(--accent)]">
-                      +
-                    </span>
-                    {o}
-                  </span>
-                ))}
-              </div>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -604,8 +621,8 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         {/* Closing render — full bleed */}
         <section className="relative pb-24 lg:pb-32">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-              <span className="accent-diamond">◆</span> Final Frame
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+              Final Frame
             </p>
             <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
               {project.cover ? (
@@ -637,7 +654,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(8rem,22vw,22rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
                   >
-                    ◆
+                    +
                   </span>
                 </>
               )}

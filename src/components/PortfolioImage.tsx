@@ -18,6 +18,7 @@ export default function PortfolioImage({ src, alt, frame, ...props }: Props) {
   }
   return (
     <Image {...props} src={src} alt={alt} width={data.width} height={data.height}
+      quality={92}
       placeholder={data.preview as `data:image/${string}`} />
   );
 }

@@ -152,7 +152,7 @@ function StageVisual({
           {/* Board Top Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-2.5">
             <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--foreground)]/75">
-              <span className="text-[var(--accent)]">◆</span> FIGMA / MIRO ·{' '}
+              FIGMA / MIRO ·{' '}
               {ru ? 'СОВМЕСТНЫЙ БРИФ' : 'LIVE KICK-OFF BOARD'}
             </span>
             <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em]">
@@ -398,7 +398,7 @@ function StageVisual({
       {/* Shared Corner Badges */}
       <div className="pointer-events-none absolute left-3.5 top-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/85">
         <span className="rounded-sm bg-black/80 px-2.5 py-1 backdrop-blur-sm">
-          <span className="text-[var(--accent)]">◆</span> {stepNumber} / 0{totalSteps}
+          <span className="text-[var(--accent)]">{stepNumber}</span> / 0{totalSteps}
         </span>
       </div>
 
@@ -490,7 +490,7 @@ export default function PortalProcessPreview() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] bg-[var(--background)]/70 px-4 py-3.5 sm:px-6">
           <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
             <span>
-              <span className="accent-diamond">◆</span> portal.aepovcg.pro
+              <span className="text-[var(--accent)]">●</span> portal.aepovcg.pro
             </span>
             <span className="hidden text-white/25 sm:inline">/</span>
             <span className="hidden text-white/50 sm:inline">
@@ -709,7 +709,7 @@ export default function PortalProcessPreview() {
                 </p>
                 {actionLog[activeIdx] && (
                   <p className="flex gap-2 text-[var(--foreground)]/90">
-                    <span className="font-mono text-[var(--accent)]">◆</span>
+                    <span className="font-mono text-[var(--accent)]">✓</span>
                     <span>{actionLog[activeIdx]}</span>
                   </p>
                 )}
@@ -776,7 +776,7 @@ export default function PortalProcessPreview() {
       </ol>
 
       <p className="mt-7 max-w-3xl text-sm leading-relaxed text-white/65">
-        <span aria-hidden="true" className="accent-diamond mr-2">◆</span> {t.about.rounds_note}
+        {t.about.rounds_note}
       </p>
     </div>
   );

@@ -96,7 +96,7 @@ export default function CookieConsent() {
     >
       <div className="w-full max-w-[720px] rounded-2xl border border-[var(--hairline-strong)] bg-[#0c0c0c]/95 max-h-[80svh] overflow-y-auto px-3 py-3 shadow-[0_-4px_40px_rgba(0,0,0,0.55)] sm:backdrop-blur-xl sm:px-8 sm:py-6">
         <p className="mb-1 hidden sm:block font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
-          <span className="accent-diamond">◆</span> Cookies
+          Cookies
         </p>
 
         <p className="text-[13px] leading-snug sm:leading-relaxed text-[var(--foreground)]/70 sm:text-[14px]">

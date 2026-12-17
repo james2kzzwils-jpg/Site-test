@@ -50,7 +50,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-12">
             <div>
               <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
-                <span className="accent-diamond">◆</span> Sitemap
+                Sitemap
               </p>
               <div className="flex flex-col gap-3">
                 {(['works', 'services', 'about', 'faq', 'contact'] as const).map((item) => (
@@ -68,7 +68,7 @@ export default function Footer() {
 
             <div>
               <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
-                <span className="accent-diamond">◆</span> Social
+                Social
               </p>
               <div className="flex flex-col gap-3">
                 {(
