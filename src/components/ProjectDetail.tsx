@@ -427,7 +427,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* Collapsible Case Study Details — borderless-sides architectural row with animated hairline */}
+        {/* Collapsible Case Study Details — borderless-sides architectural row with animated white hairline */}
         <section className="py-12 lg:py-16">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <details className="group border-y border-[var(--hairline)]">
@@ -437,10 +437,10 @@ export default function ProjectDetail({ slug }: { slug: string }) {
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-500 group-hover/summary:scale-x-100"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-white/60 transition-transform duration-500 group-hover/summary:scale-x-100"
                 />
                 <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--foreground)]/65">
                     {t.project.case_meta_label}
                   </span>
                   <span className="font-display text-lg font-medium text-[var(--foreground)] sm:text-xl">
@@ -456,7 +456,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                   )}
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent)]/55 font-mono text-lg text-[var(--accent)] transition-all duration-300 group-hover/summary:-translate-x-1 group-hover/summary:rotate-90 group-hover/summary:border-[var(--accent)] group-hover/summary:bg-[var(--accent)] group-hover/summary:text-black group-open:rotate-45"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 font-mono text-lg text-white/80 transition-all duration-300 group-hover/summary:-translate-x-1 group-hover/summary:rotate-90 group-hover/summary:border-white group-hover/summary:bg-white group-hover/summary:text-black group-open:rotate-45"
                   >
                     +
                   </span>
@@ -708,15 +708,15 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <a
             href={`https://t.me/${t.contact.info.telegram.replace(/^@/, "")}`}
             target="_blank" rel="noreferrer" data-cursor="hover"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-5 text-center font-medium text-black transition-colors hover:bg-white"
+            className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--accent)]/[0.08] px-8 font-mono text-[12px] uppercase tracking-[0.22em] text-[var(--accent)] shadow-[0_0_24px_var(--accent-glow)] transition-all duration-300 hover:bg-[var(--accent)]/[0.18] hover:shadow-[0_0_40px_var(--accent-glow)]"
           >
-            {t.contact.actions.telegram.title} <span aria-hidden="true">↗</span>
+            {t.contact.actions.telegram.title}
           </a>
           <Link
             href={`${prefix || "/"}#schedule`} data-cursor="hover"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/35 px-5 text-center font-medium transition-colors hover:border-[var(--accent)]"
+            className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-white/30 px-8 font-mono text-[12px] uppercase tracking-[0.22em] text-white/85 transition-colors hover:border-white/60 hover:text-white"
           >
-            {t.contact.actions.call.title} <span aria-hidden="true">→</span>
+            {t.contact.actions.call.title}
           </Link>
         </div>
 
