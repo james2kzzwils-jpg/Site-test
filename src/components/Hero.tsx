@@ -151,6 +151,10 @@ export default function Hero() {
             cinemaMode ? 'opacity-0' : 'opacity-100'
           }`}
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#050505]/70 via-[#050505]/25 to-transparent"
+        />
       </div>
 
       {/* Minimal Floating Controls in Full-Color Cinema Mode */}
@@ -255,8 +259,8 @@ export default function Hero() {
         </div>
 
         {/* Bottom row — Background Reel Switcher + 9:16 Showreel Modal + Scroll Cue */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-strong)] pt-4">
-          <div className="flex min-w-0 flex-nowrap gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-strong)] pt-4 sm:pr-28">
+          <div className="flex min-w-0 flex-nowrap gap-1.5 overflow-x-auto pb-0.5 pr-6 [mask-image:linear-gradient(to_right,black_88%,transparent)] sm:flex-wrap sm:overflow-visible sm:pr-0 sm:[mask-image:none]">
             {HERO_CLIPS.map((clip, idx) => (
               <button
                 key={clip.id}

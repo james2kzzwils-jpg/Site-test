@@ -189,7 +189,13 @@ function BentoGallery({
                     decoding="async"
                   />
                 )}
-                <figcaption className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
+                <figcaption
+                  className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
+                    isVideo
+                      ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
+                      : 'bottom-3 text-[var(--foreground)]/65'
+                  }`}
+                >
                   <span className="text-[var(--accent)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>{' '}
@@ -252,7 +258,13 @@ function ProjectGallery({
                     decoding="async"
                   />
                 )}
-                <figcaption className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
+                <figcaption
+                  className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
+                    isVideo
+                      ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
+                      : 'bottom-3 text-[var(--foreground)]/55'
+                  }`}
+                >
                   <span className="text-[var(--accent)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>{' '}
@@ -268,7 +280,8 @@ function ProjectGallery({
 }
 
 export default function ProjectDetail({ slug }: { slug: string }) {
-  const { t, prefix } = useLanguage();
+  const { t, prefix, locale } = useLanguage();
+  const ru = locale === 'ru';
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -535,30 +548,30 @@ export default function ProjectDetail({ slug }: { slug: string }) {
             <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
               <div className="grid grid-cols-12 gap-3 sm:gap-4">
                 <BentoVisual
-                  label="Moodboard"
-                  caption="01 / Reference"
+                  label={ru ? 'Мудборд' : 'Moodboard'}
+                  caption={ru ? '01 / Референс' : '01 / Reference'}
                   aspect="aspect-[4/5] lg:aspect-auto lg:min-h-[360px]"
                   className="col-span-12 lg:col-span-4"
                   src={project.bento?.moodboard}
                 />
                 <BentoVisual
-                  label="Breakdown"
-                  caption="Process — Frame 01"
+                  label={ru ? 'Брейкдаун' : 'Breakdown'}
+                  caption={ru ? 'Процесс — Кадр 01' : 'Process — Frame 01'}
                   aspect="aspect-[16/7]"
                   className="col-span-12 lg:col-span-8"
                   big
                   src={project.bento?.breakdown}
                 />
                 <BentoVisual
-                  label="Frame"
-                  caption="Process — Frame 02"
+                  label={ru ? 'Кадр' : 'Frame'}
+                  caption={ru ? 'Процесс — Кадр 02' : 'Process — Frame 02'}
                   aspect="aspect-square"
                   className="col-span-6"
                   src={project.bento?.frame02}
                 />
                 <BentoVisual
-                  label="Frame"
-                  caption="Process — Frame 03"
+                  label={ru ? 'Кадр' : 'Frame'}
+                  caption={ru ? 'Процесс — Кадр 03' : 'Process — Frame 03'}
                   aspect="aspect-square"
                   className="col-span-6"
                   src={project.bento?.frame03}
@@ -632,7 +645,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         <section className="relative pb-24 lg:pb-32">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
-              Final Frame
+              {ru ? 'Финальный кадр' : 'Final Frame'}
             </p>
             <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
               {project.cover ? (
@@ -737,7 +750,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <Link
               href={`${prefix}/works/${next.id}`}
-              className="group block border-t border-[var(--hairline)] pt-12"
+              className="group block border-t border-[var(--hairline)] pt-12 sm:pr-28"
               data-cursor="view"
               data-cursor-label={t.project.next_project}
             >

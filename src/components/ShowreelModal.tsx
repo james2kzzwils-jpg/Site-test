@@ -102,7 +102,7 @@ export default function ShowreelModal({
       {/* Top Bar: Label + Format Toggle (16:9 / 9:16) + Close */}
       <div className="absolute inset-x-5 top-5 z-20 flex items-center justify-between gap-4 sm:inset-x-8 sm:top-7">
         <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/60">
-          Showreel 2026 · Andrey Epov
+          Showreel · Andrey Epov
         </p>
 
         <div className="flex items-center gap-3">

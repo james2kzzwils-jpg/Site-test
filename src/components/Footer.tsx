@@ -5,7 +5,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { resetConsent } from '@/components/CookieConsent';
 
 export default function Footer() {
-  const { t, prefix } = useLanguage();
+  const { t, prefix, locale } = useLanguage();
+  const ru = locale === 'ru';
 
   return (
     <footer className="relative overflow-hidden border-t border-[var(--hairline)]">
@@ -50,7 +51,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-12">
             <div>
               <h3 className="mb-5 border-b border-[var(--hairline-strong)] pb-3 font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--foreground)]">
-                Sitemap
+                {ru ? 'Навигация' : 'Sitemap'}
               </h3>
               <div className="flex flex-col gap-3">
                 {(['works', 'services', 'about', 'faq', 'contact'] as const).map((item) => (
@@ -68,7 +69,7 @@ export default function Footer() {
 
             <div>
               <h3 className="mb-5 border-b border-[var(--hairline-strong)] pb-3 font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--foreground)]">
-                Social
+                {ru ? 'Соцсети' : 'Social'}
               </h3>
               <div className="flex flex-col gap-3">
                 {(
@@ -98,8 +99,8 @@ export default function Footer() {
       </div>
 
       <div className="relative border-t border-[var(--hairline)]">
-        <div className="mx-auto flex max-w-[1600px] flex-col items-start justify-between gap-3 px-6 pt-6 pb-16 sm:flex-row sm:items-center sm:px-10 sm:pb-20 lg:px-14">
-          <p className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/35">
+        <div className="mx-auto flex max-w-[1600px] flex-col items-start justify-between gap-3 px-6 pt-6 pb-20 sm:flex-row sm:items-center sm:px-10 sm:pr-32 sm:pb-10 lg:px-14 lg:pr-36">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/35">
             <span>© {new Date().getFullYear()} {t.footer.brand}. {t.footer.rights}</span>
             <Link
               href={`${prefix}/privacy`}
@@ -116,7 +117,7 @@ export default function Footer() {
             >
               {t.footer.cookieSettings}
             </button>
-          </p>
+          </div>
           <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/35">
             <span
               aria-hidden="true"

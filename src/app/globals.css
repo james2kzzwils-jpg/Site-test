@@ -175,6 +175,12 @@ a, button {
   mix-blend-mode: difference;
 }
 
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  .pv-cursor {
+    display: none !important;
+  }
+}
+
 /* Letter J + chips logo positioning */
 .monogram {
   font-family: var(--font-display), 'Inter Tight', sans-serif;
@@ -261,12 +267,19 @@ a, button {
 
 @media (max-width: 767px) {
   .floating-control {
-    width: 44px;
-    height: 44px;
     bottom: max(12px, env(safe-area-inset-bottom));
   }
-  .floating-control > svg { width: 22px; height: 22px; }
-  button.floating-control { left: 12px; }
-  a.floating-control { right: 12px; }
+  button.floating-control {
+    width: 44px;
+    height: 44px;
+    left: auto;
+    right: 12px;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
+  }
+  a.floating-control {
+    width: auto;
+    height: auto;
+    right: 12px;
+  }
   body:has(.consent-banner) .floating-control { visibility: hidden; }
 }

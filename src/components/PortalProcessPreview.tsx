@@ -28,7 +28,8 @@ const LOOKDEV_PAIRS = [
     id: 'hoodi',
     labelEn: 'Hoodi · Cloth',
     labelRu: 'Hoodi · Ткань',
-    solidSrc: '/works/hoodi-cloth/experiment.jpg',
+    // Drop real camera-matched Solid/Clay render here when ready
+    solidSrc: '/works/hoodi-cloth/cover.webp',
     renderSrc: '/works/hoodi-cloth/cover.webp',
   },
   {
@@ -284,6 +285,7 @@ function StageVisual({
       {activeIdx === 3 && (
         <div
           onPointerDown={(e) => {
+            e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
             updateSplitFromClientX(e.currentTarget, e.clientX);
           }}
@@ -531,7 +533,7 @@ export default function PortalProcessPreview() {
         <div
           role="tablist"
           aria-label={t.about.approach_title}
-          className="flex overflow-x-auto border-b border-[var(--hairline)] sm:grid sm:grid-cols-5"
+          className="flex overflow-x-auto border-b border-[var(--hairline)] pr-6 [mask-image:linear-gradient(to_right,black_90%,transparent)] sm:grid sm:grid-cols-5 sm:pr-0 sm:[mask-image:none]"
         >
           {steps.map((s, idx) => {
             const active = idx === activeIdx;
@@ -544,7 +546,7 @@ export default function PortalProcessPreview() {
                 aria-selected={active}
                 data-cursor="hover"
                 onClick={() => setActiveIdx(idx)}
-                className={`relative flex min-w-[148px] shrink-0 items-start justify-between gap-2 border-r border-[var(--hairline)] px-4 py-4 text-left transition-colors duration-300 last:border-r-0 sm:min-w-0 ${
+                className={`relative flex min-w-[148px] shrink-0 items-start justify-between gap-2 border-r border-[var(--hairline)] px-4 py-4 text-left transition-colors duration-300 last:border-r-0 sm:min-w-0 sm:px-3.5 ${
                   active
                     ? 'bg-[var(--accent)]/[0.06] text-[var(--foreground)]'
                     : 'text-white/55 hover:bg-[var(--foreground)]/[0.025] hover:text-white/85'
@@ -564,7 +566,7 @@ export default function PortalProcessPreview() {
                   >
                     {s.number}
                   </span>
-                  <span className="mt-1 block whitespace-nowrap font-display text-sm font-medium tracking-tight sm:truncate sm:text-base">
+                  <span className="mt-1 block whitespace-nowrap font-display text-sm font-medium leading-tight tracking-tight sm:whitespace-normal sm:text-base">
                     {s.title}
                   </span>
                 </div>

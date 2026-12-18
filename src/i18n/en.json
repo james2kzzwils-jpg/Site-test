@@ -115,26 +115,22 @@
         "context": "The result is a hypnotic, seamless ambient piece that pulls foot traffic and increases dwell time on location. Thanks to the UE build, the scene is ready for fast customization of color, scale or branding integration.",
         "collaborators": [
           {
-            "role": "Direction & 2D",
+            "role": "Direction & 3D / UE5",
             "name": "Epov"
           }
         ],
         "links": {},
         "moodboard": [
-          "/works/cosmos/frame-01.webp",
           "/works/cosmos/frame-02.webp",
           "/works/cosmos/frame-03.webp",
           "/works/cosmos/frame-04.webp",
           "/works/cosmos/frame-06.webp",
-          "/works/cosmos/frame-07.webp",
           "/works/cosmos/frame-08.webp",
           "/works/cosmos/frame-09.webp",
           "/works/cosmos/frame-11.webp",
-          "/works/cosmos/frame-12.webp",
           "/works/cosmos/frame-13.webp",
           "/works/cosmos/frame-14.webp",
           "/works/cosmos/frame-15.webp",
-          "/works/cosmos/frame-16.webp",
           "/works/cosmos/frame-17.webp"
         ],
         "bentoGallery": true,

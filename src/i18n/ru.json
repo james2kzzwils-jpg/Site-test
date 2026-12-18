@@ -115,26 +115,22 @@
         "context": "Создан гипнотический бесшовный эмбиент-контент, который эффективно привлекает трафик и увеличивает время нахождения посетителей в локации. Благодаря сборке в UE, сцена полностью готова к быстрой кастомизации цвета, масштаба или интеграции брендинга.",
         "collaborators": [
           {
-            "role": "Режиссура и 2D",
+            "role": "Режиссура и 3D / UE5",
             "name": "Epov"
           }
         ],
         "links": {},
         "moodboard": [
-          "/works/cosmos/frame-01.webp",
           "/works/cosmos/frame-02.webp",
           "/works/cosmos/frame-03.webp",
           "/works/cosmos/frame-04.webp",
           "/works/cosmos/frame-06.webp",
-          "/works/cosmos/frame-07.webp",
           "/works/cosmos/frame-08.webp",
           "/works/cosmos/frame-09.webp",
           "/works/cosmos/frame-11.webp",
-          "/works/cosmos/frame-12.webp",
           "/works/cosmos/frame-13.webp",
           "/works/cosmos/frame-14.webp",
           "/works/cosmos/frame-15.webp",
-          "/works/cosmos/frame-16.webp",
           "/works/cosmos/frame-17.webp"
         ],
         "bentoGallery": true,

@@ -7,7 +7,7 @@ type CursorMode = 'default' | 'hover' | 'view';
 
 export default function Cursor() {
   const isFinePointer = useMediaQuery(
-    '(hover: hover) and (pointer: fine)',
+    '(hover: hover) and (pointer: fine) and (min-width: 768px)',
     false
   );
   const ringRef = useRef<HTMLDivElement>(null);
