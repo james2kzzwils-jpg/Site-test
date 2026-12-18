@@ -2,26 +2,16 @@
 
 import { useLanguage } from '@/i18n/LanguageContext';
 import { track } from '@/lib/conversions';
-
 import { useEffect, useRef, useState, useCallback } from 'react';
 
-/**
- * Showreel overlay — the reel is "born from the particles": the hero
- * particle field converges toward the panel spot (see Scene3D `reelOpen`),
- * the backdrop stays translucent so the field keeps living behind, and
- * the 9:16 panel scales up out of the glow. The panel is centred on
- * the same anchor axis as the particle planet — ~77% of the viewport
- * width, right under the "CG Generalist" role chip on desktop — in the
- * intentionally empty half of the hero, opposite the left-aligned
- * typography. Muted autoplay gives an instant start; sound is one tap
- * away via the custom toggle. Native controls are replaced by an
- * accent progress bar; click the video to pause / resume. Escape /
- * backdrop / × to close.
- */
+// Drop your dedicated widescreen 16:9 showreel at public/showreel/showreel-16x9.mp4
+// or set NEXT_PUBLIC_REEL_16X9 in .env.local. Until then, falls back to the high-res 16:9 space master.
+const SHOWREEL_16X9_SRC =
+  process.env.NEXT_PUBLIC_REEL_16X9 || '/works/cosmos/02.mp4';
 
 const webReel = process.env.NEXT_PUBLIC_REEL_BASE;
-const original = '/showreel/Andrey Epov Showreel.mp4';
-const SHOWREEL_SRC = webReel ? webReel + '.mp4' : original;
+const original9x16 = '/showreel/Andrey Epov Showreel.mp4';
+const SHOWREEL_9X16_SRC = webReel ? webReel + '.mp4' : original9x16;
 
 export default function ShowreelModal({
   open,
@@ -37,9 +27,10 @@ export default function ShowreelModal({
   const backdropRef = useRef<HTMLDialogElement>(null);
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [format, setFormat] = useState<'16:9' | '9:16'>('9:16');
 
-  // The browser top layer keeps grain, floating links and consent controls
-  // behind the reel, traps focus and restores it to the launch button.
+  const activeSrc = format === '16:9' ? SHOWREEL_16X9_SRC : SHOWREEL_9X16_SRC;
+
   useEffect(() => {
     const dialog = backdropRef.current;
     if (!open || !dialog) return;
@@ -52,8 +43,6 @@ export default function ShowreelModal({
     };
   }, [open]);
 
-  // Instant muted autoplay on open — the reel starts the moment the
-  // panel is born, nobody waits for a loading spinner.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -66,13 +55,13 @@ export default function ShowreelModal({
       played.current = false;
       reached90.current = false;
     }
-  }, [open]);
+  }, [open, format]);
 
   const handleBackdropClick = useCallback(
     (e: React.MouseEvent) => {
       if (e.target === backdropRef.current) onClose();
     },
-    [onClose],
+    [onClose]
   );
 
   const toggleMute = useCallback(() => {
@@ -96,78 +85,82 @@ export default function ShowreelModal({
   return (
     <dialog
       ref={backdropRef}
-      onCancel={event => {
+      onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
       aria-modal="true"
       aria-label={ru ? 'Шоурил' : 'Showreel'}
       onClick={handleBackdropClick}
-      className={`reel-dialog fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none items-center overflow-hidden border-0 bg-black/55 p-0 text-inherit open:flex backdrop:bg-transparent ${
+      className={`reel-dialog fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none items-center justify-center overflow-hidden border-0 bg-black/85 p-4 text-inherit backdrop-blur-xl open:flex backdrop:bg-transparent ${
         open
           ? 'pointer-events-auto opacity-100'
           : 'pointer-events-none opacity-0'
       }`}
       style={{ cursor: 'auto' }}
     >
-      {/* Close button */}
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={ru ? 'Закрыть' : 'Close'}
-        className="absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-white/5 font-mono text-[18px] text-white/70 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-        style={{ cursor: 'pointer' }}
-      >
-        ✕
-      </button>
+      {/* Top Bar: Label + Format Toggle (16:9 / 9:16) + Close */}
+      <div className="absolute inset-x-5 top-5 z-20 flex items-center justify-between gap-4 sm:inset-x-8 sm:top-7">
+        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/60">
+          Showreel · Andrey Epov
+        </p>
 
-      {/* Label */}
-      <p className="absolute left-6 top-6 font-mono text-[10px] uppercase tracking-[0.32em] text-white/40">
-        <span className="text-[var(--accent)]">◆</span> Showreel 2026
-      </p>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center rounded-full border border-[var(--hairline-strong)] bg-black/60 p-1">
+            {(['16:9', '9:16'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setFormat(mode)}
+                className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                  format === mode
+                    ? 'bg-[var(--accent)] text-black font-medium'
+                    : 'text-white/65 hover:text-white'
+                }`}
+                style={{ cursor: 'pointer' }}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
 
-      {/* Video container — 9:16 vertical, centred on the same anchor
-          axis as the particle planet (~77% of viewport width — the
-          "CG Generalist" chip axis): margin-right ≈ 23.3vw minus half
-          the panel width. Centered on mobile. Opening is delayed 250ms
-          so the field has visibly begun gathering before the panel
-          scales in. */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={ru ? 'Закрыть' : 'Close'}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-white/5 font-mono text-[16px] text-white/75 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            style={{ cursor: 'pointer' }}
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      {/* Video Player Frame */}
       <div
-        className={`reel-panel relative mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:mx-0 sm:ml-auto sm:mr-[max(1rem,calc(23.3vw-min(22.5dvh,270px)))] ${
-          open ? 'scale-100 opacity-100' : 'scale-[0.4] opacity-0'
+        className={`reel-panel relative mx-auto transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          open ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
-        style={{
-          transitionDelay: open ? '250ms' : '0ms',
-        }}
       >
-        {/* Accent glow behind the video — the "birth" light */}
-        <div
-          aria-hidden="true"
-          className="absolute -inset-4 rounded-2xl opacity-40 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 50%, var(--accent-glow) 0%, transparent 70%)',
-          }}
-        />
-
-        <div className="relative overflow-hidden rounded-lg border border-[var(--accent)]/20 shadow-[0_0_80px_rgba(0,0,0,0.6),0_0_40px_var(--accent-glow)]">
-          {/* 9:16 aspect container */}
+        <div className="relative overflow-hidden rounded-sm border border-[var(--hairline-strong)] bg-black shadow-[0_30px_120px_rgba(0,0,0,0.8)]">
           <div
             className="relative bg-black"
-            style={{
-              width: 'min(45dvh, 86vw, 540px)',
-              aspectRatio: '9 / 16',
-            }}
+            style={
+              format === '16:9'
+                ? { width: 'min(92vw, 1120px)', aspectRatio: '16 / 9' }
+                : { width: 'min(45dvh, 86vw, 480px)', aspectRatio: '9 / 16' }
+            }
           >
             <video
+              key={activeSrc}
               ref={videoRef}
               className="h-full w-full object-cover"
-              src={open ? SHOWREEL_SRC : undefined}
-              poster={open && webReel ? webReel + '.jpg' : undefined}
-              onError={event => {
+              src={open ? activeSrc : undefined}
+              poster={format === '16:9' ? '/works/cosmos/cover.webp' : undefined}
+              onError={(event) => {
                 const video = event.currentTarget;
-                if (open && webReel && video.getAttribute('src') === SHOWREEL_SRC) {
-                  video.src = original;
+                if (open && format === '9:16' && webReel && video.getAttribute('src') === SHOWREEL_9X16_SRC) {
+                  video.src = original9x16;
                   video.play().catch(() => {});
                 }
               }}
@@ -175,7 +168,10 @@ export default function ShowreelModal({
               loop
               playsInline
               preload="none"
-              onLoadStart={() => { setMuted(true); setProgress(0); }}
+              onLoadStart={() => {
+                setMuted(true);
+                setProgress(0);
+              }}
               onPlaying={() => {
                 if (!played.current) track('showreel_start');
                 played.current = true;
@@ -199,72 +195,34 @@ export default function ShowreelModal({
             />
           </div>
 
-          {/* Scanline overlay */}
-          <div className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-[0.06] [background:repeating-linear-gradient(0deg,rgba(255,255,255,0.03)_0px,rgba(255,255,255,0.03)_1px,transparent_1px,transparent_3px)]" />
-
-          {/* Sound toggle — one tap to bring the audio in */}
           <button
             type="button"
             onClick={toggleMute}
             aria-label={muted ? (ru ? 'Включить звук' : 'Unmute') : (ru ? 'Выключить звук' : 'Mute')}
-            className="absolute bottom-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-black/50 text-white/80 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="absolute bottom-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-black/65 text-white/85 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             style={{ cursor: 'pointer' }}
           >
             {muted ? (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                 <line x1="23" y1="9" x2="17" y2="15" />
                 <line x1="17" y1="9" x2="23" y2="15" />
               </svg>
             ) : (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                 <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
               </svg>
             )}
           </button>
 
-          {/* Accent progress bar instead of native controls */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-white/10">
             <div
-              className="h-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]"
+              className="h-full bg-[var(--accent)]"
               style={{ width: `${Math.min(progress * 100, 100)}%` }}
             />
           </div>
         </div>
-
-        {/* Bottom caption */}
-        <p className="mt-4 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-white/30">
-          Andrey Epov — Selected Works
-        </p>
-      </div>
-
-      {/* Left side decorative text (desktop only) — sits on the left
-          edge so it never collides with the right-hand video panel. */}
-      <div className="absolute left-10 top-1/2 hidden -translate-y-1/2 lg:block">
-        <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-white/15 [writing-mode:vertical-rl]">
-          CG Generalist & Motion Designer
-        </p>
       </div>
     </dialog>
   );

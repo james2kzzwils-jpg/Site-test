@@ -14,7 +14,6 @@ export default function PrivacyPage() {
       <main className="bg-[var(--background)]">
         <article className="mx-auto max-w-[820px] px-6 pb-24 pt-36 sm:px-10 lg:px-14 lg:pt-44">
           <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
-            <span className="accent-diamond">◆</span>{' '}
             {locale === 'ru' ? 'Юридическая информация' : 'Legal'}
           </p>
           <h1 className="font-display text-[clamp(2rem,5vw,3.6rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--foreground)]">

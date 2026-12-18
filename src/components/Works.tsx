@@ -7,7 +7,6 @@ import FeaturedWork, { featuredIds } from './FeaturedWork';
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/i18n/LanguageContext';
-import AmbientParticles, { type HighlightRect } from './AmbientParticles';
 
 function FilterPill({
 active,
@@ -45,7 +44,6 @@ return (
 export default function Works() {
 const { t, prefix } = useLanguage();
 const [activeFilter, setActiveFilter] = useState<string>('all');
-const [highlight, setHighlight] = useState<HighlightRect | null>(null);
 const { ref, shown } = useSectionReveal();
 
 const total = t.works.projects.length;
@@ -67,29 +65,12 @@ const filtered = useMemo(
   [t.works.projects, activeFilter]
 );
 
-const handleCardEnter = (e: React.MouseEvent<HTMLElement>) => {
-  const target = e.currentTarget;
-  const section = ref.current;
-  if (!section) return;
-  const tr = target.getBoundingClientRect();
-  const sr = section.getBoundingClientRect();
-  setHighlight({
-    x: tr.left - sr.left,
-    y: tr.top - sr.top,
-    w: tr.width,
-    h: tr.height,
-  });
-};
-const handleCardLeave = () => setHighlight(null);
-
-
 return (
   <section
     id="works"
     ref={ref}
-    className="relative py-14 sm:py-24 lg:py-36"
+    className="relative scroll-mt-24 py-14 sm:py-24 lg:py-36"
   >
-    <AmbientParticles highlight={highlight} count={260} seed={101} />
     <div className="relative z-10 mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
       {/* Section header */}
       <div
@@ -142,8 +123,6 @@ return (
                 shown ? 'reveal is-in' : 'reveal'
               }`}
               style={{ transitionDelay: `${120 + i * 90}ms` }}
-              onMouseEnter={handleCardEnter}
-              onMouseLeave={handleCardLeave}
               data-cursor="view"
               data-cursor-label={t.works.view_project}
             >

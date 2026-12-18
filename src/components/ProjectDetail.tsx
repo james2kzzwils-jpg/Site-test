@@ -106,15 +106,15 @@ function BentoVisual({
           }}
         />
       )}
-      <span className="relative font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-        <span className="accent-diamond">◆</span> {label}
+      <span className="relative font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--foreground)]/55">
+        {label}
       </span>
       {big && !hasMedia && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(4rem,12vw,10rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
         >
-          ◆
+          +
         </span>
       )}
       {caption && (
@@ -132,17 +132,17 @@ function BentoVisual({
 // 12-column grid; the pattern repeats every 7 items so neighbouring
 // pages don't look identical.
 const BENTO_PATTERN: Array<{ cls: string; aspect: string }> = [
-  // wide hero — full width on mobile, 8/12 on desktop
-  { cls: 'col-span-12 lg:col-span-8', aspect: 'aspect-[16/10]' },
-  // tall companion
-  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[3/4]' },
-  // square trio
-  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square' },
-  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square' },
-  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[3/4]' },
-  // wide
-  { cls: 'col-span-12 lg:col-span-7', aspect: 'aspect-[16/9]' },
-  { cls: 'col-span-12 lg:col-span-5', aspect: 'aspect-[4/3]' },
+  // wide hero — shared 460px row height on desktop
+  { cls: 'col-span-12 lg:col-span-8', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[460px]' },
+  // tall companion — matches row 1 height
+  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[460px]' },
+  // 3-up row — shared 380px row height on desktop
+  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square lg:aspect-auto lg:h-[380px]' },
+  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square lg:aspect-auto lg:h-[380px]' },
+  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[380px]' },
+  // 2-up row — shared 420px row height on desktop
+  { cls: 'col-span-12 lg:col-span-7', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[420px]' },
+  { cls: 'col-span-12 lg:col-span-5', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[420px]' },
 ];
 
 function BentoGallery({
@@ -160,13 +160,17 @@ function BentoGallery({
   return (
     <section className="relative pb-24 lg:pb-32" data-gallery={kind}>
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-          <span className="accent-diamond">◆</span> {label}
+        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+          {label}
         </p>
         <div className="grid grid-cols-12 gap-3 sm:gap-4">
           {items.map((src, i) => {
             const isVideo = src.toLowerCase().endsWith('.mp4');
-            const cell = BENTO_PATTERN[i % BENTO_PATTERN.length];
+            const isTrailingOrphan =
+              i === items.length - 1 && (i % 7 === 0 || i % 7 === 2 || i % 7 === 5);
+            const cell = isTrailingOrphan
+              ? { cls: 'col-span-12', aspect: 'aspect-[16/9] lg:aspect-auto lg:h-[520px]' }
+              : BENTO_PATTERN[i % BENTO_PATTERN.length];
             return (
               <figure
                 key={`${src}-${i}`}
@@ -185,7 +189,13 @@ function BentoGallery({
                     decoding="async"
                   />
                 )}
-                <figcaption className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
+                <figcaption
+                  className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
+                    isVideo
+                      ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
+                      : 'bottom-3 text-[var(--foreground)]/65'
+                  }`}
+                >
                   <span className="text-[var(--accent)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>{' '}
@@ -223,8 +233,8 @@ function ProjectGallery({
   return (
     <section className="relative pb-24 lg:pb-32" data-gallery={kind}>
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-          <span className="accent-diamond">◆</span> {label}
+        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+          {label}
         </p>
         <div className="flex flex-col gap-3 sm:gap-4">
           {items.map((src, i) => {
@@ -248,7 +258,13 @@ function ProjectGallery({
                     decoding="async"
                   />
                 )}
-                <figcaption className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
+                <figcaption
+                  className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
+                    isVideo
+                      ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
+                      : 'bottom-3 text-[var(--foreground)]/55'
+                  }`}
+                >
                   <span className="text-[var(--accent)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>{' '}
@@ -264,7 +280,8 @@ function ProjectGallery({
 }
 
 export default function ProjectDetail({ slug }: { slug: string }) {
-  const { t, prefix } = useLanguage();
+  const { t, prefix, locale } = useLanguage();
+  const ru = locale === 'ru';
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -324,7 +341,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
               </Link>
               <span>
                 <span className="text-[var(--accent)]">({idx}/{tot})</span>{' '}
-                <span className="accent-diamond">◆</span> {project.client}
+                · {project.client}
               </span>
             </div>
 
@@ -413,8 +430,8 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                   </span>
                 </>
               )}
-              <span className="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                <span className="accent-diamond">◆</span> {project.client}
+              <span className="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
+                {project.client}
               </span>
               <span className="absolute right-6 top-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
                 {project.year}
@@ -423,80 +440,103 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* Case Study Overview */}
-        {project.caseStudy ? (
-          <section className="py-24 lg:py-32">
-            <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-              {/* Meta bar — Client / Role / Tools */}
-              <div className="mb-12 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-8 font-mono text-[11px] uppercase tracking-[0.22em]">
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.client_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.client}</span>
-                </div>
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.role_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.caseStudy.role}</span>
-                </div>
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.tools_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.caseStudy.caseTools}</span>
-                </div>
-              </div>
-
-              {/* Two-column: Business Story + Tech Breakdown */}
-              <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-                <div>
-                  <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                    <span className="accent-diamond">◆</span> {t.project.theProject_label}
-                  </p>
-                  <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--foreground)]/70">
-                    <p>
-                      <strong className="text-[var(--foreground)]">{t.project.challenge_label}:</strong>{' '}
-                      {project.caseStudy.challenge}
-                    </p>
-                    <p>
-                      <strong className="text-[var(--foreground)]">{t.project.outcome_label}:</strong>{' '}
-                      {project.caseStudy.outcome}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
-                  <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                    <span className="accent-diamond">◆</span> {t.project.techBreakdown_label}
-                  </p>
-                  <ul className="space-y-3 text-[15px] leading-[1.75] text-[var(--foreground)]/70">
-                    {project.caseStudy.techBreakdown.map((item: string, i: number) => (
-                      <li key={i} className="flex gap-3">
-                        <span className="mt-1 shrink-0 text-[var(--accent)]">+</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {/* Outputs */}
-        <section className="py-24 lg:py-32">
+        {/* Collapsible Case Study Details — borderless-sides architectural row with animated white hairline */}
+        <section className="py-12 lg:py-16">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <div className="grid gap-10 border-t border-[var(--hairline)] pt-12 lg:grid-cols-[1fr_2fr] lg:gap-24">
-              <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                ({t.project.outputs_label})
-              </p>
-              <div className="flex flex-wrap gap-y-3 gap-x-10 font-display text-[clamp(1.6rem,3.4vw,2.4rem)] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--foreground)]">
-                {project.outputs.map((o) => (
-                  <span key={o} className="flex items-baseline gap-3">
-                    <span aria-hidden="true" className="text-[var(--accent)]">
-                      +
-                    </span>
-                    {o}
+            <details className="group border-y border-[var(--hairline)]">
+              <summary
+                data-cursor="hover"
+                className="group/summary relative flex cursor-pointer list-none items-center justify-between gap-4 py-6 [&::-webkit-details-marker]:hidden"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-white/60 transition-transform duration-500 group-hover/summary:scale-x-100"
+                />
+                <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--foreground)]/65">
+                    {t.project.case_meta_label}
                   </span>
-                ))}
+                  <span className="font-display text-lg font-medium text-[var(--foreground)] sm:text-xl">
+                    {project.client} · {project.caseStudy?.caseTools ?? project.tags.join(', ')}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  {project.outputs.length > 0 && (
+                    <span className="hidden translate-x-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--foreground)]/80 opacity-0 transition-all duration-300 group-hover/summary:translate-x-0 group-hover/summary:opacity-100 lg:inline-block">
+                      {project.outputs.slice(0, 3).join(' · ')}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 font-mono text-lg text-white/80 transition-all duration-300 group-hover/summary:-translate-x-1 group-hover/summary:rotate-90 group-hover/summary:border-white group-hover/summary:bg-white group-hover/summary:text-black group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </div>
+              </summary>
+
+              <div className="border-t border-[var(--hairline)] pb-10 pt-8">
+                {project.caseStudy ? (
+                  <>
+                    <div className="mb-10 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-6 font-mono text-[11px] uppercase tracking-[0.22em]">
+                      <div>
+                        <span className="text-[var(--foreground)]/65">{t.project.client_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.client}</span>
+                      </div>
+                      <div>
+                        <span className="text-[var(--foreground)]/65">{t.project.role_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.caseStudy.role}</span>
+                      </div>
+                      <div>
+                        <span className="text-[var(--foreground)]/65">{t.project.tools_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.caseStudy.caseTools}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+                      <div>
+                        <p className="mb-5 border-b border-white/15 pb-3 font-mono text-[13px] font-semibold uppercase tracking-[0.32em] text-[var(--accent)] sm:text-[14px]">
+                          {t.project.theProject_label}
+                        </p>
+                        <div className="space-y-5">
+                          <div>
+                            <strong className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--foreground)]">
+                              {t.project.challenge_label}
+                            </strong>
+                            <p className="text-[15px] font-light leading-[1.8] text-[var(--foreground)]/80">
+                              {project.caseStudy.challenge}
+                            </p>
+                          </div>
+                          <div>
+                            <strong className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--foreground)]">
+                              {t.project.outcome_label}
+                            </strong>
+                            <p className="text-[15px] font-light leading-[1.8] text-[var(--foreground)]/80">
+                              {project.caseStudy.outcome}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
+                        <p className="mb-5 border-b border-white/15 pb-3 font-mono text-[13px] font-semibold uppercase tracking-[0.32em] text-[var(--accent)] sm:text-[14px]">
+                          {t.project.techBreakdown_label}
+                        </p>
+                        <ul className="space-y-3.5 text-[15px] font-light leading-[1.8] text-[var(--foreground)]/82">
+                          {project.caseStudy.techBreakdown.map((item: string, i: number) => (
+                            <li key={i} className="flex gap-3">
+                              <span className="mt-0.5 shrink-0 text-[var(--accent)]">+</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
               </div>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -508,30 +548,30 @@ export default function ProjectDetail({ slug }: { slug: string }) {
             <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
               <div className="grid grid-cols-12 gap-3 sm:gap-4">
                 <BentoVisual
-                  label="Moodboard"
-                  caption="01 / Reference"
+                  label={ru ? 'Мудборд' : 'Moodboard'}
+                  caption={ru ? '01 / Референс' : '01 / Reference'}
                   aspect="aspect-[4/5] lg:aspect-auto lg:min-h-[360px]"
                   className="col-span-12 lg:col-span-4"
                   src={project.bento?.moodboard}
                 />
                 <BentoVisual
-                  label="Breakdown"
-                  caption="Process — Frame 01"
+                  label={ru ? 'Брейкдаун' : 'Breakdown'}
+                  caption={ru ? 'Процесс — Кадр 01' : 'Process — Frame 01'}
                   aspect="aspect-[16/7]"
                   className="col-span-12 lg:col-span-8"
                   big
                   src={project.bento?.breakdown}
                 />
                 <BentoVisual
-                  label="Frame"
-                  caption="Process — Frame 02"
+                  label={ru ? 'Кадр' : 'Frame'}
+                  caption={ru ? 'Процесс — Кадр 02' : 'Process — Frame 02'}
                   aspect="aspect-square"
                   className="col-span-6"
                   src={project.bento?.frame02}
                 />
                 <BentoVisual
-                  label="Frame"
-                  caption="Process — Frame 03"
+                  label={ru ? 'Кадр' : 'Frame'}
+                  caption={ru ? 'Процесс — Кадр 03' : 'Process — Frame 03'}
                   aspect="aspect-square"
                   className="col-span-6"
                   src={project.bento?.frame03}
@@ -604,8 +644,8 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         {/* Closing render — full bleed */}
         <section className="relative pb-24 lg:pb-32">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-              <span className="accent-diamond">◆</span> Final Frame
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+              {ru ? 'Финальный кадр' : 'Final Frame'}
             </p>
             <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
               {project.cover ? (
@@ -637,7 +677,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(8rem,22vw,22rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
                   >
-                    ◆
+                    +
                   </span>
                 </>
               )}
@@ -681,15 +721,15 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <a
             href={`https://t.me/${t.contact.info.telegram.replace(/^@/, "")}`}
             target="_blank" rel="noreferrer" data-cursor="hover"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-5 text-center font-medium text-black transition-colors hover:bg-white"
+            className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--accent)]/[0.08] px-8 font-mono text-[12px] uppercase tracking-[0.22em] text-[var(--accent)] shadow-[0_0_24px_var(--accent-glow)] transition-all duration-300 hover:bg-[var(--accent)]/[0.18] hover:shadow-[0_0_40px_var(--accent-glow)]"
           >
-            {t.contact.actions.telegram.title} <span aria-hidden="true">↗</span>
+            {t.contact.actions.telegram.title}
           </a>
           <Link
             href={`${prefix || "/"}#schedule`} data-cursor="hover"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/35 px-5 text-center font-medium transition-colors hover:border-[var(--accent)]"
+            className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-white/30 px-8 font-mono text-[12px] uppercase tracking-[0.22em] text-white/85 transition-colors hover:border-white/60 hover:text-white"
           >
-            {t.contact.actions.call.title} <span aria-hidden="true">→</span>
+            {t.contact.actions.call.title}
           </Link>
         </div>
 
@@ -710,7 +750,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <Link
               href={`${prefix}/works/${next.id}`}
-              className="group block border-t border-[var(--hairline)] pt-12"
+              className="group block border-t border-[var(--hairline)] pt-12 sm:pr-28"
               data-cursor="view"
               data-cursor-label={t.project.next_project}
             >
