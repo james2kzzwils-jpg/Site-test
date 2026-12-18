@@ -15,7 +15,7 @@ const SERVICE_VIDEOS: Record<string, string> = {
   '01': '/services/01-simulations.mp4',
   '02': '/services/02-full-cycle.mp4',
   '03': '/services/03-product-viz.mp4',
-  '04': '/services/04-automation.mp4',
+  '04': '/services/04-ai-cg.mp4',
   '05': '/services/05-mentoring.mp4',
 };
 

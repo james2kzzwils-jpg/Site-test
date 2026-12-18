@@ -19,8 +19,8 @@ interface StageMeta {
 
 // Drop-in media slots — replace with your own renders / breakdown / screenshots anytime:
 // Stage 03 (Animatic breakdown video)
-const ANIMATIC_BREAKDOWN_VIDEO = '/works/cosmos/01.mp4';
-const ANIMATIC_BREAKDOWN_POSTER = '/works/cosmos/frame-07.webp';
+const ANIMATIC_BREAKDOWN_VIDEO = '/process/animatic-breakdown.mp4';
+const ANIMATIC_BREAKDOWN_POSTER = '/works/hoodi-cloth/cover.webp';
 
 // Stage 04 (Lookdev Solid/Clay vs Final Render comparison pairs)
 const LOOKDEV_PAIRS = [
@@ -28,15 +28,14 @@ const LOOKDEV_PAIRS = [
     id: 'hoodi',
     labelEn: 'Hoodi · Cloth',
     labelRu: 'Hoodi · Ткань',
-    // Drop real camera-matched Solid/Clay render here when ready
-    solidSrc: '/works/hoodi-cloth/cover.webp',
+    solidSrc: '/works/hoodi-cloth/solid.jpg',
     renderSrc: '/works/hoodi-cloth/cover.webp',
   },
   {
     id: 'perfume',
     labelEn: 'Perfume · Glass',
     labelRu: 'Perfume · Стекло',
-    solidSrc: '/works/parfume-simulation/01.webp',
+    solidSrc: '/works/parfume-simulation/solid.jpg',
     renderSrc: '/works/parfume-simulation/cover.webp',
   },
 ] as const;
@@ -301,7 +300,7 @@ function StageVisual({
             src={activePair.renderSrc}
             alt={ru ? 'Финальный рендер' : 'Final render'}
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
           />
 
           {/* Left layer: Solid / Clay (no materials) pass */}
@@ -313,7 +312,7 @@ function StageVisual({
               src={activePair.solidSrc}
               alt={ru ? 'Solid без материалов' : 'Solid clay pass'}
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="h-full w-full object-cover grayscale contrast-125 brightness-95"
+              className="h-full w-full object-cover object-center"
             />
           </div>
 
