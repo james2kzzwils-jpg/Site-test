@@ -658,7 +658,7 @@ export default function PortalProcessPreview() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
                   {t.about.deliverable_label}
                 </p>
-                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-[var(--foreground)]">
+                <p className="mt-1.5 text-[15px] font-medium italic leading-relaxed text-[var(--foreground)]">
                   {step.deliverable}
                 </p>
               </div>

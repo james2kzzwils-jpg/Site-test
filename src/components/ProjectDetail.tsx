@@ -483,26 +483,34 @@ export default function ProjectDetail({ slug }: { slug: string }) {
 
                     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
                       <div>
-                        <p className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
+                        <p className="mb-5 border-b border-white/15 pb-3 font-mono text-[13px] font-semibold uppercase tracking-[0.32em] text-[var(--accent)] sm:text-[14px]">
                           {t.project.theProject_label}
                         </p>
-                        <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--foreground)]/90">
-                          <p>
-                            <strong className="font-semibold text-[var(--foreground)]">{t.project.challenge_label}:</strong>{' '}
-                            {project.caseStudy.challenge}
-                          </p>
-                          <p>
-                            <strong className="font-semibold text-[var(--foreground)]">{t.project.outcome_label}:</strong>{' '}
-                            {project.caseStudy.outcome}
-                          </p>
+                        <div className="space-y-5">
+                          <div>
+                            <strong className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--foreground)]">
+                              {t.project.challenge_label}
+                            </strong>
+                            <p className="text-[15px] font-light leading-[1.8] text-[var(--foreground)]/80">
+                              {project.caseStudy.challenge}
+                            </p>
+                          </div>
+                          <div>
+                            <strong className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--foreground)]">
+                              {t.project.outcome_label}
+                            </strong>
+                            <p className="text-[15px] font-light leading-[1.8] text-[var(--foreground)]/80">
+                              {project.caseStudy.outcome}
+                            </p>
+                          </div>
                         </div>
                       </div>
 
                       <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
-                        <p className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent)]">
+                        <p className="mb-5 border-b border-white/15 pb-3 font-mono text-[13px] font-semibold uppercase tracking-[0.32em] text-[var(--accent)] sm:text-[14px]">
                           {t.project.techBreakdown_label}
                         </p>
-                        <ul className="space-y-3 text-[15px] leading-[1.75] text-[var(--foreground)]/90">
+                        <ul className="space-y-3.5 text-[15px] font-light leading-[1.8] text-[var(--foreground)]/82">
                           {project.caseStudy.techBreakdown.map((item: string, i: number) => (
                             <li key={i} className="flex gap-3">
                               <span className="mt-0.5 shrink-0 text-[var(--accent)]">+</span>

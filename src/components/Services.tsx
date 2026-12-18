@@ -138,7 +138,7 @@ function ServiceRow({
               <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
                 {t.services.result}
               </p>
-              <p className="font-display text-xl font-medium leading-snug text-[var(--foreground)] sm:text-2xl">
+              <p className="font-display text-xl font-medium italic leading-snug text-[var(--foreground)] sm:text-2xl">
                 {service.outcome}
               </p>
             </div>
