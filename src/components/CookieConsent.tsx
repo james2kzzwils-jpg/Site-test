@@ -65,15 +65,12 @@ export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    // Show only when the user hasn't made a choice yet.
-    const timer = window.setTimeout(() => setVisible(getStoredConsent() === null), 0);
-
+    // Analytics stays off by default. The footer opens the opt-in dialog.
     // Allow external components (e.g. Footer "Cookie Settings" link) to
     // re-open the banner by dispatching a `reset-consent` event.
     const onReset = () => setVisible(true);
     window.addEventListener('reset-consent', onReset);
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener('reset-consent', onReset);
     };
   }, []);

@@ -6,6 +6,13 @@ import { ArrowUpRight, Check, Lock, LockOpen, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useMediaQuery } from './useMediaQuery';
 import PortfolioImage from './PortfolioImage';
+import hoodiSolid from '../../public/works/hoodi-cloth/solid.jpg';
+import perfumeSolid from '../../public/works/parfume-simulation/solid.jpg';
+import mood from '../../public/works/hoodi-cloth/moodboard.jpg';
+import motion from '../../public/works/hoodi-cloth/ref-motion.jpg';
+import light from '../../public/works/parfume-simulation/01.webp';
+import space from '../../public/works/cosmos/frame-01.webp';
+import animaticPoster from '../../public/posters/process/animatic-breakdown.webp';
 
 type StageDecision = 'review' | 'approved' | 'changes_requested';
 
@@ -20,7 +27,6 @@ interface StageMeta {
 // Drop-in media slots — replace with your own renders / breakdown / screenshots anytime:
 // Stage 03 (Animatic breakdown video)
 const ANIMATIC_BREAKDOWN_VIDEO = '/process/animatic-breakdown.mp4';
-const ANIMATIC_BREAKDOWN_POSTER = '/works/hoodi-cloth/cover.webp';
 
 // Stage 04 (Lookdev Solid/Clay vs Final Render comparison pairs)
 const LOOKDEV_PAIRS = [
@@ -28,24 +34,24 @@ const LOOKDEV_PAIRS = [
     id: 'hoodi',
     labelEn: 'Hoodi · Cloth',
     labelRu: 'Hoodi · Ткань',
-    solidSrc: '/works/hoodi-cloth/solid.jpg',
+    solidSrc: hoodiSolid,
     renderSrc: '/works/hoodi-cloth/cover.webp',
   },
   {
     id: 'perfume',
     labelEn: 'Perfume · Glass',
     labelRu: 'Perfume · Стекло',
-    solidSrc: '/works/parfume-simulation/solid.jpg',
+    solidSrc: perfumeSolid,
     renderSrc: '/works/parfume-simulation/cover.webp',
   },
 ] as const;
 
 // Stage 02 (Editorial Refboard tiles)
 const REFBOARD_TILES = [
-  { src: '/works/hoodi-cloth/moodboard.jpg', tag: 'MOOD / CLOTH' },
-  { src: '/works/hoodi-cloth/ref-motion.jpg', tag: 'MOTION / FLOW' },
-  { src: '/works/parfume-simulation/01.webp', tag: 'LIGHT / GLASS' },
-  { src: '/works/cosmos/frame-01.webp', tag: 'SCALE / SPACE' },
+  { src: mood, tag: 'MOOD / CLOTH' },
+  { src: motion, tag: 'MOTION / FLOW' },
+  { src: light, tag: 'LIGHT / GLASS' },
+  { src: space, tag: 'SCALE / SPACE' },
 ] as const;
 
 // Stage 05 (Final Master delivery preview)
@@ -73,11 +79,11 @@ const STAGE_META: readonly StageMeta[] = [
   {
     artifact: '03_animatic_breakdown_v1.mp4',
     studioNoteEn:
-      'Breakdown cut: blocking, camera path, timing passes & transitions at 24fps.',
+      'Check how the camera moves and where the product comes into focus.',
     studioNoteRu:
-      'Breakdown аниматика: блокинг, траектория камеры, ритм сцен и склейки.',
-    clientHintEn: 'Breakdown preview showing what each pass adds before final render.',
-    clientHintRu: 'Слот для breakdown-ролика: видно блокинг, камеру и тайминг сцен.',
+      'Посмотрите, как движется камера и в какой момент продукт оказывается в центре кадра.',
+    clientHintEn: 'Review the timing and framing before we add materials.',
+    clientHintRu: 'Согласуем ритм и композицию до настройки материалов.',
   },
   {
     artifact: '04_lookdev_solid_vs_render_v2.exr',
@@ -218,7 +224,7 @@ function StageVisual({
         <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-1 bg-[var(--background)] p-1">
           {REFBOARD_TILES.map((tile) => (
             <div
-              key={tile.src}
+              key={tile.tag}
               className="relative overflow-hidden rounded-[2px] border border-[var(--hairline)]"
             >
               <PortfolioImage
@@ -245,7 +251,7 @@ function StageVisual({
         <div className="relative h-full w-full bg-black">
           {reduceMotion ? (
             <PortfolioImage
-              src={ANIMATIC_BREAKDOWN_POSTER}
+              src={animaticPoster}
               alt="Animatic breakdown poster"
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="h-full w-full object-cover"
@@ -254,7 +260,7 @@ function StageVisual({
             <video
               key={ANIMATIC_BREAKDOWN_VIDEO}
               src={ANIMATIC_BREAKDOWN_VIDEO}
-              poster={ANIMATIC_BREAKDOWN_POSTER}
+              poster={animaticPoster.src}
               autoPlay
               loop
               muted
@@ -518,7 +524,7 @@ export default function PortalProcessPreview() {
             </button>
 
             <Link
-              href="/portal/login"
+              href="/portal/login" prefetch={false}
               data-cursor="hover"
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--foreground)]/80 transition-colors duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
@@ -560,7 +566,7 @@ export default function PortalProcessPreview() {
                 <div className="min-w-0">
                   <span
                     className={`block font-mono text-[10px] tracking-[0.2em] ${
-                      active ? 'text-[var(--accent)]' : 'text-white/45'
+                      active ? 'text-[var(--accent)]' : 'text-white/60'
                     }`}
                   >
                     {s.number}
@@ -667,7 +673,7 @@ export default function PortalProcessPreview() {
               {/* Compact Thread Activity */}
               <div className="mt-5 space-y-2.5 text-xs leading-relaxed text-white/65">
                 <p className="flex gap-2">
-                  <span className="font-mono text-white/45">→</span>
+                  <span className="font-mono text-white/60">→</span>
                   <span>
                     <strong className="font-medium text-white/90">
                       {ru ? 'Андрей Эпов:' : 'Andrey Epov:'}
@@ -725,7 +731,7 @@ export default function PortalProcessPreview() {
                     type="button"
                     data-cursor="hover"
                     onClick={resetSandbox}
-                    className="ml-auto font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 underline underline-offset-4 transition-colors hover:text-white"
+                    className="ml-auto font-mono text-[10px] uppercase tracking-[0.2em] text-white/60 underline underline-offset-4 transition-colors hover:text-white"
                   >
                     {ru ? 'Сбросить' : 'Reset'}
                   </button>

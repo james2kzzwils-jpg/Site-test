@@ -5,11 +5,11 @@
 import en from '@/i18n/en.json';
 
 export const SITE_URL = 'https://aepovcg.pro';
-export const SITE_NAME = "Epov Creative Labs";
+export const SITE_NAME = "Andrey Epov";
 export const PERSON_NAME = 'Andrey Epov';
-export const SITE_TAGLINE = '3D Motion Designer & CG Generalist';
+export const SITE_TAGLINE = 'Independent CG Artist';
 export const SITE_DESCRIPTION =
-  'Epov Creative Labs — 3D Motion Designer and CG Generalist. Procedural animation in Houdini, product visualization, simulations and pipeline tools for brands and studios.';
+  'Andrey Epov — Independent CG artist and motion designer. Procedural animation in Houdini, product visualization, simulations and pipeline tools for brands and studios.';
 
 export const SAME_AS = [
   'https://www.behance.net/2kzz',
@@ -40,7 +40,7 @@ export function personLd() {
     '@type': 'Person',
     '@id': `${SITE_URL}/#person`,
     name: PERSON_NAME,
-    alternateName: SITE_NAME,
+    alternateName: 'Андрей Епов',
     url: SITE_URL,
     jobTitle: ['3D Motion Designer', 'CG Generalist', 'Houdini FX Artist'],
     description: SITE_DESCRIPTION,

@@ -4,10 +4,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { track } from '@/lib/conversions';
 import { useEffect, useRef, useState, useCallback } from 'react';
 
-// Drop your dedicated widescreen 16:9 showreel at public/showreel/showreel-16x9.mp4
-// or set NEXT_PUBLIC_REEL_16X9 in .env.local. Until then, falls back to the high-res 16:9 space master.
-const SHOWREEL_16X9_SRC =
-  process.env.NEXT_PUBLIC_REEL_16X9 || '/works/cosmos/02.mp4';
+// Only offer the second format when a widescreen cut is available.
+const SHOWREEL_16X9_SRC = process.env.NEXT_PUBLIC_REEL_16X9;
 
 const webReel = process.env.NEXT_PUBLIC_REEL_BASE;
 const original9x16 = '/showreel/Andrey Epov Showreel.mp4';
@@ -29,7 +27,7 @@ export default function ShowreelModal({
   const [progress, setProgress] = useState(0);
   const [format, setFormat] = useState<'16:9' | '9:16'>('9:16');
 
-  const activeSrc = format === '16:9' ? SHOWREEL_16X9_SRC : SHOWREEL_9X16_SRC;
+  const activeSrc = format === '16:9' && SHOWREEL_16X9_SRC ? SHOWREEL_16X9_SRC : SHOWREEL_9X16_SRC;
 
   useEffect(() => {
     const dialog = backdropRef.current;
@@ -106,23 +104,25 @@ export default function ShowreelModal({
         </p>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center rounded-full border border-[var(--hairline-strong)] bg-black/60 p-1">
-            {(['16:9', '9:16'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setFormat(mode)}
-                className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-                  format === mode
-                    ? 'bg-[var(--accent)] text-black font-medium'
-                    : 'text-white/65 hover:text-white'
-                }`}
-                style={{ cursor: 'pointer' }}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
+          {SHOWREEL_16X9_SRC && (
+            <div className="flex items-center rounded-full border border-[var(--hairline-strong)] bg-black/60 p-1">
+              {(['16:9', '9:16'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setFormat(mode)}
+                  className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                    format === mode
+                      ? 'bg-[var(--accent)] text-black font-medium'
+                      : 'text-white/65 hover:text-white'
+                  }`}
+                  style={{ cursor: 'pointer' }}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          )}
 
           <button
             type="button"
@@ -156,7 +156,7 @@ export default function ShowreelModal({
               ref={videoRef}
               className="h-full w-full object-cover"
               src={open ? activeSrc : undefined}
-              poster={format === '16:9' ? '/works/cosmos/cover.webp' : undefined}
+              poster={open && format === '9:16' && webReel ? webReel + '.jpg' : undefined}
               onError={(event) => {
                 const video = event.currentTarget;
                 if (open && format === '9:16' && webReel && video.getAttribute('src') === SHOWREEL_9X16_SRC) {

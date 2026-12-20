@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import Navigation from '@/components/Navigation';
-import Footer from '@/components/Footer';
+import Navigation from '@/components/ArtistNavigation';
+import Footer from '@/components/ArtistFooter';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function PrivacyPage() {
@@ -12,17 +12,17 @@ export default function PrivacyPage() {
     <>
       <Navigation rooted />
       <main className="bg-[var(--background)]">
-        <article className="mx-auto max-w-[820px] px-6 pb-24 pt-36 sm:px-10 lg:px-14 lg:pt-44">
+        <article className="mx-auto max-w-[820px] [overflow-wrap:anywhere] hyphens-auto px-6 pb-24 pt-36 sm:px-10 lg:px-14 lg:pt-44">
           <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
             {locale === 'ru' ? 'Юридическая информация' : 'Legal'}
           </p>
-          <h1 className="font-display text-[clamp(2rem,5vw,3.6rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--foreground)]">
+          <h1 className="font-display text-[clamp(1.38rem,6.5vw,3.6rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--foreground)]">
             {locale === 'ru'
               ? 'Политика конфиденциальности'
               : 'Privacy Policy'}
           </h1>
 
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--foreground)]/40">
+          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--foreground)]/60">
             {locale === 'ru'
               ? 'Последнее обновление: 29 июня 2026 г.'
               : 'Last updated: June 29, 2026'}
@@ -42,8 +42,8 @@ export default function PrivacyPage() {
             </Link>
           </div>
         </article>
-        <Footer />
       </main>
+      <Footer />
     </>
   );
 }
@@ -166,7 +166,7 @@ function ContentRu() {
         <p className="mt-3">
           <strong className="text-[var(--foreground)]">Важно:</strong> скрипты
           аналитики не загружаются до тех пор, пока вы не нажмёте «Принять всё»
-          в Cookie-баннере. Если согласие не дано или отклонено, ни один
+          в настройках cookie. Если согласие не дано или отклонено, ни один
           аналитический скрипт не исполняется.
         </p>
       </section>
@@ -420,7 +420,7 @@ function ContentEn() {
         <p className="mt-3">
           <strong className="text-[var(--foreground)]">Important:</strong>{' '}
           analytics scripts are not loaded until you click &quot;Accept
-          all&quot; in the cookie banner. If consent is not given or is
+          all&quot; in the cookie settings. If consent is not given or is
           declined, no analytics script will execute.
         </p>
       </section>

@@ -1,7 +1,7 @@
 {
   "brand": {
     "monogram": "A",
-    "name": "Epov Creative Labs",
+    "name": "Andrey Epov",
     "roles": [
       "3D Motion Designer",
       "CG Generalist",
@@ -708,51 +708,31 @@
     "items": [
       {
         "q": "How do I start a project?",
-        "a": "Book a discovery slot on the calendar, message me on Telegram or send the short brief below. I reply within 2 hours to clarify details and deliver a written estimate, schedule and Client Portal access within 24 hours."
+        "a": "Send a short brief, message me on Telegram or book a call. A reference, a rough shot count and a delivery date help me put together a schedule and estimate."
       },
       {
-        "q": "How long does a project take?",
-        "a": "Hero product stills take 2–5 days. Houdini simulations (cloth, liquid, particles) take 1–3 weeks. Full CGI launch films up to 15–30 seconds typically run 2–4 weeks."
+        "q": "Can you join an existing production team?",
+        "a": "Yes. I work remotely in English and Russian. I can own a specific shot, take on Houdini simulations or handle an entire sequence through final compositing."
       },
       {
-        "q": "How is project pricing calculated?",
-        "a": "Every quote is tailored to shot count, simulation complexity (Vellum, FLIP), duration, and required delivery ratios. After a brief or short call, you receive a fixed transparent scope quote within 24 hours."
+        "q": "How long does production take?",
+        "a": "Allow 2–5 days for product stills, 1–3 weeks for a cloth or fluid simulation and usually 2–4 weeks for a 15–30 second CG film. I confirm dates once we review the brief."
       },
       {
-        "q": "How do you combine AI with traditional 3D/CG (Houdini, Blender)?",
-        "a": "Pure AI frequently distorts brand logos, packaging and physical behaviour. I run a hybrid pipeline: hero geometry, lighting and physics are built accurately in Houdini and Blender, while AI accelerates concept exploration, background replacement and clean high-resolution upscaling."
+        "q": "What goes into an estimate?",
+        "a": "I look at shot count, duration, modelling and simulation complexity, resolution and delivery formats. We agree on the scope and fee before production starts."
       },
       {
-        "q": "Can you upscale existing renders or replace backgrounds with AI?",
-        "a": "Yes. If you already have 3D renders, product photography or raw clips, I can replace or extend the environment, reframe for 16:9 / 9:16 and upscale cleanly without generative artifacts on your product."
+        "q": "How do reviews and revisions work?",
+        "a": "You can review references, timing and material tests in the client portal before I render the film. Each of the first four stages includes one round of revisions. We agree on any additional work separately."
       },
       {
-        "q": "How do we control the process if I don't know 3D?",
-        "a": "Every commission runs inside a private 5-stage Client Portal: Brief, Direction (refboard), Animatic (timing), Lookdev (Solid vs Render comparison) and Final Delivery. You review and approve each milestone in plain language before we move to expensive final renders."
+        "q": "Do you deliver source files and passes?",
+        "a": "We specify the master, platform edits and source files in the brief. For studio handoffs I can prepare Houdini and Blender scenes, Alembic and VDB caches, multi-channel EXRs and compositing passes."
       },
       {
-        "q": "How many revision rounds are included?",
-        "a": "One structured revision round is included at each of the first four milestones (Brief through Lookdev). That protects your budget and ensures zero surprises when we render the final master."
-      },
-      {
-        "q": "Do you work under NDA and keep unreleased products private?",
-        "a": "Yes. Every project in the Client Portal has an explicit NDA flag (date-bound or perpetual) that blocks public portfolio publishing until you grant written clearance."
-      },
-      {
-        "q": "Do you deliver source files (.hip, .blend), EXR passes and AOVs?",
-        "a": "Yes, when agreed in the brief. For studios and internal teams I deliver clean Houdini/Blender scene files, Alembic/VDB caches, multi-channel EXR sequences and documented compositing passes."
-      },
-      {
-        "q": "Do you produce visuals for large LED screens, exhibitions and non-standard ratios?",
-        "a": "Yes — for example, the Cosmos pavilion panorama in Moscow was built in Unreal Engine 5 as a seamless overhead LED loop. Resolution, frame rate and contrast are calibrated specifically for the target display."
-      },
-      {
-        "q": "Why Houdini, Blender and Unreal Engine 5 instead of Cinema 4D alone?",
-        "a": "This stack combines procedural power with iteration speed: Houdini handles complex cloth, fluid and particle physics, Blender Cycles/Octane delivers fast photoreal lookdev, and UE5 powers real-time large-scale spatial canvases."
-      },
-      {
-        "q": "Can agencies or studios bring you in for a specific pipeline stage?",
-        "a": "Yes. I can lead a full film end-to-end or plug into your production team solely for Houdini Vellum/FLIP sims, lighting/lookdev or AI+CG scene integration."
+        "q": "Can we work under NDA?",
+        "a": "Yes. Let me know before sending confidential assets so we can agree in writing on access and portfolio permissions."
       }
     ],
     "show_all": "Show all",
@@ -760,7 +740,7 @@
     "brief": "Go to the brief"
   },
   "footer": {
-    "brand": "Epov Creative Labs",
+    "brand": "Andrey Epov",
     "tagline": "3D Motion Design & CG Solutions",
     "rights": "All rights reserved.",
     "available": "Open to collaboration, 2026",

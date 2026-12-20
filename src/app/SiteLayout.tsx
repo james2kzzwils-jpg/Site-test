@@ -5,11 +5,12 @@ import "./globals.css";
 import Providers from "./providers";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import CookieConsent from "@/components/CookieConsent";
-import TelegramFloat from "@/components/TelegramFloat";
+import "./artist.css";
+import "./folio.css";
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL("https://aepovcg.pro"),
-  title: { default: "Epov Creative Labs", template: "%s — Epov Creative Labs" },
+  title: { default: "Andrey Epov", template: "%s — Andrey Epov" },
   creator: "Andrey Epov",
   robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" } },
 };
@@ -20,13 +21,12 @@ export default function SiteLayout({ children, locale = 'en', marketing = false 
   marketing?: boolean;
 }) {
   return (
-    <html lang={locale} className="antialiased">
-      <body>
+    <html lang={locale} data-scroll-behavior={marketing ? "smooth" : undefined} className="antialiased">
+      <body className={marketing ? 'ae-site' : undefined}>
         {marketing && <ConsentAnalytics />}
-        <Providers locale={locale}>
+        <Providers locale={locale} marketing={marketing}>
           {children}
           {marketing && <CookieConsent />}
-          {marketing && <TelegramFloat />}
         </Providers>
       </body>
     </html>

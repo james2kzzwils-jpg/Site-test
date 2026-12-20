@@ -9,10 +9,10 @@ export const dynamic = 'force-static';
 export function GET() {
   const lines: string[] = [];
 
-  lines.push('# Epov Creative Labs');
+  lines.push('# Andrey Epov');
   lines.push('');
   lines.push(
-    '> Andrey Epov — 3D Motion Designer & CG Generalist based in Moscow. Procedural animation in Houdini, product visualization, fluid and cloth simulation, and pipeline automation for brands and studios.',
+    '> Andrey Epov — Independent CG artist based in Moscow. Procedural animation in Houdini, product visualization, fluid and cloth simulation, and pipeline automation for brands and studios.',
   );
   lines.push('');
   lines.push(`Website: ${SITE_URL}`);

@@ -20,7 +20,7 @@ export function languages(path: string) {
 
 function meta(locale: Locale, path: string, title: string, description: string, image = '/works/cosmos/cover.webp'): Metadata {
   const urls = languages(path);
-  const fullTitle = title + ' — ' + SITE_NAME;
+  const fullTitle = path ? title + ' — ' + SITE_NAME : title;
   return {
     title, description,
     alternates: { canonical: urls[locale], languages: urls },
@@ -37,9 +37,9 @@ function meta(locale: Locale, path: string, title: string, description: string, 
 export function pageMeta(locale: Locale, path = '') {
   const russian = locale === 'ru';
   if (path === '/privacy') return meta(locale, path, copy[locale].footer.privacy, russian
-    ? 'Как Epov Creative Labs обрабатывает заявки и использует файлы cookie.'
-    : 'How Epov Creative Labs handles enquiries and uses cookies.');
-  return meta(locale, path, russian ? 'CGI и моушн-дизайн для брендов и продуктов' : 'CGI & Motion Design for Brands and Products', copy[locale].hero.subtitle);
+    ? 'Как Andrey Epov обрабатывает заявки и использует файлы cookie.'
+    : 'How Andrey Epov handles enquiries and uses cookies.');
+  return meta(locale, path, russian ? 'Андрей Епов · Независимый CG-художник' : 'Andrey Epov · Independent CG Artist', copy[locale].hero.subtitle, '/artist/social.jpg');
 }
 
 export function caseMeta(locale: Locale, slug: string) {
