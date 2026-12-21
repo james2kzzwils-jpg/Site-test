@@ -8,15 +8,12 @@ import Link from 'next/link';
 import { useMediaQuery } from './useMediaQuery';
 import { useLanguage } from '@/i18n/LanguageContext';
 
-// Each clip is paired with its service by item number. Videos live in
-// /public/services and are H.264 yuv420p with no audio, ~720p, ≈1-2MB each.
-// We never preload until the user opens the panel.
+// The fourth service has a separate silent preview for pointer hover.
 const SERVICE_VIDEOS: Record<string, string> = {
   '01': '/services/01-simulations.mp4',
   '02': '/services/02-full-cycle.mp4',
   '03': '/services/03-product-viz.mp4',
   '04': '/services/04-ai-cg.mp4',
-  '05': '/services/05-mentoring.mp4',
 };
 
 function ServiceRow({
@@ -35,7 +32,10 @@ function ServiceRow({
   const [hovering, setHovering] = useState(false);
   const previewRef = useRef<HTMLVideoElement>(null);
 
-  const videoSrc = SERVICE_VIDEOS[service.number];
+  const source = SERVICE_VIDEOS[service.number];
+  const videoSrc = service.number === '04' ? '/services/04-ai-cg-web.mp4' : source;
+  const previewSrc = service.number === '04' ? '/services/04-ai-cg-preview.mp4' : source;
+  const portrait = service.number === '02' || service.number === '03';
 
   // Hover preview: plays while the row is collapsed AND the pointer is inside.
   const showPreview = !reduceMotion && !open && Boolean(videoSrc) && hovering;
@@ -84,7 +84,7 @@ function ServiceRow({
               <video
                 ref={previewRef}
                 className="h-full w-full object-cover"
-                src={videoSrc}
+                src={previewSrc}
                 style={{
                   // The Product-Viz preview is a tall hoodie composition —
                   // the figure sits in the upper half of the frame, so we
@@ -177,23 +177,23 @@ function ServiceRow({
           </div>
 
           {videoSrc ? (
-            <div className="relative aspect-[16/9] w-full self-start overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.02]">
+            <div className={`relative w-full self-start overflow-hidden rounded-sm border border-[var(--hairline)] bg-black ${
+              portrait ? 'mx-auto aspect-[9/16] max-w-[300px]' : 'aspect-video'
+            }`}>
               {open ? (
                 <>
                   <video
                     key={videoSrc}
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-contain bg-black"
                     src={videoSrc}
                     controls
-                    poster={example?.cover}
+                    poster={'/posters' + source.replace(/\.mp4$/, '.webp')}
                     autoPlay={!reduceMotion}
                     loop
                     muted
                     playsInline
-                    preload="metadata"
+                    preload="none"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[var(--background)]/55 via-transparent to-transparent" />
-                  <div className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-20 [background:repeating-linear-gradient(0deg,rgba(255,255,255,0.04)_0px,rgba(255,255,255,0.04)_1px,transparent_1px,transparent_3px)]" />
                 </>
               ) : null}
             </div>

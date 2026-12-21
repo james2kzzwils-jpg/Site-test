@@ -4,12 +4,37 @@ import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import PortfolioImage from './PortfolioImage';
 import gallery from '@/lib/gallery.json';
-import ScrollToTop from './ScrollToTop';
 import GalleryVideo from './GalleryVideo';
+import { FullFrame, MasterButton } from './MediaViewer';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import Marquee from '@/components/Marquee';
 import { useLanguage } from '@/i18n/LanguageContext';
+import pavilion from '../../public/mockups/cosmos-pavilion.webp';
+import ceiling from '../../public/mockups/cosmos-detail.webp';
+import perfumeCover from '../../public/works/parfume-simulation/wide.webp';
+import hoodiCover from '../../public/works/hoodi-cloth/wide.webp';
+import storefront from '../../public/mockups/perfume-window.webp';
+import installation from '../../public/mockups/hoodi-gallery.webp';
+
+// These are placement concepts. Keep the actual footage separately labelled.
+const mockups = {
+  cosmos: {
+    src: pavilion,
+    ru: 'Вечерний вид павильона',
+    en: 'Pavilion at dusk',
+  },
+  'parfume-simulation': {
+    src: storefront,
+    ru: 'Витрина парфюмерного бутика',
+    en: 'Perfume boutique window',
+  },
+  'hoodi-cloth': {
+    src: installation,
+    ru: 'Медиаинсталляция в галерее',
+    en: 'Gallery installation',
+  },
+};
 
 /**
  * Tiny editorial monogram badge used in place of full brand SVGs.
@@ -80,7 +105,7 @@ function BentoVisual({
             <GalleryVideo className="absolute inset-0 h-full w-full object-cover" src={src} />
           ) : (
             <PortfolioImage
-              sizes="(max-width: 767px) 100vw, 75vw"
+              sizes="(max-width: 1023px) 100vw, (max-width: 1600px) 67vw, 990px"
               frame={gallery[src as keyof typeof gallery]}
               src={src}
               alt={label}
@@ -180,7 +205,9 @@ function BentoGallery({
                   <GalleryVideo className="block h-full w-full object-cover" src={src} />
                 ) : (
                   <PortfolioImage
-                    sizes="(max-width: 767px) 100vw, 75vw"
+                    sizes={isTrailingOrphan
+                      ? '(max-width: 1600px) 100vw, 1488px'
+                      : '(max-width: 1023px) 100vw, (max-width: 1600px) 67vw, 990px'}
                     frame={gallery[src as keyof typeof gallery]}
                     src={src}
                     alt={`${title} — ${label} ${i + 1}`}
@@ -210,26 +237,39 @@ function BentoGallery({
   );
 }
 
-/**
- * Vertical media gallery used for moodboard, experiments and the main
- * Behance gallery. Picks <img> vs <video> by file extension and keeps the
- * source aspect ratio so frames don't get cropped.
- *
- * `kind` only affects the small index label on each tile so the same
- * component can render three sections without colliding numbering.
- */
+// Portraits sit together, and landscape films can take a whole row.
+// Fall back to single frames if the editor changes the number of assets.
+const galleryRows: Record<string, number[]> = {
+  cosmos: [2],
+  'parfume-simulation': [3, 1, 3, 1, 2],
+  'hoodi-cloth': [2, 3, 2],
+  'thyname-animation': [2, 2, 2, 1],
+};
+
 function ProjectGallery({
   label,
   items,
   title,
   kind,
+  rows = [],
 }: {
   label: string;
   items: readonly string[];
   title: string;
   kind: 'moodboard' | 'experiments' | 'gallery';
+  rows?: readonly number[];
 }) {
   const total = items.length;
+  const layout = rows.reduce((sum, count) => sum + count, 0) === total ? rows : items.map(() => 1);
+  const groups = layout.map((count, row) => {
+    const start = layout.slice(0, row).reduce((sum, n) => sum + n, 0);
+    const cells = items.slice(start, start + count).map((src, offset) => {
+      const frame = gallery[src as keyof typeof gallery];
+      const ratio = frame ? frame.width / frame.height : 1;
+      return { src, frame, ratio, index: start + offset };
+    });
+    return { start, cells, width: cells.reduce((sum, cell) => sum + cell.ratio, 0) };
+  });
   return (
     <section className="relative pb-24 lg:pb-32" data-gallery={kind}>
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
@@ -237,42 +277,54 @@ function ProjectGallery({
           {label}
         </p>
         <div className="flex flex-col gap-3 sm:gap-4">
-          {items.map((src, i) => {
-            const isVideo = src.toLowerCase().endsWith('.mp4');
-            const key = `${src}-${i}`;
-            return (
-              <figure
-                key={key}
-                className="relative overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012]"
-              >
-                {isVideo ? (
-                  <GalleryVideo className="block h-auto w-full" src={src} />
-                ) : (
-                  <PortfolioImage
-                    sizes="(max-width: 1600px) 100vw, 1500px"
-                    frame={gallery[src as keyof typeof gallery]}
-                    src={src}
-                    alt={`${title} — ${label} ${i + 1}`}
-                    className="block h-auto w-full"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
-                <figcaption
-                  className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
-                    isVideo
-                      ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
-                      : 'bottom-3 text-[var(--foreground)]/55'
-                  }`}
-                >
-                  <span className="text-[var(--accent)]">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>{' '}
-                  / {String(total).padStart(2, '0')}
-                </figcaption>
-              </figure>
-            );
-          })}
+          {groups.map(({ start, cells, width }) => (
+            <div key={start} className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+              {cells.map(({ src, frame, ratio, index: i }) => {
+                const isVideo = src.toLowerCase().endsWith('.mp4');
+                // Share a row height without clipping artwork or video controls.
+                const share = ratio / width;
+                const sizes = `(max-width: 639px) 100vw, (max-width: 1600px) ${Math.ceil(share * 100)}vw, ${Math.ceil(share * 1488)}px`;
+                return (
+                  <figure
+                    key={src}
+                    style={{ flexGrow: ratio }}
+                    className="relative min-w-0 overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012] sm:basis-0"
+                  >
+                    {isVideo ? (
+                      <GalleryVideo className="block h-auto w-full" src={src} />
+                    ) : (
+                      <PortfolioImage
+                        sizes={sizes}
+                        frame={frame}
+                        src={src}
+                        alt={`${title} — ${label} ${i + 1}`}
+                        className="block h-auto w-full"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    {isVideo ? (
+                      <MasterButton source={src} />
+                    ) : frame && Math.max(frame.width, frame.height) >= 1600 ? (
+                      <FullFrame src={src} alt={`${title} · ${i + 1}`} width={frame.width} height={frame.height} />
+                    ) : null}
+                    <figcaption
+                      className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
+                        isVideo
+                          ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
+                          : 'bottom-3 text-[var(--foreground)]/55'
+                      }`}
+                    >
+                      <span className="text-[var(--accent)]">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>{' '}
+                      / {String(total).padStart(2, '0')}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -317,17 +369,25 @@ export default function ProjectDetail({ slug }: { slug: string }) {
     };
   };
   const project = projects[index] as ProjectShape | undefined;
+  const mockup = mockups[slug as keyof typeof mockups];
   const next = projects[(index + 1) % projects.length];
 
   if (!project) return null;
 
+  const cover = slug === 'parfume-simulation' ? perfumeCover
+    : slug === 'hoodi-cloth' ? hoodiCover : project.cover;
+  // Keep the process grid only where it contains independent material.
+  const duplicateGrid = project.bento && Object.values(project.bento).every(
+    src => !src || project.gallery?.includes(src) || project.experiments?.includes(src)
+  );
+  const clothBoard = slug === 'hoodi-cloth' && project.bento?.moodboard;
   const idx = String(index + 1).padStart(2, '0');
   const tot = String(projects.length).padStart(2, '0');
 
   return (
     <>
       <Navigation rooted />
-      <main data-project-id={project.id} className="bg-[var(--background)]">
+      <main id="project-top" data-project-id={project.id} className="bg-[var(--background)]">
         {/* Hero */}
         <section className="relative pb-20 pt-36 sm:pt-44 lg:pb-28">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
@@ -381,30 +441,30 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                     </span>
                   ))}
                 </div>
-                {project.links.behance ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  {slug === 'parfume-simulation' && <MasterButton />}
+                  {project.links.behance && (
                     <PlatformBadge
                       href={project.links.behance}
                       label="Behance"
                       monogram="Be"
                     />
-                  </div>
-                ) : null}
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Cover frame — shows the imported Behance cover if the project
-            has one; otherwise falls back to the grid placeholder. */}
+        {/* Wide stills keep the full composition of the product on desktop. */}
         <section className="relative">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
-              {project.cover ? (
+            <div className={`relative flex items-center justify-center overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015] ${slug === 'cosmos' ? 'aspect-square sm:aspect-video' : 'aspect-video'}`}>
+              {cover ? (
                 <>
                   <PortfolioImage
                     sizes="(max-width: 1600px) 100vw, 1500px"
-                    src={project.cover}
+                    src={cover}
                     alt={project.title}
                     className="absolute inset-0 h-full w-full object-cover"
                     loading="eager"
@@ -433,9 +493,13 @@ export default function ProjectDetail({ slug }: { slug: string }) {
               <span className="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
                 {project.client}
               </span>
-              <span className="absolute right-6 top-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                {project.year}
-              </span>
+              {cover && typeof cover !== 'string' ? (
+                <FullFrame src={cover.src} alt={project.title} width={cover.width} height={cover.height} />
+              ) : (
+                <span className="absolute right-6 top-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
+                  {project.year}
+                </span>
+              )}
             </div>
           </div>
         </section>
@@ -540,10 +604,37 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* Bento — visual cells only (text was moved to Case Study).
-            When `simpleBento` is on, this section is skipped entirely
-            since those projects have no bento images. */}
-        {!project.simpleBento && (
+        {slug === 'cosmos' ? (
+          <section className="mx-auto max-w-[1600px] px-6 pb-20 sm:px-10 lg:px-14 lg:pb-28">
+            <h2 className="mb-7 font-display text-3xl tracking-tight sm:text-5xl">
+              {ru ? 'Внутри павильона' : 'Inside the pavilion'}
+            </h2>
+            <div className="grid items-start gap-8 md:grid-cols-[9fr_20fr] md:gap-5">
+              <figure>
+                <video width={720} height={900} controls muted playsInline preload="none"
+                  aria-label={ru ? 'Съёмка LED-потолка в Москве' : 'LED ceiling filmed in Moscow'}
+                  poster="/posters/works/cosmos/on-site.webp" src="/works/cosmos/on-site.mp4"
+                  className="block aspect-[4/5] w-full rounded-sm bg-black object-contain" />
+                <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-widest text-white/75">
+                  {ru ? 'Съёмка на площадке · 18 с' : 'On-site footage · 18 s'}
+                </figcaption>
+              </figure>
+              <figure>
+                <div className="relative">
+                  <PortfolioImage src={ceiling} loading="lazy"
+                    alt={ru ? 'Спутник и сегменты потолочного экрана' : 'Satellite and ceiling display segments'}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1600px) 69vw, 1012px"
+                    className="block h-auto w-full rounded-sm" />
+                  <FullFrame src={ceiling.src} width={ceiling.width} height={ceiling.height}
+                    alt={ru ? 'Деталь потолка' : 'Ceiling detail'} />
+                </div>
+                <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-widest text-white/75">
+                  {ru ? 'Деталь потолка' : 'Ceiling detail'}
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+        ) : !project.simpleBento && !duplicateGrid && !clothBoard && (
           <section className="pb-24 lg:pb-32">
             <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
               <div className="grid grid-cols-12 gap-3 sm:gap-4">
@@ -581,12 +672,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </section>
         )}
 
-        {/* Moodboard / experiments / gallery sections. Each project can
-            opt into the bento layout (varied cell sizes on a 12-col
-            grid) with the `bentoGallery` flag — used for portfolio
-            projects with rich Behance galleries (ThyName, Hoodi,
-            Parfume) where the single-column scroll felt monotonous.
-            Other projects keep the original full-bleed column stack. */}
+        {/* Reserve cropped tiles for references. Show final work in its native ratio. */}
         {project.moodboard && project.moodboard.length > 0 ? (
           project.bentoGallery ? (
             <BentoGallery
@@ -605,7 +691,15 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           )
         ) : null}
 
-        {project.experiments && project.experiments.length > 0 ? (
+        {clothBoard ? (
+          <ProjectGallery
+            label={t.project.experiments_label}
+            items={[clothBoard, ...(project.experiments ?? [])]}
+            title={project.title}
+            kind="experiments"
+            rows={[3]}
+          />
+        ) : project.experiments && project.experiments.length > 0 ? (
           project.bentoGallery ? (
             <BentoGallery
               label={t.project.experiments_label}
@@ -624,70 +718,79 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         ) : null}
 
         {project.gallery && project.gallery.length > 0 ? (
-          project.bentoGallery ? (
-            <BentoGallery
-              label={t.project.gallery_label}
-              items={project.gallery}
-              title={project.title}
-              kind="gallery"
-            />
-          ) : (
-            <ProjectGallery
-              label={t.project.gallery_label}
-              items={project.gallery}
-              title={project.title}
-              kind="gallery"
-            />
-          )
+          <ProjectGallery
+            label={t.project.gallery_label}
+            items={project.gallery}
+            title={project.title}
+            kind="gallery"
+            rows={galleryRows[slug]}
+          />
         ) : null}
 
-        {/* Closing render — full bleed */}
         <section className="relative pb-24 lg:pb-32">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
-              {ru ? 'Финальный кадр' : 'Final Frame'}
-            </p>
-            <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
-              {project.cover ? (
-                <>
-                  <PortfolioImage
-                    sizes="(max-width: 1600px) 100vw, 1500px"
-                    src={project.cover}
-                    alt={project.title}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--background)]/55 via-[var(--background)]/10 to-transparent"
-                  />
-                </>
-              ) : (
-                <>
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 opacity-40"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(to right, rgba(245,243,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(245,243,238,0.06) 1px, transparent 1px)',
-                      backgroundSize: '80px 80px',
-                    }}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(8rem,22vw,22rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
-                  >
-                    +
-                  </span>
-                </>
-              )}
-              <div className="relative z-10 flex w-full items-end justify-between p-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/70">
-                <span>
-                  <span className="text-[var(--accent)]">+</span> {project.title}
-                </span>
-                <span>{project.year}</span>
-              </div>
-            </div>
+            {mockup ? (
+              <figure>
+                <figcaption className="mb-5 font-display text-xl tracking-tight sm:mb-8 sm:text-2xl">
+                  {ru ? mockup.ru : mockup.en}
+                </figcaption>
+                <div className="relative">
+                  <PortfolioImage src={mockup.src}
+                    alt={ru ? mockup.ru : mockup.en}
+                    sizes="(max-width: 1600px) 100vw, 1488px"
+                    className="block h-auto w-full rounded-sm" loading="lazy" />
+                  <FullFrame src={mockup.src.src} width={mockup.src.width} height={mockup.src.height}
+                    alt={ru ? mockup.ru : mockup.en} />
+                </div>
+              </figure>
+            ) : (
+              <>
+                <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+                  {ru ? 'Финальный кадр' : 'Final Frame'}
+                </p>
+                <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
+                  {project.cover ? (
+                    <>
+                      <PortfolioImage
+                        sizes="(max-width: 1600px) 100vw, 1500px"
+                        src={project.cover}
+                        alt={project.title}
+                        className="absolute inset-0 h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--background)]/55 via-[var(--background)]/10 to-transparent"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 opacity-40"
+                        style={{
+                          backgroundImage:
+                            'linear-gradient(to right, rgba(245,243,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(245,243,238,0.06) 1px, transparent 1px)',
+                          backgroundSize: '80px 80px',
+                        }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(8rem,22vw,22rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
+                      >
+                        +
+                      </span>
+                    </>
+                  )}
+                  <div className="relative z-10 flex w-full items-end justify-between p-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/70">
+                    <span>
+                      <span className="text-[var(--accent)]">+</span> {project.title}
+                    </span>
+                    <span>{project.year}</span>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </section>
 
@@ -731,6 +834,12 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           >
             {t.contact.actions.call.title}
           </Link>
+          <a
+            href="#project-top"
+            className="inline-flex min-h-12 items-center justify-center gap-2 font-mono text-xs uppercase tracking-widest text-white/75 hover:text-[var(--accent)] sm:ml-auto"
+          >
+            {ru ? 'Наверх' : 'Back to top'} <span aria-hidden="true">↑</span>
+          </a>
         </div>
 
         {/* Marquee divider */}
@@ -772,7 +881,6 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         <Footer />
       </main>
 
-      <ScrollToTop />
     </>
   );
 }

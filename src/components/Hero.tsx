@@ -3,44 +3,48 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import ShowreelModal from './ShowreelModal';
+import { MasterButton } from './MediaViewer';
 import Magnetic from './Magnetic';
 import PortfolioImage from './PortfolioImage';
 import { useMediaQuery } from './useMediaQuery';
+import VideoPreview from './VideoPreview';
+import scalePoster from '../../public/works/cosmos/black-hole.webp';
+import glassPoster from '../../public/posters/works/parfume-simulation/vid-04.webp';
+import wideGlassPoster from '../../public/posters/works/parfume-simulation/vid-03.webp';
+import simulationPoster from '../../public/posters/services/01-simulations.webp';
 
 const HERO_CLIPS = [
   {
     id: 'scale',
-    labelEn: '01 · Scale / UE5',
-    labelRu: '01 · Масштаб / UE5',
+    labelEn: 'Scale',
+    labelRu: 'Масштаб',
     src: '/works/cosmos/black-hole.mp4',
-    poster: '/works/cosmos/black-hole.webp',
+    poster: scalePoster,
   },
   {
     id: 'luxury',
-    labelEn: '02 · Luxury / Glass',
-    labelRu: '02 · Люкс / Стекло',
-    src: '/works/parfume-simulation/preview.mp4',
-    poster: '/works/parfume-simulation/cover.webp',
+    labelEn: 'Glass',
+    labelRu: 'Стекло',
+    src: '/works/parfume-simulation/vid-04.mp4',
+    poster: glassPoster,
   },
   {
     id: 'simulation',
-    labelEn: '03 · Vellum / Sim',
-    labelRu: '03 · Симуляции',
+    labelEn: 'Simulations',
+    labelRu: 'Симуляции',
     src: '/services/01-simulations.mp4',
-    poster: '/works/hoodi-cloth/cover.webp',
+    poster: simulationPoster,
   },
 ] as const;
 
 export default function Hero() {
   const { locale, t } = useLanguage();
   const ru = locale === 'ru';
-  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', false);
+  const wide = useMediaQuery('(min-aspect-ratio: 6/5)');
   const containerRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const [showReel, setShowReel] = useState(false);
   const [clipIdx, setClipIdx] = useState(0);
   const [cinemaMode, setCinemaMode] = useState(false);
-  const [cinemaMuted, setCinemaMuted] = useState(false);
 
   const {
     kicker,
@@ -51,47 +55,18 @@ export default function Hero() {
     scroll: scrollLabel,
   } = t.hero;
 
-  const activeClip = HERO_CLIPS[clipIdx] ?? HERO_CLIPS[0];
+  const selected = HERO_CLIPS[clipIdx];
+  const activeClip = selected.id === 'luxury' && wide
+    ? { src: '/works/parfume-simulation/vid-03.mp4', poster: wideGlassPoster }
+    : selected;
 
   const ctaBase =
     'inline-flex w-full items-center justify-center gap-3 rounded-full border-2 px-8 py-3.5 font-mono text-[12px] uppercase tracking-[0.22em] transition-all duration-300';
 
-  const enterCinemaMode = () => {
-    setCinemaMode(true);
-    setCinemaMuted(false);
-    const v = videoRef.current;
-    if (v) {
-      v.muted = false;
-      v.play().catch(() => {});
-    }
-  };
-
-  const exitCinemaMode = () => {
-    setCinemaMode(false);
-    setCinemaMuted(true);
-    if (videoRef.current) {
-      videoRef.current.muted = true;
-    }
-  };
-
-  const toggleCinemaMute = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    const nextMuted = !v.muted;
-    v.muted = nextMuted;
-    setCinemaMuted(nextMuted);
-  };
-
   useEffect(() => {
     if (!cinemaMode) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setCinemaMode(false);
-        setCinemaMuted(true);
-        if (videoRef.current) {
-          videoRef.current.muted = true;
-        }
-      }
+      if (e.key === 'Escape') setCinemaMode(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -121,26 +96,15 @@ export default function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-black"
       >
-        {reduce ? (
-          <PortfolioImage
-            src={activeClip.poster}
-            alt={activeClip.labelEn}
-            sizes="100vw"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <video
-            ref={videoRef}
-            key={activeClip.src}
-            src={activeClip.src}
-            poster={activeClip.poster}
-            autoPlay
-            loop
-            muted={!cinemaMode || cinemaMuted}
-            playsInline
-            className="h-full w-full object-cover"
-          />
-        )}
+        <PortfolioImage
+          src={activeClip.poster}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          unoptimized
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {!showReel && <VideoPreview key={activeClip.src} src={activeClip.src} />}
         <div
           className={`pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505]/88 via-[#050505]/50 to-[#050505]/25 transition-opacity duration-500 ${
             cinemaMode ? 'opacity-0' : 'opacity-100'
@@ -162,21 +126,7 @@ export default function Hero() {
         <div className="absolute right-6 top-24 z-30 flex items-center gap-2 sm:right-10 lg:right-14">
           <button
             type="button"
-            onClick={toggleCinemaMute}
-            data-cursor="hover"
-            className="rounded-full border border-white/25 bg-black/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-md transition-colors hover:border-white hover:text-white"
-          >
-            {cinemaMuted
-              ? ru
-                ? 'Включить звук'
-                : 'Unmute'
-              : ru
-              ? 'Без звука'
-              : 'Mute'}
-          </button>
-          <button
-            type="button"
-            onClick={exitCinemaMode}
+            onClick={() => setCinemaMode(false)}
             data-cursor="hover"
             aria-label={ru ? 'Выйти из просмотра' : 'Exit cinema mode'}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-md transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -189,6 +139,7 @@ export default function Hero() {
 
       <div
         ref={containerRef}
+        inert={cinemaMode}
         className={`relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-8 pt-24 transition-opacity duration-500 sm:px-10 sm:pb-12 sm:pt-28 lg:px-14 lg:pb-14 lg:pt-32 ${
           cinemaMode ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
@@ -233,14 +184,15 @@ export default function Hero() {
             <Magnetic>
               <button
                 type="button"
-                onClick={enterCinemaMode}
+                onClick={() => setShowReel(true)}
+                aria-haspopup="dialog"
                 className={`${ctaBase} border-[var(--accent)] bg-[var(--accent)]/[0.08] text-[var(--accent)] shadow-[0_0_24px_var(--accent-glow)] backdrop-blur-sm hover:bg-[var(--accent)]/[0.18] hover:shadow-[0_0_40px_var(--accent-glow)]`}
                 data-cursor="hover"
               >
                 <span aria-hidden="true" className="text-[12px]">
                   ▶
                 </span>
-                {ru ? 'Включить звук шоурила' : 'Play reel with sound'}
+                {showreelCta}
               </button>
             </Magnetic>
             <Magnetic>
@@ -258,40 +210,41 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Bottom row — Background Reel Switcher + 9:16 Showreel Modal + Scroll Cue */}
+        {/* Background switcher and distraction-free preview */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-strong)] pt-4 sm:pr-28">
-          <div className="flex min-w-0 flex-nowrap gap-1.5 overflow-x-auto pb-0.5 pr-6 [mask-image:linear-gradient(to_right,black_88%,transparent)] sm:flex-wrap sm:overflow-visible sm:pr-0 sm:[mask-image:none]">
+          <div className="flex w-full gap-1.5 sm:w-auto">
             {HERO_CLIPS.map((clip, idx) => (
               <button
                 key={clip.id}
                 type="button"
                 data-cursor="hover"
                 onClick={() => setClipIdx(idx)}
-                className={`shrink-0 rounded-full border bg-black/55 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] backdrop-blur-sm transition-colors ${
+                aria-pressed={idx === clipIdx}
+                className={`min-h-11 grow rounded-full border bg-black/55 px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.09em] backdrop-blur-sm transition-colors sm:min-h-8 sm:px-3 sm:tracking-[0.16em] ${
                   idx === clipIdx
                     ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
                     : 'border-[var(--hairline-strong)] text-white/75 hover:border-white/50 hover:text-white'
                 }`}
               >
-                {ru ? clip.labelRu : clip.labelEn}
+                <span className="hidden sm:inline">0{idx + 1} · </span>{ru ? clip.labelRu : clip.labelEn}
+                {clip.id === 'luxury' && <sup className="ml-1 text-[8px] tracking-normal">4K</sup>}
               </button>
             ))}
           </div>
 
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            {selected.id === 'luxury' && <MasterButton compact portrait={!wide} />}
             <button
               type="button"
-              onClick={() => setShowReel(true)}
-              aria-label={showreelCta}
+              onClick={() => setCinemaMode(true)}
               data-cursor="hover"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/55 bg-black/55 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent)] backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black"
+              className="min-h-11 font-mono text-[10px] uppercase tracking-[0.16em] text-white/80 hover:text-[var(--accent)] sm:min-h-8"
             >
-              <span aria-hidden="true">▶</span>
-              9:16 REEL
+              {ru ? 'Скрыть интерфейс' : 'Hide controls'}
             </button>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--foreground)]/65 sm:inline">
+            <a href="#works" className="hidden font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--foreground)]/65 hover:text-[var(--accent)] sm:inline">
               {scrollLabel}
-            </span>
+            </a>
           </div>
         </div>
       </div>

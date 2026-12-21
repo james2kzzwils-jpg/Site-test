@@ -116,7 +116,7 @@ export default function Cursor() {
       />
       <div
         ref={ringRef}
-        className={`pv-cursor flex items-center justify-center rounded-full backdrop-blur-[3px] transition-[width,height,background-color,color,border-color,box-shadow] duration-300 ease-out ${ringSize} ${
+        className={`pv-cursor flex items-center justify-center rounded-full transition-[width,height,background-color,color,border-color,box-shadow] duration-300 ease-out ${ringSize} ${
           isView
             ? 'border bg-[var(--accent)] text-[var(--background)] border-[var(--accent)] shadow-[0_0_48px_8px_var(--accent-glow)]'
             : mode === 'hover'

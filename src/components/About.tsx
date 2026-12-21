@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useSectionReveal } from './useSectionReveal';
 import { useLanguage } from '@/i18n/LanguageContext';
 import PortalProcessPreview from './PortalProcessPreview';
+import PortfolioImage from './PortfolioImage';
+import portrait from '../../public/about/andrey-epov.jpg';
 
 interface ToolDetail {
   categoryRu: string;
@@ -142,34 +144,27 @@ export default function About() {
     : undefined;
 
   return (
-    <section id="about" ref={sectionRef} className="scroll-mt-24 py-14 sm:py-24 lg:py-36">
+    <section id="about" aria-label={t.about.section_label} ref={sectionRef} className="scroll-mt-20 pb-14 pt-8 sm:pb-24 sm:pt-14 lg:pb-36 lg:pt-20">
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p
-          className={`mb-10 inline-flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--accent)] ${
-            shown ? 'reveal is-in' : 'reveal'
-          }`}
-        >
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-          {t.about.section_label}
-        </p>
-
-        {/* Philosophy */}
         <div
-          className={`mb-16 sm:mb-28 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-20 ${
+          className={`mx-auto mb-16 grid max-w-[1320px] items-center sm:mb-24 md:grid-cols-2 md:gap-8 xl:gap-14 ${
             shown ? 'reveal is-in' : 'reveal'
           }`}
         >
-          <div>
-            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--foreground)]/75">
+          <div className="founder-portrait w-full max-w-[480px] justify-self-center md:max-w-[640px]">
+            <PortfolioImage src={portrait} alt={ru ? 'Портрет Андрея Эпова' : 'Portrait of Andrey Epov'}
+              className="block h-auto w-full" loading="lazy" unoptimized />
+          </div>
+          <div className="relative mx-auto mt-3 max-w-xl md:mx-0 md:mt-0">
+            <p className="mb-4 flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent sm:text-[11px]">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
               {t.about.philosophy_label}
             </p>
-            <h2 className="font-display text-[clamp(2.4rem,6vw,5rem)] font-medium leading-none tracking-[-0.04em]">
+            <h2 className="font-display text-[clamp(2.4rem,11vw,4rem)] font-medium leading-none tracking-[-0.04em] md:text-[clamp(3rem,5.6vw,5rem)]">
               {t.about.philosophy_title}
             </h2>
-          </div>
-          <div className="max-w-xl lg:pt-8">
-            <p className="text-lg leading-relaxed text-[var(--foreground)]/90">{t.about.philosophy_text}</p>
-            <a href="#contact" className="mt-5 inline-block py-2 text-[var(--accent)] hover:underline" data-cursor="hover">
+            <p className="mt-5 text-base leading-relaxed text-[var(--foreground)]/85 lg:mt-7 lg:text-lg">{t.about.philosophy_text}</p>
+            <a href="#contact" className="mt-4 inline-block py-2 text-[var(--accent)] hover:underline" data-cursor="hover">
               {t.services.contact} →
             </a>
           </div>
