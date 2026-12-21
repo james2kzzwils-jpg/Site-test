@@ -1,0 +1,2 @@
+# The web reel's cache key includes the encoder script's bytes.
+scripts/prepare-showreel.mjs text eol=lf
