@@ -1,7 +1,7 @@
 // Run after changing portfolio assets. Check in the small maps so builds
 // and cold page requests don't depend on an encoder or a warm image cache.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 
 const covers = {};
 const gallery = {};
@@ -30,7 +30,11 @@ for (const src of [...sources].sort()) {
   ]);
   if (!frame.length) throw new Error('Empty preview for ' + src);
   const map = src.includes('/cover.') ? covers : gallery;
-  map[src] = { width, height, preview: 'data:image/webp;base64,' + frame.toString('base64') };
+  map[src] = {
+    width, height,
+    ...(video ? { bytes: statSync(file).size } : {}),
+    preview: 'data:image/webp;base64,' + frame.toString('base64'),
+  };
 }
 for (const [name, map] of Object.entries({ covers, gallery })) {
   writeFileSync('src/lib/' + name + '.json', JSON.stringify(map, null, 2) + '\n');

@@ -4,12 +4,37 @@ import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import PortfolioImage from './PortfolioImage';
 import gallery from '@/lib/gallery.json';
-import ScrollToTop from './ScrollToTop';
 import GalleryVideo from './GalleryVideo';
+import { FullFrame, MasterButton } from './MediaViewer';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import Marquee from '@/components/Marquee';
 import { useLanguage } from '@/i18n/LanguageContext';
+import pavilion from '../../public/mockups/cosmos-pavilion.webp';
+import ceiling from '../../public/mockups/cosmos-detail.webp';
+import perfumeCover from '../../public/works/parfume-simulation/wide.webp';
+import hoodiCover from '../../public/works/hoodi-cloth/wide.webp';
+import storefront from '../../public/mockups/perfume-window.webp';
+import installation from '../../public/mockups/hoodi-gallery.webp';
+
+// These are placement concepts. Keep the actual footage separately labelled.
+const mockups = {
+  cosmos: {
+    src: pavilion,
+    ru: 'Вечерний вид павильона',
+    en: 'Pavilion at dusk',
+  },
+  'parfume-simulation': {
+    src: storefront,
+    ru: 'Витрина парфюмерного бутика',
+    en: 'Perfume boutique window',
+  },
+  'hoodi-cloth': {
+    src: installation,
+    ru: 'Медиаинсталляция в галерее',
+    en: 'Gallery installation',
+  },
+};
 
 /**
  * Tiny editorial monogram badge used in place of full brand SVGs.
@@ -80,7 +105,7 @@ function BentoVisual({
             <GalleryVideo className="absolute inset-0 h-full w-full object-cover" src={src} />
           ) : (
             <PortfolioImage
-              sizes="(max-width: 767px) 100vw, 75vw"
+              sizes="(max-width: 1023px) 100vw, (max-width: 1600px) 67vw, 990px"
               frame={gallery[src as keyof typeof gallery]}
               src={src}
               alt={label}
@@ -106,15 +131,15 @@ function BentoVisual({
           }}
         />
       )}
-      <span className="relative font-mono text-[10px] uppercase tracking-[0.32em] text-[var(--foreground)]/55">
-        <span className="accent-diamond">◆</span> {label}
+      <span className="relative font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--foreground)]/55">
+        {label}
       </span>
       {big && !hasMedia && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(4rem,12vw,10rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
         >
-          ◆
+          +
         </span>
       )}
       {caption && (
@@ -132,17 +157,17 @@ function BentoVisual({
 // 12-column grid; the pattern repeats every 7 items so neighbouring
 // pages don't look identical.
 const BENTO_PATTERN: Array<{ cls: string; aspect: string }> = [
-  // wide hero — full width on mobile, 8/12 on desktop
-  { cls: 'col-span-12 lg:col-span-8', aspect: 'aspect-[16/10]' },
-  // tall companion
-  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[3/4]' },
-  // square trio
-  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square' },
-  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square' },
-  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[3/4]' },
-  // wide
-  { cls: 'col-span-12 lg:col-span-7', aspect: 'aspect-[16/9]' },
-  { cls: 'col-span-12 lg:col-span-5', aspect: 'aspect-[4/3]' },
+  // wide hero — shared 460px row height on desktop
+  { cls: 'col-span-12 lg:col-span-8', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[460px]' },
+  // tall companion — matches row 1 height
+  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[460px]' },
+  // 3-up row — shared 380px row height on desktop
+  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square lg:aspect-auto lg:h-[380px]' },
+  { cls: 'col-span-6 lg:col-span-4', aspect: 'aspect-square lg:aspect-auto lg:h-[380px]' },
+  { cls: 'col-span-12 lg:col-span-4', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[380px]' },
+  // 2-up row — shared 420px row height on desktop
+  { cls: 'col-span-12 lg:col-span-7', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[420px]' },
+  { cls: 'col-span-12 lg:col-span-5', aspect: 'aspect-[16/10] lg:aspect-auto lg:h-[420px]' },
 ];
 
 function BentoGallery({
@@ -160,13 +185,17 @@ function BentoGallery({
   return (
     <section className="relative pb-24 lg:pb-32" data-gallery={kind}>
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-          <span className="accent-diamond">◆</span> {label}
+        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+          {label}
         </p>
         <div className="grid grid-cols-12 gap-3 sm:gap-4">
           {items.map((src, i) => {
             const isVideo = src.toLowerCase().endsWith('.mp4');
-            const cell = BENTO_PATTERN[i % BENTO_PATTERN.length];
+            const isTrailingOrphan =
+              i === items.length - 1 && (i % 7 === 0 || i % 7 === 2 || i % 7 === 5);
+            const cell = isTrailingOrphan
+              ? { cls: 'col-span-12', aspect: 'aspect-[16/9] lg:aspect-auto lg:h-[520px]' }
+              : BENTO_PATTERN[i % BENTO_PATTERN.length];
             return (
               <figure
                 key={`${src}-${i}`}
@@ -176,7 +205,9 @@ function BentoGallery({
                   <GalleryVideo className="block h-full w-full object-cover" src={src} />
                 ) : (
                   <PortfolioImage
-                    sizes="(max-width: 767px) 100vw, 75vw"
+                    sizes={isTrailingOrphan
+                      ? '(max-width: 1600px) 100vw, 1488px'
+                      : '(max-width: 1023px) 100vw, (max-width: 1600px) 67vw, 990px'}
                     frame={gallery[src as keyof typeof gallery]}
                     src={src}
                     alt={`${title} — ${label} ${i + 1}`}
@@ -185,7 +216,13 @@ function BentoGallery({
                     decoding="async"
                   />
                 )}
-                <figcaption className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/65">
+                <figcaption
+                  className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
+                    isVideo
+                      ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
+                      : 'bottom-3 text-[var(--foreground)]/65'
+                  }`}
+                >
                   <span className="text-[var(--accent)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>{' '}
@@ -200,63 +237,94 @@ function BentoGallery({
   );
 }
 
-/**
- * Vertical media gallery used for moodboard, experiments and the main
- * Behance gallery. Picks <img> vs <video> by file extension and keeps the
- * source aspect ratio so frames don't get cropped.
- *
- * `kind` only affects the small index label on each tile so the same
- * component can render three sections without colliding numbering.
- */
+// Portraits sit together, and landscape films can take a whole row.
+// Fall back to single frames if the editor changes the number of assets.
+const galleryRows: Record<string, number[]> = {
+  cosmos: [2],
+  'parfume-simulation': [3, 1, 3, 1, 2],
+  'hoodi-cloth': [2, 3, 2],
+  'thyname-animation': [2, 2, 2, 1],
+};
+
 function ProjectGallery({
   label,
   items,
   title,
   kind,
+  rows = [],
 }: {
   label: string;
   items: readonly string[];
   title: string;
   kind: 'moodboard' | 'experiments' | 'gallery';
+  rows?: readonly number[];
 }) {
   const total = items.length;
+  const layout = rows.reduce((sum, count) => sum + count, 0) === total ? rows : items.map(() => 1);
+  const groups = layout.map((count, row) => {
+    const start = layout.slice(0, row).reduce((sum, n) => sum + n, 0);
+    const cells = items.slice(start, start + count).map((src, offset) => {
+      const frame = gallery[src as keyof typeof gallery];
+      const ratio = frame ? frame.width / frame.height : 1;
+      return { src, frame, ratio, index: start + offset };
+    });
+    return { start, cells, width: cells.reduce((sum, cell) => sum + cell.ratio, 0) };
+  });
   return (
     <section className="relative pb-24 lg:pb-32" data-gallery={kind}>
       <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-          <span className="accent-diamond">◆</span> {label}
+        <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+          {label}
         </p>
         <div className="flex flex-col gap-3 sm:gap-4">
-          {items.map((src, i) => {
-            const isVideo = src.toLowerCase().endsWith('.mp4');
-            const key = `${src}-${i}`;
-            return (
-              <figure
-                key={key}
-                className="relative overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012]"
-              >
-                {isVideo ? (
-                  <GalleryVideo className="block h-auto w-full" src={src} />
-                ) : (
-                  <PortfolioImage
-                    sizes="(max-width: 1600px) 100vw, 1500px"
-                    frame={gallery[src as keyof typeof gallery]}
-                    src={src}
-                    alt={`${title} — ${label} ${i + 1}`}
-                    className="block h-auto w-full"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
-                <figcaption className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                  <span className="text-[var(--accent)]">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>{' '}
-                  / {String(total).padStart(2, '0')}
-                </figcaption>
-              </figure>
-            );
-          })}
+          {groups.map(({ start, cells, width }) => (
+            <div key={start} className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+              {cells.map(({ src, frame, ratio, index: i }) => {
+                const isVideo = src.toLowerCase().endsWith('.mp4');
+                // Share a row height without clipping artwork or video controls.
+                const share = ratio / width;
+                const sizes = `(max-width: 639px) 100vw, (max-width: 1600px) ${Math.ceil(share * 100)}vw, ${Math.ceil(share * 1488)}px`;
+                return (
+                  <figure
+                    key={src}
+                    style={{ flexGrow: ratio }}
+                    className="relative min-w-0 overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.012] sm:basis-0"
+                  >
+                    {isVideo ? (
+                      <GalleryVideo className="block h-auto w-full" src={src} />
+                    ) : (
+                      <PortfolioImage
+                        sizes={sizes}
+                        frame={frame}
+                        src={src}
+                        alt={`${title} — ${label} ${i + 1}`}
+                        className="block h-auto w-full"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    {isVideo ? (
+                      <MasterButton source={src} />
+                    ) : frame && Math.max(frame.width, frame.height) >= 1600 ? (
+                      <FullFrame src={src} alt={`${title} · ${i + 1}`} width={frame.width} height={frame.height} />
+                    ) : null}
+                    <figcaption
+                      className={`pointer-events-none absolute left-4 font-mono text-[10px] uppercase tracking-[0.22em] ${
+                        isVideo
+                          ? 'top-3 rounded-sm bg-black/65 px-2 py-0.5 text-[var(--foreground)]/80 backdrop-blur-sm'
+                          : 'bottom-3 text-[var(--foreground)]/55'
+                      }`}
+                    >
+                      <span className="text-[var(--accent)]">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>{' '}
+                      / {String(total).padStart(2, '0')}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -264,7 +332,8 @@ function ProjectGallery({
 }
 
 export default function ProjectDetail({ slug }: { slug: string }) {
-  const { t, prefix } = useLanguage();
+  const { t, prefix, locale } = useLanguage();
+  const ru = locale === 'ru';
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -300,17 +369,25 @@ export default function ProjectDetail({ slug }: { slug: string }) {
     };
   };
   const project = projects[index] as ProjectShape | undefined;
+  const mockup = mockups[slug as keyof typeof mockups];
   const next = projects[(index + 1) % projects.length];
 
   if (!project) return null;
 
+  const cover = slug === 'parfume-simulation' ? perfumeCover
+    : slug === 'hoodi-cloth' ? hoodiCover : project.cover;
+  // Keep the process grid only where it contains independent material.
+  const duplicateGrid = project.bento && Object.values(project.bento).every(
+    src => !src || project.gallery?.includes(src) || project.experiments?.includes(src)
+  );
+  const clothBoard = slug === 'hoodi-cloth' && project.bento?.moodboard;
   const idx = String(index + 1).padStart(2, '0');
   const tot = String(projects.length).padStart(2, '0');
 
   return (
     <>
       <Navigation rooted />
-      <main data-project-id={project.id} className="bg-[var(--background)]">
+      <main id="project-top" data-project-id={project.id} className="bg-[var(--background)]">
         {/* Hero */}
         <section className="relative pb-20 pt-36 sm:pt-44 lg:pb-28">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
@@ -324,7 +401,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
               </Link>
               <span>
                 <span className="text-[var(--accent)]">({idx}/{tot})</span>{' '}
-                <span className="accent-diamond">◆</span> {project.client}
+                · {project.client}
               </span>
             </div>
 
@@ -364,30 +441,30 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                     </span>
                   ))}
                 </div>
-                {project.links.behance ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  {slug === 'parfume-simulation' && <MasterButton />}
+                  {project.links.behance && (
                     <PlatformBadge
                       href={project.links.behance}
                       label="Behance"
                       monogram="Be"
                     />
-                  </div>
-                ) : null}
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Cover frame — shows the imported Behance cover if the project
-            has one; otherwise falls back to the grid placeholder. */}
+        {/* Wide stills keep the full composition of the product on desktop. */}
         <section className="relative">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
-              {project.cover ? (
+            <div className={`relative flex items-center justify-center overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015] ${slug === 'cosmos' ? 'aspect-square sm:aspect-video' : 'aspect-video'}`}>
+              {cover ? (
                 <>
                   <PortfolioImage
                     sizes="(max-width: 1600px) 100vw, 1500px"
-                    src={project.cover}
+                    src={cover}
                     alt={project.title}
                     className="absolute inset-0 h-full w-full object-cover"
                     loading="eager"
@@ -413,125 +490,179 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                   </span>
                 </>
               )}
-              <span className="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                <span className="accent-diamond">◆</span> {project.client}
+              <span className="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
+                {project.client}
               </span>
-              <span className="absolute right-6 top-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
-                {project.year}
-              </span>
+              {cover && typeof cover !== 'string' ? (
+                <FullFrame src={cover.src} alt={project.title} width={cover.width} height={cover.height} />
+              ) : (
+                <span className="absolute right-6 top-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/55">
+                  {project.year}
+                </span>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Case Study Overview */}
-        {project.caseStudy ? (
-          <section className="py-24 lg:py-32">
-            <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-              {/* Meta bar — Client / Role / Tools */}
-              <div className="mb-12 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-8 font-mono text-[11px] uppercase tracking-[0.22em]">
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.client_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.client}</span>
-                </div>
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.role_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.caseStudy.role}</span>
-                </div>
-                <div>
-                  <span className="text-[var(--foreground)]/40">{t.project.tools_label}: </span>
-                  <span className="text-[var(--foreground)]/80">{project.caseStudy.caseTools}</span>
-                </div>
-              </div>
-
-              {/* Two-column: Business Story + Tech Breakdown */}
-              <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-                <div>
-                  <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                    <span className="accent-diamond">◆</span> {t.project.theProject_label}
-                  </p>
-                  <div className="space-y-4 text-[15px] leading-[1.75] text-[var(--foreground)]/70">
-                    <p>
-                      <strong className="text-[var(--foreground)]">{t.project.challenge_label}:</strong>{' '}
-                      {project.caseStudy.challenge}
-                    </p>
-                    <p>
-                      <strong className="text-[var(--foreground)]">{t.project.outcome_label}:</strong>{' '}
-                      {project.caseStudy.outcome}
-                    </p>
-                  </div>
+        {/* Collapsible Case Study Details — borderless-sides architectural row with animated white hairline */}
+        <section className="py-12 lg:py-16">
+          <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
+            <details className="group border-y border-[var(--hairline)]">
+              <summary
+                data-cursor="hover"
+                className="group/summary relative flex cursor-pointer list-none items-center justify-between gap-4 py-6 [&::-webkit-details-marker]:hidden"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-white/60 transition-transform duration-500 group-hover/summary:scale-x-100"
+                />
+                <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--foreground)]/65">
+                    {t.project.case_meta_label}
+                  </span>
+                  <span className="font-display text-lg font-medium text-[var(--foreground)] sm:text-xl">
+                    {project.client} · {project.caseStudy?.caseTools ?? project.tags.join(', ')}
+                  </span>
                 </div>
 
-                <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
-                  <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                    <span className="accent-diamond">◆</span> {t.project.techBreakdown_label}
-                  </p>
-                  <ul className="space-y-3 text-[15px] leading-[1.75] text-[var(--foreground)]/70">
-                    {project.caseStudy.techBreakdown.map((item: string, i: number) => (
-                      <li key={i} className="flex gap-3">
-                        <span className="mt-1 shrink-0 text-[var(--accent)]">+</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="flex items-center gap-4">
+                  {project.outputs.length > 0 && (
+                    <span className="hidden translate-x-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--foreground)]/80 opacity-0 transition-all duration-300 group-hover/summary:translate-x-0 group-hover/summary:opacity-100 lg:inline-block">
+                      {project.outputs.slice(0, 3).join(' · ')}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 font-mono text-lg text-white/80 transition-all duration-300 group-hover/summary:-translate-x-1 group-hover/summary:rotate-90 group-hover/summary:border-white group-hover/summary:bg-white group-hover/summary:text-black group-open:rotate-45"
+                  >
+                    +
+                  </span>
                 </div>
+              </summary>
+
+              <div className="border-t border-[var(--hairline)] pb-10 pt-8">
+                {project.caseStudy ? (
+                  <>
+                    <div className="mb-10 flex flex-wrap gap-x-12 gap-y-4 border-b border-[var(--hairline)] pb-6 font-mono text-[11px] uppercase tracking-[0.22em]">
+                      <div>
+                        <span className="text-[var(--foreground)]/65">{t.project.client_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.client}</span>
+                      </div>
+                      <div>
+                        <span className="text-[var(--foreground)]/65">{t.project.role_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.caseStudy.role}</span>
+                      </div>
+                      <div>
+                        <span className="text-[var(--foreground)]/65">{t.project.tools_label}: </span>
+                        <span className="text-[var(--foreground)]">{project.caseStudy.caseTools}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+                      <div>
+                        <p className="mb-5 border-b border-white/15 pb-3 font-mono text-[13px] font-semibold uppercase tracking-[0.32em] text-[var(--accent)] sm:text-[14px]">
+                          {t.project.theProject_label}
+                        </p>
+                        <div className="space-y-5">
+                          <div>
+                            <strong className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--foreground)]">
+                              {t.project.challenge_label}
+                            </strong>
+                            <p className="text-[15px] font-light leading-[1.8] text-[var(--foreground)]/80">
+                              {project.caseStudy.challenge}
+                            </p>
+                          </div>
+                          <div>
+                            <strong className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--foreground)]">
+                              {t.project.outcome_label}
+                            </strong>
+                            <p className="text-[15px] font-light leading-[1.8] text-[var(--foreground)]/80">
+                              {project.caseStudy.outcome}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="lg:border-l lg:border-[var(--hairline)] lg:pl-16">
+                        <p className="mb-5 border-b border-white/15 pb-3 font-mono text-[13px] font-semibold uppercase tracking-[0.32em] text-[var(--accent)] sm:text-[14px]">
+                          {t.project.techBreakdown_label}
+                        </p>
+                        <ul className="space-y-3.5 text-[15px] font-light leading-[1.8] text-[var(--foreground)]/82">
+                          {project.caseStudy.techBreakdown.map((item: string, i: number) => (
+                            <li key={i} className="flex gap-3">
+                              <span className="mt-0.5 shrink-0 text-[var(--accent)]">+</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
               </div>
+            </details>
+          </div>
+        </section>
+
+        {slug === 'cosmos' ? (
+          <section className="mx-auto max-w-[1600px] px-6 pb-20 sm:px-10 lg:px-14 lg:pb-28">
+            <h2 className="mb-7 font-display text-3xl tracking-tight sm:text-5xl">
+              {ru ? 'Внутри павильона' : 'Inside the pavilion'}
+            </h2>
+            <div className="grid items-start gap-8 md:grid-cols-[9fr_20fr] md:gap-5">
+              <figure>
+                <video width={720} height={900} controls muted playsInline preload="none"
+                  aria-label={ru ? 'Съёмка LED-потолка в Москве' : 'LED ceiling filmed in Moscow'}
+                  poster="/posters/works/cosmos/on-site.webp" src="/works/cosmos/on-site.mp4"
+                  className="block aspect-[4/5] w-full rounded-sm bg-black object-contain" />
+                <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-widest text-white/75">
+                  {ru ? 'Съёмка на площадке · 18 с' : 'On-site footage · 18 s'}
+                </figcaption>
+              </figure>
+              <figure>
+                <div className="relative">
+                  <PortfolioImage src={ceiling} loading="lazy"
+                    alt={ru ? 'Спутник и сегменты потолочного экрана' : 'Satellite and ceiling display segments'}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1600px) 69vw, 1012px"
+                    className="block h-auto w-full rounded-sm" />
+                  <FullFrame src={ceiling.src} width={ceiling.width} height={ceiling.height}
+                    alt={ru ? 'Деталь потолка' : 'Ceiling detail'} />
+                </div>
+                <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-widest text-white/75">
+                  {ru ? 'Деталь потолка' : 'Ceiling detail'}
+                </figcaption>
+              </figure>
             </div>
           </section>
-        ) : null}
-
-        {/* Outputs */}
-        <section className="py-24 lg:py-32">
-          <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <div className="grid gap-10 border-t border-[var(--hairline)] pt-12 lg:grid-cols-[1fr_2fr] lg:gap-24">
-              <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-                ({t.project.outputs_label})
-              </p>
-              <div className="flex flex-wrap gap-y-3 gap-x-10 font-display text-[clamp(1.6rem,3.4vw,2.4rem)] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--foreground)]">
-                {project.outputs.map((o) => (
-                  <span key={o} className="flex items-baseline gap-3">
-                    <span aria-hidden="true" className="text-[var(--accent)]">
-                      +
-                    </span>
-                    {o}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Bento — visual cells only (text was moved to Case Study).
-            When `simpleBento` is on, this section is skipped entirely
-            since those projects have no bento images. */}
-        {!project.simpleBento && (
+        ) : !project.simpleBento && !duplicateGrid && !clothBoard && (
           <section className="pb-24 lg:pb-32">
             <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
               <div className="grid grid-cols-12 gap-3 sm:gap-4">
                 <BentoVisual
-                  label="Moodboard"
-                  caption="01 / Reference"
+                  label={ru ? 'Мудборд' : 'Moodboard'}
+                  caption={ru ? '01 / Референс' : '01 / Reference'}
                   aspect="aspect-[4/5] lg:aspect-auto lg:min-h-[360px]"
                   className="col-span-12 lg:col-span-4"
                   src={project.bento?.moodboard}
                 />
                 <BentoVisual
-                  label="Breakdown"
-                  caption="Process — Frame 01"
+                  label={ru ? 'Брейкдаун' : 'Breakdown'}
+                  caption={ru ? 'Процесс — Кадр 01' : 'Process — Frame 01'}
                   aspect="aspect-[16/7]"
                   className="col-span-12 lg:col-span-8"
                   big
                   src={project.bento?.breakdown}
                 />
                 <BentoVisual
-                  label="Frame"
-                  caption="Process — Frame 02"
+                  label={ru ? 'Кадр' : 'Frame'}
+                  caption={ru ? 'Процесс — Кадр 02' : 'Process — Frame 02'}
                   aspect="aspect-square"
                   className="col-span-6"
                   src={project.bento?.frame02}
                 />
                 <BentoVisual
-                  label="Frame"
-                  caption="Process — Frame 03"
+                  label={ru ? 'Кадр' : 'Frame'}
+                  caption={ru ? 'Процесс — Кадр 03' : 'Process — Frame 03'}
                   aspect="aspect-square"
                   className="col-span-6"
                   src={project.bento?.frame03}
@@ -541,12 +672,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           </section>
         )}
 
-        {/* Moodboard / experiments / gallery sections. Each project can
-            opt into the bento layout (varied cell sizes on a 12-col
-            grid) with the `bentoGallery` flag — used for portfolio
-            projects with rich Behance galleries (ThyName, Hoodi,
-            Parfume) where the single-column scroll felt monotonous.
-            Other projects keep the original full-bleed column stack. */}
+        {/* Reserve cropped tiles for references. Show final work in its native ratio. */}
         {project.moodboard && project.moodboard.length > 0 ? (
           project.bentoGallery ? (
             <BentoGallery
@@ -565,7 +691,15 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           )
         ) : null}
 
-        {project.experiments && project.experiments.length > 0 ? (
+        {clothBoard ? (
+          <ProjectGallery
+            label={t.project.experiments_label}
+            items={[clothBoard, ...(project.experiments ?? [])]}
+            title={project.title}
+            kind="experiments"
+            rows={[3]}
+          />
+        ) : project.experiments && project.experiments.length > 0 ? (
           project.bentoGallery ? (
             <BentoGallery
               label={t.project.experiments_label}
@@ -584,70 +718,79 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         ) : null}
 
         {project.gallery && project.gallery.length > 0 ? (
-          project.bentoGallery ? (
-            <BentoGallery
-              label={t.project.gallery_label}
-              items={project.gallery}
-              title={project.title}
-              kind="gallery"
-            />
-          ) : (
-            <ProjectGallery
-              label={t.project.gallery_label}
-              items={project.gallery}
-              title={project.title}
-              kind="gallery"
-            />
-          )
+          <ProjectGallery
+            label={t.project.gallery_label}
+            items={project.gallery}
+            title={project.title}
+            kind="gallery"
+            rows={galleryRows[slug]}
+          />
         ) : null}
 
-        {/* Closing render — full bleed */}
         <section className="relative pb-24 lg:pb-32">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
-              <span className="accent-diamond">◆</span> Final Frame
-            </p>
-            <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
-              {project.cover ? (
-                <>
-                  <PortfolioImage
-                    sizes="(max-width: 1600px) 100vw, 1500px"
-                    src={project.cover}
-                    alt={project.title}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--background)]/55 via-[var(--background)]/10 to-transparent"
-                  />
-                </>
-              ) : (
-                <>
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 opacity-40"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(to right, rgba(245,243,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(245,243,238,0.06) 1px, transparent 1px)',
-                      backgroundSize: '80px 80px',
-                    }}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(8rem,22vw,22rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
-                  >
-                    ◆
-                  </span>
-                </>
-              )}
-              <div className="relative z-10 flex w-full items-end justify-between p-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/70">
-                <span>
-                  <span className="text-[var(--accent)]">+</span> {project.title}
-                </span>
-                <span>{project.year}</span>
-              </div>
-            </div>
+            {mockup ? (
+              <figure>
+                <figcaption className="mb-5 font-display text-xl tracking-tight sm:mb-8 sm:text-2xl">
+                  {ru ? mockup.ru : mockup.en}
+                </figcaption>
+                <div className="relative">
+                  <PortfolioImage src={mockup.src}
+                    alt={ru ? mockup.ru : mockup.en}
+                    sizes="(max-width: 1600px) 100vw, 1488px"
+                    className="block h-auto w-full rounded-sm" loading="lazy" />
+                  <FullFrame src={mockup.src.src} width={mockup.src.width} height={mockup.src.height}
+                    alt={ru ? mockup.ru : mockup.en} />
+                </div>
+              </figure>
+            ) : (
+              <>
+                <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/50">
+                  {ru ? 'Финальный кадр' : 'Final Frame'}
+                </p>
+                <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-sm border border-[var(--hairline)] bg-[var(--foreground)]/[0.015]">
+                  {project.cover ? (
+                    <>
+                      <PortfolioImage
+                        sizes="(max-width: 1600px) 100vw, 1500px"
+                        src={project.cover}
+                        alt={project.title}
+                        className="absolute inset-0 h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--background)]/55 via-[var(--background)]/10 to-transparent"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 opacity-40"
+                        style={{
+                          backgroundImage:
+                            'linear-gradient(to right, rgba(245,243,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(245,243,238,0.06) 1px, transparent 1px)',
+                          backgroundSize: '80px 80px',
+                        }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center font-display text-[clamp(8rem,22vw,22rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.10]"
+                      >
+                        +
+                      </span>
+                    </>
+                  )}
+                  <div className="relative z-10 flex w-full items-end justify-between p-8 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/70">
+                    <span>
+                      <span className="text-[var(--accent)]">+</span> {project.title}
+                    </span>
+                    <span>{project.year}</span>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </section>
 
@@ -681,16 +824,22 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <a
             href={`https://t.me/${t.contact.info.telegram.replace(/^@/, "")}`}
             target="_blank" rel="noreferrer" data-cursor="hover"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-5 text-center font-medium text-black transition-colors hover:bg-white"
+            className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--accent)]/[0.08] px-8 font-mono text-[12px] uppercase tracking-[0.22em] text-[var(--accent)] shadow-[0_0_24px_var(--accent-glow)] transition-all duration-300 hover:bg-[var(--accent)]/[0.18] hover:shadow-[0_0_40px_var(--accent-glow)]"
           >
-            {t.contact.actions.telegram.title} <span aria-hidden="true">↗</span>
+            {t.contact.actions.telegram.title}
           </a>
           <Link
             href={`${prefix || "/"}#schedule`} data-cursor="hover"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-white/35 px-5 text-center font-medium transition-colors hover:border-[var(--accent)]"
+            className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-white/30 px-8 font-mono text-[12px] uppercase tracking-[0.22em] text-white/85 transition-colors hover:border-white/60 hover:text-white"
           >
-            {t.contact.actions.call.title} <span aria-hidden="true">→</span>
+            {t.contact.actions.call.title}
           </Link>
+          <a
+            href="#project-top"
+            className="inline-flex min-h-12 items-center justify-center gap-2 font-mono text-xs uppercase tracking-widest text-white/75 hover:text-[var(--accent)] sm:ml-auto"
+          >
+            {ru ? 'Наверх' : 'Back to top'} <span aria-hidden="true">↑</span>
+          </a>
         </div>
 
         {/* Marquee divider */}
@@ -710,7 +859,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <Link
               href={`${prefix}/works/${next.id}`}
-              className="group block border-t border-[var(--hairline)] pt-12"
+              className="group block border-t border-[var(--hairline)] pt-12 sm:pr-28"
               data-cursor="view"
               data-cursor-label={t.project.next_project}
             >
@@ -732,7 +881,6 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         <Footer />
       </main>
 
-      <ScrollToTop />
     </>
   );
 }

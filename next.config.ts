@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   // Drop the `X-Powered-By: Next.js` header — small response saving + less
   // fingerprinting.
   poweredByHeader: false,
+  // Allow higher quality rendering for portfolio photography/CGI assets.
+  images: {
+    qualities: [75, 92],
+  },
   // Tree-shake heavy libraries so only the helpers actually used ship to the
   // browser, trimming the JS the main thread must parse before the page
   // becomes interactive.

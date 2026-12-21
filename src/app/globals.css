@@ -175,6 +175,12 @@ a, button {
   mix-blend-mode: difference;
 }
 
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  .pv-cursor {
+    display: none !important;
+  }
+}
+
 /* Letter J + chips logo positioning */
 .monogram {
   font-family: var(--font-display), 'Inter Tight', sans-serif;
@@ -205,7 +211,7 @@ a, button {
   z-index: 60;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.05;
+  opacity: 0.018;
   animation: grain-shift 1.2s steps(6) infinite;
 }
 
@@ -247,6 +253,28 @@ a, button {
   .hero .hero-description { font-size: 14px; line-height: 1.45; }
 }
 
+/* Keep the original square composition, including the hands, throughout the scroll. */
+.founder-portrait img {
+  mask-image:
+    linear-gradient(to right, transparent, #000 11%, #000 86%, transparent),
+    linear-gradient(to bottom, transparent, #000 5%, #000 81%, transparent);
+  mask-composite: intersect;
+}
+@keyframes founder-drift {
+  from { transform: translateY(-3%); }
+  to { transform: translateY(3%); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .founder-portrait { view-timeline-name: --founder; }
+    .founder-portrait img {
+      animation: founder-drift linear both;
+      animation-timeline: --founder;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
 /* Native dialog keeps the player above all page decorations. */
 .reel-dialog {
   transition: opacity 500ms, display 500ms allow-discrete, overlay 500ms allow-discrete;
@@ -259,14 +287,26 @@ a, button {
   .reel-dialog, .reel-dialog .reel-panel { transition: none; }
 }
 
+/* Project pages have inline contact links below the gallery. */
+body:has(main[data-project-id]) a.floating-control {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .floating-control {
-    width: 44px;
-    height: 44px;
     bottom: max(12px, env(safe-area-inset-bottom));
   }
-  .floating-control > svg { width: 22px; height: 22px; }
-  button.floating-control { left: 12px; }
-  a.floating-control { right: 12px; }
+  button.floating-control {
+    width: 44px;
+    height: 44px;
+    left: auto;
+    right: 12px;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
+  }
+  a.floating-control {
+    width: auto;
+    height: auto;
+    right: 12px;
+  }
   body:has(.consent-banner) .floating-control { visibility: hidden; }
 }

@@ -115,26 +115,22 @@
         "context": "The result is a hypnotic, seamless ambient piece that pulls foot traffic and increases dwell time on location. Thanks to the UE build, the scene is ready for fast customization of color, scale or branding integration.",
         "collaborators": [
           {
-            "role": "Direction & 2D",
+            "role": "Direction & 3D / UE5",
             "name": "Epov"
           }
         ],
         "links": {},
         "moodboard": [
-          "/works/cosmos/frame-01.webp",
           "/works/cosmos/frame-02.webp",
           "/works/cosmos/frame-03.webp",
           "/works/cosmos/frame-04.webp",
           "/works/cosmos/frame-06.webp",
-          "/works/cosmos/frame-07.webp",
           "/works/cosmos/frame-08.webp",
           "/works/cosmos/frame-09.webp",
           "/works/cosmos/frame-11.webp",
-          "/works/cosmos/frame-12.webp",
           "/works/cosmos/frame-13.webp",
           "/works/cosmos/frame-14.webp",
           "/works/cosmos/frame-15.webp",
-          "/works/cosmos/frame-16.webp",
           "/works/cosmos/frame-17.webp"
         ],
         "bentoGallery": true,
@@ -444,12 +440,12 @@
   "services": {
     "section_label": "Services",
     "title": "Services",
-    "subtitle": "Choose a service to see an example, what’s included and the starting price.",
+    "subtitle": "Choose a track to see an example, deliverables and typical timeline. Detailed project estimate within 24 hours.",
     "items": [
       {
         "number": "01",
         "title": "Motion & visual effects",
-        "price": "from 15,000 ₽ / from $250",
+        "price": "1–3 weeks",
         "description": "I match cloth, fluid or particle simulations to your camera and shot timing.",
         "bizDescription": "Show how a material moves, stretches or changes shape. Review the motion before the final render.",
         "tools": [
@@ -465,7 +461,7 @@
       {
         "number": "02",
         "title": "CGI production",
-        "price": "from 25,000 ₽ / from $400",
+        "price": "2–4 weeks",
         "description": "I take the sequence from storyboard to final composite. We lock pacing and camera angles in an animatic.",
         "bizDescription": "I design the film around its destination, from a product launch page to an overhead exhibition screen.",
         "tools": [
@@ -474,13 +470,13 @@
           "After Effects",
           "DaVinci Resolve"
         ],
-        "outcome": "A finished film and agreed platform edits. A film up to 15 seconds typically takes 2–4 weeks.",
+        "outcome": "A finished film and agreed platform edits.",
         "exampleId": "cosmos"
       },
       {
         "number": "03",
         "title": "Art direction & look development",
-        "price": "from 10,000 ₽ / from $150",
+        "price": "5–10 days",
         "description": "I build reference boards and test frames with lighting, materials and camera settings your team can carry across shots.",
         "bizDescription": "Compare lighting and material studies to choose how your product should feel before animation begins.",
         "tools": [
@@ -490,6 +486,23 @@
           "Houdini"
         ],
         "outcome": "A reference board and approved style frames showing colour, light and texture.",
+        "exampleId": "parfume-simulation"
+      },
+      {
+        "number": "04",
+        "title": "AI + CG production & integration",
+        "price": "5–14 days",
+        "description": "I combine AI background replacement, concepting and high-res upscaling with exact 3D product geometry and compositing.",
+        "bizDescription": "Swap environments, adapt scenes across aspect ratios, and upscale footage while keeping your product 100% brand-accurate.",
+        "tools": [
+          "Houdini",
+          "Blender",
+          "AI Upscale",
+          "Veo",
+          "Higgsfield",
+          "DaVinci Resolve"
+        ],
+        "outcome": "Brand-exact 3D products integrated into controllable environments without generative artifacts on logos or geometry.",
         "exampleId": "parfume-simulation"
       }
     ],
@@ -556,13 +569,13 @@
       {
         "number": "01",
         "title": "Brief",
-        "description": "We discuss the product, audience, platforms and launch date.",
+        "description": "We review the product, platforms, launch date and your initial inputs and references.",
         "deliverable": "A written brief, estimate and schedule."
       },
       {
         "number": "02",
         "title": "Direction",
-        "description": "We pick a mood, colour palette and visual references.",
+        "description": "Based on the brief, I separately curate the visual style: lighting, materials, palette and motion cues.",
         "deliverable": "A moodboard for the agreed direction."
       },
       {
@@ -610,7 +623,7 @@
       "location_label": "Location",
       "location": "Moscow / Remote Worldwide",
       "schedule_label": "Project Availability",
-      "schedule": "Tue, Wed, Fri (Full-time) | Thu (Part-time / Consultations)",
+      "schedule": "Mon–Fri · Remote Worldwide",
       "response_label": "Communication",
       "response": "Response within 2 hours"
     }
@@ -647,7 +660,7 @@
     "info": {
       "email": "cggeneralistandrey@gmail.com",
       "telegram": "@aepov_2kzz",
-      "location": "Moscow, 60-letiya Oktyabrya Prospekt, 11",
+      "location": "Moscow · Remote worldwide",
       "calendly": "https://calendly.com/cggeneralistandrey/30min"
     },
     "actions": {
@@ -691,39 +704,55 @@
   "faq": {
     "section_label": "FAQ",
     "title": "Questions Clients Ask",
-    "subtitle": "Pricing, timelines and process.",
+    "subtitle": "Timelines, scope quoting, AI+CG pipelines, NDA and the Client Portal.",
     "items": [
       {
         "q": "How do I start a project?",
-        "a": "Book a call, message me on Telegram or send an email. If you prefer to describe your project in writing, open the short brief below. Budget and timing can wait."
+        "a": "Book a discovery slot on the calendar, message me on Telegram or send the short brief below. I reply within 2 hours to clarify details and deliver a written estimate, schedule and Client Portal access within 24 hours."
       },
       {
         "q": "How long does a project take?",
-        "a": "Product render: 2–3 days. Short animation (up to 15s): 2–4 weeks. Large campaigns are discussed individually."
+        "a": "Hero product stills take 2–5 days. Houdini simulations (cloth, liquid, particles) take 1–3 weeks. Full CGI launch films up to 15–30 seconds typically run 2–4 weeks."
       },
       {
-        "q": "What are your rates?",
-        "a": "Art direction starts at $150, motion and effects at $250, and CGI production at $400. The final quote depends on duration, scene complexity and the number of edits."
+        "q": "How is project pricing calculated?",
+        "a": "Every quote is tailored to shot count, simulation complexity (Vellum, FLIP), duration, and required delivery ratios. After a brief or short call, you receive a fixed transparent scope quote within 24 hours."
+      },
+      {
+        "q": "How do you combine AI with traditional 3D/CG (Houdini, Blender)?",
+        "a": "Pure AI frequently distorts brand logos, packaging and physical behaviour. I run a hybrid pipeline: hero geometry, lighting and physics are built accurately in Houdini and Blender, while AI accelerates concept exploration, background replacement and clean high-resolution upscaling."
+      },
+      {
+        "q": "Can you upscale existing renders or replace backgrounds with AI?",
+        "a": "Yes. If you already have 3D renders, product photography or raw clips, I can replace or extend the environment, reframe for 16:9 / 9:16 and upscale cleanly without generative artifacts on your product."
       },
       {
         "q": "How do we control the process if I don't know 3D?",
-        "a": "We review the brief and budget, then choose a style from visual references. A rough cut lets you judge movement and pacing. Still frames show the lighting and materials. Finally, we check the finished film and its delivery formats. You can give feedback in everyday language."
+        "a": "Every commission runs inside a private 5-stage Client Portal: Brief, Direction (refboard), Animatic (timing), Lookdev (Solid vs Render comparison) and Final Delivery. You review and approve each milestone in plain language before we move to expensive final renders."
       },
       {
-        "q": "Why use Blender/Houdini instead of Cinema 4D?",
-        "a": "This stack provides a highly flexible, procedural pipeline. Houdini handles the most complex Vellum and particle simulations flawlessly, while Blender offers incredibly fast iteration times for lookdev and layout."
+        "q": "How many revision rounds are included?",
+        "a": "One structured revision round is included at each of the first four milestones (Brief through Lookdev). That protects your budget and ensures zero surprises when we render the final master."
       },
       {
-        "q": "Why choose 3D instead of a photo or video shoot?",
-        "a": "With 3D you're not limited by the physical product, a location or shooting logistics — it can be shown from any angle, color or environment and reused across ads, web and social without reshooting. Ideal when the product doesn't exist yet or needs many variations."
+        "q": "Do you work under NDA and keep unreleased products private?",
+        "a": "Yes. Every project in the Client Portal has an explicit NDA flag (date-bound or perpetual) that blocks public portfolio publishing until you grant written clearance."
       },
       {
-        "q": "Do you work with studios and agencies?",
-        "a": "Yes. I can lead the full project or join your team for lighting, rendering or simulations of fabric, liquids, smoke and particles."
+        "q": "Do you deliver source files (.hip, .blend), EXR passes and AOVs?",
+        "a": "Yes, when agreed in the brief. For studios and internal teams I deliver clean Houdini/Blender scene files, Alembic/VDB caches, multi-channel EXR sequences and documented compositing passes."
       },
       {
-        "q": "Do you combine AI with CG?",
-        "a": "Yes — that's where the best results come from. I use AI to speed up ideation, references and texture exploration, then build the final, brand-accurate and fully controllable result in CG."
+        "q": "Do you produce visuals for large LED screens, exhibitions and non-standard ratios?",
+        "a": "Yes — for example, the Cosmos pavilion panorama in Moscow was built in Unreal Engine 5 as a seamless overhead LED loop. Resolution, frame rate and contrast are calibrated specifically for the target display."
+      },
+      {
+        "q": "Why Houdini, Blender and Unreal Engine 5 instead of Cinema 4D alone?",
+        "a": "This stack combines procedural power with iteration speed: Houdini handles complex cloth, fluid and particle physics, Blender Cycles/Octane delivers fast photoreal lookdev, and UE5 powers real-time large-scale spatial canvases."
+      },
+      {
+        "q": "Can agencies or studios bring you in for a specific pipeline stage?",
+        "a": "Yes. I can lead a full film end-to-end or plug into your production team solely for Houdini Vellum/FLIP sims, lighting/lookdev or AI+CG scene integration."
       }
     ],
     "show_all": "Show all",

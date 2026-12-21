@@ -37,7 +37,7 @@ export default function Contact() {
   }, []);
 
   return (
-    <section id="contact" ref={ref} className="scroll-mt-12 py-14 sm:py-24 lg:py-36">
+    <section id="contact" ref={ref} className="scroll-mt-24 py-14 sm:py-24 lg:py-36">
       <div className={`reveal mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14 ${shown ? 'is-in' : ''}`}>
         <h2 className="font-display text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.98] tracking-[-0.04em]">
           {t.contact.title}

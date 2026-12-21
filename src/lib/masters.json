@@ -1,0 +1,42 @@
+[
+  {
+    "label": "4K",
+    "ru": "Ленты",
+    "en": "Ribbons",
+    "size": "3840 × 2160",
+    "mb": 88,
+    "src": "/masters/ribbon.mp4",
+    "web": "/works/parfume-simulation/vid-03.mp4",
+    "poster": "/posters/works/parfume-simulation/vid-03.webp"
+  },
+  {
+    "label": "4K",
+    "ru": "Индиго",
+    "en": "Indigo",
+    "size": "2160 × 3840",
+    "mb": 51,
+    "src": "/masters/indigo.mp4",
+    "web": "/works/parfume-simulation/vid-04.mp4",
+    "poster": "/posters/works/parfume-simulation/vid-04.webp"
+  },
+  {
+    "label": "HQ",
+    "ru": "Шёлк",
+    "en": "Silk",
+    "size": "2160 × 2900",
+    "mb": 30,
+    "src": "/masters/silk.mp4",
+    "web": "/works/parfume-simulation/vid-01.mp4",
+    "poster": "/posters/works/parfume-simulation/vid-01.webp"
+  },
+  {
+    "label": "HQ",
+    "ru": "Fenty Skin",
+    "en": "Fenty Skin",
+    "size": "2160 × 2900",
+    "mb": 40,
+    "src": "/masters/fenty-skin.mp4",
+    "web": "/masters/fenty-skin-hd.mp4",
+    "poster": "/masters/fenty-skin.webp"
+  }
+]

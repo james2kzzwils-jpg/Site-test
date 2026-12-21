@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 
 export default function Marquee({
   items,
-  separator = '◆',
+  separator = '·',
   className = '',
 }: {
   items: ReactNode[];
