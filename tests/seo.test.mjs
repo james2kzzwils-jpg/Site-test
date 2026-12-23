@@ -47,3 +47,37 @@ test('sitemap and static HTML agree in both languages', { skip: !origin }, async
     }
   }
 });
+
+test('robots.txt, llms.txt, llms-full.txt and RU GEO signals are live', { skip: !origin }, async () => {
+  const robots = await (await fetch(origin + '/robots.txt')).text();
+  for (const agent of ['GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot']) {
+    const idx = robots.indexOf('User-Agent: ' + agent);
+    assert.ok(idx !== -1, 'Missing allow rule for ' + agent);
+    const slice = robots.slice(idx, idx + 120);
+    assert.ok(slice.includes('Allow: /'), agent + ' should allow /');
+    assert.ok(slice.includes('Disallow: /portal'), agent + ' should disallow /portal');
+  }
+
+  for (const path of ['/llms.txt', '/llms-full.txt']) {
+    const res = await fetch(origin + path);
+    assert.equal(res.status, 200, path);
+    const text = await res.text();
+    assert.ok(text.includes('/ru'), path + ' missing /ru');
+    assert.ok(text.includes('/works/cosmos'), path + ' missing /works/cosmos');
+    assert.ok(/concert/i.test(text) && /LED/i.test(text), path + ' missing EN event/concert/LED terms');
+    assert.ok(/концерт/i.test(text) && /ивент/i.test(text) && /реклам/i.test(text), path + ' missing RU event/concert/ad terms');
+  }
+
+  const ruHtml = await (await fetch(origin + '/ru')).text();
+  const ld = Array.from(ruHtml.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g), m => JSON.parse(m[1])).flat();
+  const person = ld.find(o => o['@type'] === 'Person');
+  const service = ld.find(o => o['@type'] === 'ProfessionalService');
+  const video = ld.find(o => o['@type'] === 'VideoObject');
+  assert.ok(person && person.name === 'Андрей Эпов', 'RU Person JSON-LD name');
+  assert.ok(service && service.serviceType?.some(t => /ивент|концерт/i.test(t)), 'RU ProfessionalService serviceType');
+  assert.ok(video && video.contentUrl?.includes('Showreel'), 'RU Showreel VideoObject');
+
+  for (const item of ru.faq.items) {
+    assert.ok(ruHtml.includes(item.q), 'Missing SSR FAQ question on /ru: ' + item.q);
+  }
+});
