@@ -11,7 +11,20 @@ export const baseMetadata: Metadata = {
   metadataBase: new URL("https://aepovcg.pro"),
   title: { default: "Epov Creative Labs", template: "%s — Epov Creative Labs" },
   creator: "Andrey Epov",
-  robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+      "max-snippet": -1,
+    },
+  },
+  other: {
+    "llms-txt": "https://aepovcg.pro/llms.txt",
+  },
 };
 
 export default function SiteLayout({ children, locale = 'en', marketing = false }: {

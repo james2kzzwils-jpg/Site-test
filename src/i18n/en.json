@@ -23,7 +23,7 @@
     "kicker": "Andrey Epov · 3D Artist",
     "title_line1": "Giving Form",
     "title_line2": "to the Invisible",
-    "subtitle": "I create CGI for product launches, simulate fabrics and design motion graphics for large-scale displays.",
+    "subtitle": "I create CGI and 3D motion visuals for live events, concerts, LED screens, and product launch commercials.",
     "cta_works": "Projects",
     "cta_contact": "Start a Project",
     "scroll": "Scroll to selected work",
@@ -462,8 +462,8 @@
         "number": "02",
         "title": "CGI production",
         "price": "2–4 weeks",
-        "description": "I take the sequence from storyboard to final composite. We lock pacing and camera angles in an animatic.",
-        "bizDescription": "I design the film around its destination, from a product launch page to an overhead exhibition screen.",
+        "description": "End-to-end production from storyboard to final composite: concert and event stage visuals, LED screen loops, and photoreal 3D product commercials.",
+        "bizDescription": "I design the film around its destination — from a product launch campaign or retail display to a live concert stage or exhibition LED ceiling.",
         "tools": [
           "Blender",
           "Houdini",
@@ -753,6 +753,14 @@
       {
         "q": "Can agencies or studios bring you in for a specific pipeline stage?",
         "a": "Yes. I can lead a full film end-to-end or plug into your production team solely for Houdini Vellum/FLIP sims, lighting/lookdev or AI+CG scene integration."
+      },
+      {
+        "q": "Do you create 3D stage visuals and CGI for concerts, festivals and live events?",
+        "a": "Yes. I design seamless looping stage visuals, show intros and architectural LED content for concerts, festivals, conferences and exhibitions using Unreal Engine 5 and Houdini — calibrated to custom LED aspect ratios, 24/60 fps and live stage lighting (e.g. Cosmos. Moscow)."
+      },
+      {
+        "q": "Can you produce 3D product commercials and social launch ads?",
+        "a": "Yes. I build photoreal CGI commercials and modular ad cuts for perfume, cosmetics, apparel and hardware without physical shoots — delivering 16:9 masters, 9:16 social edits and DOOH screen adaptations (e.g. Perfume Simulation and Hoodi)."
       }
     ],
     "show_all": "Show all",

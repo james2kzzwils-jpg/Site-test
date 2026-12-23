@@ -1,31 +1,32 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
 
-// NOTE: Cloudflare's "Managed robots.txt" can override this at the edge.
-// This file is the application source-of-truth: it allows search engines and
-// citation/answer AI crawlers, blocks AI *training* crawlers, and keeps the
-// private client portal out of every index.
+// NOTE: Cloudflare's "Managed robots.txt" or AI Crawl Control can override this
+// at the edge. This file is the application source-of-truth: it explicitly
+// welcomes search engines and AI search / citation / discovery crawlers so LLMs
+// can recommend Epov Creative Labs for events, concerts, LED screens, and
+// product commercials, while keeping the private client portal out of every index.
 export default function robots(): MetadataRoute.Robots {
-  // Crawlers allowed to index everything except the technical folders.
-  // Each agent gets its own explicit group (Allow/Disallow repeated) so the
-  // file is unambiguous and robust when merged with Cloudflare's managed block.
   const allowedAgents = [
     '*',
+    'Googlebot',
+    'Yandex',
     'OAI-SearchBot',
-    'PerplexityBot',
-    'ClaudeBot',
-    'Google-Extended',
-  ];
-
-  // AI training crawlers — blocked to honour "citation without training".
-  const blockedAgents = [
+    'ChatGPT-User',
     'GPTBot',
-    'CCBot',
-    'Bytespider',
-    'Amazonbot',
+    'PerplexityBot',
+    'Perplexity-User',
+    'ClaudeBot',
+    'Claude-SearchBot',
+    'Claude-User',
+    'Google-Extended',
     'Applebot-Extended',
     'meta-externalagent',
+    'Amazonbot',
   ];
+
+  // Low-value bulk scrapers remain blocked.
+  const blockedAgents = ['CCBot', 'Bytespider'];
 
   return {
     rules: [

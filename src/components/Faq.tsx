@@ -63,7 +63,8 @@ export default function Faq() {
   const [showAll, setShowAll] = useState(false);
 
   const items = t.faq.items;
-  const visibleItems = showAll ? items : items.slice(0, VISIBLE_COUNT);
+  const primaryItems = items.slice(0, VISIBLE_COUNT);
+  const extraItems = items.slice(VISIBLE_COUNT);
 
   return (
     <section id="faq" ref={sectionRef} className="relative scroll-mt-24 py-14 sm:py-24 lg:py-36">
@@ -84,7 +85,7 @@ export default function Faq() {
         </div>
 
         <div className={`mx-auto ${shown ? 'reveal is-in' : 'reveal'}`}>
-          {visibleItems.map((item, i) => (
+          {primaryItems.map((item, i) => (
             <FaqRow
               key={i}
               item={item}
@@ -93,6 +94,30 @@ export default function Faq() {
               onToggle={() => setOpenIndex((prev) => (prev === i ? null : i))}
             />
           ))}
+
+          {extraItems.length > 0 && (
+            <div
+              aria-hidden={!showAll}
+              className={`grid overflow-hidden transition-all duration-400 ease-out ${
+                showAll ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+              }`}
+            >
+              <div className="min-h-0" inert={!showAll}>
+                {extraItems.map((item, offset) => {
+                  const i = VISIBLE_COUNT + offset;
+                  return (
+                    <FaqRow
+                      key={i}
+                      item={item}
+                      index={i}
+                      open={openIndex === i}
+                      onToggle={() => setOpenIndex((prev) => (prev === i ? null : i))}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <a href="#brief" className="inline-block py-5 text-[var(--accent)] hover:underline">{t.faq.brief} →</a>
           {items.length > VISIBLE_COUNT && (
