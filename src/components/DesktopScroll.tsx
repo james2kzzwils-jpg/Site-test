@@ -30,7 +30,7 @@ export default function DesktopScroll() {
       const el = document.querySelector(href);
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el as HTMLElement, { offset: -40, duration: 1.4 });
+      lenis.scrollTo(el as HTMLElement, { offset: -88, duration: 0.85 });
     };
     document.addEventListener('click', onAnchorClick);
 

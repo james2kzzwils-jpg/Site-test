@@ -62,7 +62,7 @@ export function languages(path: string) {
   return { en: english, ru: SITE_URL + '/ru' + path, 'x-default': english };
 }
 
-function meta(
+export function meta(
   locale: Locale,
   path: string,
   title: string,
@@ -84,7 +84,7 @@ function meta(
       siteName: SITE_NAME,
       url: urls[locale],
       locale: locale === 'ru' ? 'ru_RU' : 'en_US',
-      images: [{ url: image, width: 1600, height: 900, alt: title }],
+      images: [{ url: image, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -111,11 +111,11 @@ export function pageMeta(locale: Locale, path = '') {
     locale,
     path,
     russian
-      ? 'Андрей Эпов · CGI, 3D-графика для ивентов, концертов и рекламы продуктов'
-      : 'Andrey Epov · CGI & 3D Motion for Events, Concerts & Product Ads',
+      ? 'Андрей Эпов · 3D-реклама и графика для LED-экранов'
+      : 'Andrey Epov · Product CGI & LED screen visuals',
     russian
-      ? 'Epov Creative Labs (Андрей Эпов) — 3D-моушн и CGI для брендов, агентств и ивентов: сценическая графика для концертов и LED-экранов (UE5), рекламные 3D-ролики продуктов, симуляции в Houdini и AI+CG продакшн. Оценка за 24 часа.'
-      : 'Epov Creative Labs (Andrey Epov) — founder-led CGI & 3D motion studio: stage & LED screen visuals for concerts, events and exhibitions (UE5), photoreal 3D product commercials, Houdini simulations and AI+CG production.',
+      ? 'Андрей Эпов, 3D-моушн-дизайнер. Реклама парфюмерии и одежды, графика для концертов и выставок, симуляции Houdini. Смотрите кейсы и отправляйте бриф.'
+      : 'Andrey Epov, 3D motion designer. Explore fragrance and fashion CGI, concert and exhibition visuals, and Houdini simulations. Send a brief for an estimate.',
     '/works/cosmos/cover.webp',
     HOME_KEYWORDS[locale],
   );
@@ -163,6 +163,7 @@ export function CasePage({ locale, slug }: { locale: Locale; slug: string }) {
     <>
       <JsonLd
         data={[
+          personLd(locale),
           creativeWorkLd(project, prefix),
           breadcrumbLd(project, prefix),
           ...(videoLd ? [videoLd] : []),

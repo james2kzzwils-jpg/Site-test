@@ -566,7 +566,7 @@ export default function PortalProcessPreview() {
                 <div className="min-w-0">
                   <span
                     className={`block font-mono text-[10px] tracking-[0.2em] ${
-                      active ? 'text-[var(--accent)]' : 'text-white/45'
+                      active ? 'text-[var(--accent)]' : 'text-white/65'
                     }`}
                   >
                     {s.number}
@@ -673,7 +673,7 @@ export default function PortalProcessPreview() {
               {/* Compact Thread Activity */}
               <div className="mt-5 space-y-2.5 text-xs leading-relaxed text-white/65">
                 <p className="flex gap-2">
-                  <span className="font-mono text-white/45">→</span>
+                  <span className="font-mono text-white/65">→</span>
                   <span>
                     <strong className="font-medium text-white/90">
                       {ru ? 'Андрей Эпов:' : 'Andrey Epov:'}
@@ -731,7 +731,7 @@ export default function PortalProcessPreview() {
                     type="button"
                     data-cursor="hover"
                     onClick={resetSandbox}
-                    className="ml-auto font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 underline underline-offset-4 transition-colors hover:text-white"
+                    className="ml-auto font-mono text-[10px] uppercase tracking-[0.2em] text-white/65 underline underline-offset-4 transition-colors hover:text-white"
                   >
                     {ru ? 'Сбросить' : 'Reset'}
                   </button>

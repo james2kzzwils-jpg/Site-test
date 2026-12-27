@@ -23,7 +23,6 @@ export const SAME_AS = [
   'https://www.instagram.com/2kzz___/',
   'https://www.linkedin.com/in/andrey-epov-cg',
   'https://t.me/aepov_2kzz',
-  'https://vimeo.com/1166636825',
 ];
 
 export const CONTACT_EMAIL = 'cggeneralistandrey@gmail.com';
@@ -89,11 +88,9 @@ export function personLd(locale: SeoLocale = 'en') {
     '@type': 'Person',
     '@id': `${SITE_URL}/#person`,
     name: isRu ? PERSON_NAME_RU : PERSON_NAME,
-    alternateName: isRu
-      ? [PERSON_NAME, SITE_NAME]
-      : [PERSON_NAME_RU, SITE_NAME],
+    alternateName: isRu ? PERSON_NAME : PERSON_NAME_RU,
     url: isRu ? `${SITE_URL}/ru` : SITE_URL,
-    image: absUrl('/works/cosmos/cover.webp'),
+    image: absUrl('/about/andrey-epov.jpg'),
     jobTitle: isRu
       ? [
           '3D-моушн дизайнер',
@@ -108,7 +105,7 @@ export function personLd(locale: SeoLocale = 'en') {
           'Event & Stage Visuals Director',
         ],
     description: isRu ? SITE_DESCRIPTION_RU : SITE_DESCRIPTION,
-    email: `mailto:${CONTACT_EMAIL}`,
+    email: CONTACT_EMAIL,
     worksFor: { '@id': `${SITE_URL}/#business` },
     knowsLanguage: ['en', 'ru'],
     knowsAbout: isRu
@@ -159,7 +156,6 @@ export function professionalServiceLd(locale: SeoLocale = 'en') {
     image: absUrl('/works/cosmos/cover.webp'),
     description: isRu ? SITE_DESCRIPTION_RU : SITE_DESCRIPTION,
     founder: { '@id': `${SITE_URL}/#person` },
-    priceRange: '$$',
     areaServed: isRu
       ? ['Москва', 'Россия', 'Весь мир (удалённо)']
       : ['Worldwide', 'Moscow', 'Russia'],
@@ -232,8 +228,8 @@ export function showreelVideoLd(locale: SeoLocale = 'en') {
       ? 'Шоурил Андрея Эпова — 3D-моушн, CGI для ивентов, концертов и рекламы продуктов'
       : 'Andrey Epov Showreel — 3D Motion, Event/Concert LED Visuals & Product CGI',
     description: isRu ? SITE_DESCRIPTION_RU : SITE_DESCRIPTION,
-    thumbnailUrl: [absUrl('/works/cosmos/cover.webp')],
-    contentUrl: absUrl('/showreel/Andrey Epov Showreel.mp4'),
+    thumbnailUrl: [absUrl(process.env.NEXT_PUBLIC_REEL_BASE ? process.env.NEXT_PUBLIC_REEL_BASE + '.jpg' : '/works/cosmos/cover.webp')],
+    contentUrl: absUrl(process.env.NEXT_PUBLIC_REEL_BASE ? process.env.NEXT_PUBLIC_REEL_BASE + '.mp4' : '/showreel/Andrey%20Epov%20Showreel.mp4'),
     uploadDate: '2025-09-01',
     inLanguage: isRu ? 'ru' : 'en',
     creator: { '@id': `${SITE_URL}/#person` },
@@ -281,7 +277,7 @@ export function creativeWorkLd(project: Project, prefix = '') {
     genre: project.category,
     keywords: Array.from(keywordSet).join(', '),
     creator: { '@id': `${SITE_URL}/#person` },
-    ...(project.client
+    ...(project.client && project.client !== 'R&D'
       ? { sourceOrganization: { '@type': 'Organization', name: project.client } }
       : {}),
     dateCreated: isoDate,

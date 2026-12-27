@@ -100,7 +100,7 @@ export default function Footer() {
 
       <div className="relative border-t border-[var(--hairline)]">
         <div className="mx-auto flex max-w-[1600px] flex-col items-start justify-between gap-3 px-6 pt-6 pb-20 sm:flex-row sm:items-center sm:px-10 sm:pr-32 sm:pb-10 lg:px-14 lg:pr-36">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/35">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
             <span>© {new Date().getFullYear()} {t.footer.brand}. {t.footer.rights}</span>
             <Link
               href={`${prefix}/privacy`}
@@ -118,7 +118,7 @@ export default function Footer() {
               {t.footer.cookieSettings}
             </button>
           </div>
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/35">
+          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
             <span
               aria-hidden="true"
               className="h-[6px] w-[6px] animate-pulse rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent-glow)]"

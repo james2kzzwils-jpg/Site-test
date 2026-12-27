@@ -59,6 +59,7 @@ export default function ConsentAnalytics() {
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a');
+      if (link?.origin === location.origin && link.hash === '#contact') track('contact_click');
       if (link?.origin === location.origin && link.hash === '#schedule') track('schedule_click');
       if (link?.protocol === 'mailto:') track('email_click');
       if (link?.hostname === 't.me') track('telegram_click');
@@ -74,7 +75,17 @@ export default function ConsentAnalytics() {
   }, []);
 
   useEffect(() => {
-    if (/^\/(ru\/)?works\//.test(path)) track('project_view');
+    // A first-time visitor may accept after the route has mounted.
+    let counted = false;
+    function pageView() {
+      if (counted || getStoredConsent() !== 'accepted') return;
+      counted = true;
+      if (/^\/(ru\/)?works\//.test(path)) track('project_view');
+      if (/^\/(ru\/)?services\//.test(path)) track('service_view');
+    }
+    pageView();
+    window.addEventListener('consent-changed', pageView);
+    return () => window.removeEventListener('consent-changed', pageView);
   }, [path]);
   return null;
 }
