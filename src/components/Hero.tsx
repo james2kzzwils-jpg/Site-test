@@ -44,6 +44,7 @@ export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [showReel, setShowReel] = useState(false);
   const [clipIdx, setClipIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [cinemaMode, setCinemaMode] = useState(false);
 
   const {
@@ -61,7 +62,7 @@ export default function Hero() {
     : selected;
 
   const ctaBase =
-    'inline-flex w-full items-center justify-center gap-3 rounded-full border-2 px-8 py-3.5 font-mono text-[12px] uppercase tracking-[0.22em] transition-all duration-300';
+    'inline-flex w-full items-center justify-center gap-3 rounded-full border-2 px-5 py-3.5 font-mono text-xs uppercase tracking-[0.12em] sm:px-7 transition-all duration-300';
 
   useEffect(() => {
     if (!cinemaMode) return;
@@ -104,7 +105,7 @@ export default function Hero() {
           unoptimized
           className="absolute inset-0 h-full w-full object-cover"
         />
-        {!showReel && <VideoPreview key={activeClip.src} src={activeClip.src} />}
+        {!showReel && !paused && <VideoPreview key={activeClip.src} src={activeClip.src} />}
         <div
           className={`pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505]/88 via-[#050505]/50 to-[#050505]/25 transition-opacity duration-500 ${
             cinemaMode ? 'opacity-0' : 'opacity-100'
@@ -140,19 +141,15 @@ export default function Hero() {
       <div
         ref={containerRef}
         inert={cinemaMode}
-        className={`relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-8 pt-24 transition-opacity duration-500 sm:px-10 sm:pb-12 sm:pt-28 lg:px-14 lg:pb-14 lg:pt-32 ${
+        className={`hero-content relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-6 pb-8 pt-24 transition-opacity duration-500 sm:px-10 sm:pb-12 sm:pt-28 lg:px-14 lg:pb-14 lg:pt-32 ${
           cinemaMode ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
-        <h1 className="sr-only">
-          {titleLine1} {titleLine2}
-        </h1>
-
         {/* Top bar: Studio Kicker + Clear Open for Collaborations Pill */}
         <div className="hero-kicker flex flex-wrap items-center justify-between gap-4">
           <p
             data-reveal
-            className="reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--foreground)]/75"
+            className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--foreground)]/75"
           >
             <span
               aria-hidden="true"
@@ -165,7 +162,7 @@ export default function Hero() {
             href="#contact"
             data-reveal
             data-cursor="hover"
-            className="reveal inline-flex items-center gap-2.5 rounded-full border border-[var(--hairline-strong)] bg-black/45 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--foreground)]/90 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="reveal hidden sm:inline-flex items-center gap-2.5 rounded-full border border-[var(--hairline-strong)] bg-black/45 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--foreground)]/90 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <span
               aria-hidden="true"
@@ -175,43 +172,29 @@ export default function Hero() {
           </a>
         </div>
 
-        {/* Lower-left CTA pair over clean unobstructed video */}
-        <div className="mt-auto pb-8 sm:pb-10">
-          <div
-            data-reveal
-            className="reveal inline-grid auto-cols-fr grid-flow-row justify-items-stretch gap-3 self-start sm:grid-flow-col sm:gap-5"
-          >
+        <div className="mt-auto pb-6 pt-7 sm:pb-10">
+          <h1 className="mb-6 max-w-4xl font-display text-[clamp(1.55rem,4.3vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.045em] text-balance text-white drop-shadow-lg">
+            {titleLine1}{' '}<span className="min-[375px]:block">{titleLine2}</span>
+          </h1>
+          <div className="inline-grid auto-cols-fr grid-flow-row justify-items-stretch gap-3 sm:grid-flow-col sm:gap-4">
             <Magnetic>
-              <button
-                type="button"
-                onClick={() => setShowReel(true)}
-                aria-haspopup="dialog"
-                className={`${ctaBase} border-[var(--accent)] bg-[var(--accent)]/[0.08] text-[var(--accent)] shadow-[0_0_24px_var(--accent-glow)] backdrop-blur-sm hover:bg-[var(--accent)]/[0.18] hover:shadow-[0_0_40px_var(--accent-glow)]`}
-                data-cursor="hover"
-              >
-                <span aria-hidden="true" className="text-[12px]">
-                  ▶
-                </span>
-                {showreelCta}
-              </button>
+              <a href="#contact" data-cursor="hover"
+                className={`${ctaBase} border-[var(--accent)] bg-[var(--accent)] text-black hover:border-white hover:bg-white`}>
+                {startProjectCta} <span aria-hidden="true">↗</span>
+              </a>
             </Magnetic>
             <Magnetic>
-              <a
-                href="#contact"
-                className={`${ctaBase} group border-[var(--foreground)]/30 bg-black/35 text-[var(--foreground)]/85 backdrop-blur-sm hover:border-[var(--foreground)]/60 hover:text-[var(--foreground)]`}
-                data-cursor="hover"
-              >
-                {startProjectCta}
-                <span aria-hidden="true" className="text-[var(--accent)]">
-                  ↗
-                </span>
-              </a>
+              <button type="button" onClick={() => setShowReel(true)} aria-haspopup="dialog"
+                className={`${ctaBase} border-white/45 bg-black/50 text-white backdrop-blur-sm hover:border-white`}
+                data-cursor="hover">
+                <span aria-hidden="true">▶</span>{showreelCta}
+              </button>
             </Magnetic>
           </div>
         </div>
 
         {/* Background switcher and distraction-free preview */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-strong)] pt-4 sm:pr-28">
+        <div className="hero-tools flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-strong)] pt-4 sm:pr-28">
           <div className="flex w-full gap-1.5 sm:w-auto">
             {HERO_CLIPS.map((clip, idx) => (
               <button
@@ -232,8 +215,12 @@ export default function Hero() {
             ))}
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4">
             {selected.id === 'luxury' && <MasterButton compact portrait={!wide} />}
+            <button type="button" onClick={() => setPaused(value => !value)}
+              className="min-h-11 font-mono text-[10px] uppercase tracking-wider text-white/90 hover:text-[var(--accent)] motion-reduce:hidden sm:min-h-8">
+              {paused ? (ru ? 'Включить фон' : 'Play video') : (ru ? 'Пауза' : 'Pause')}
+            </button>
             <button
               type="button"
               onClick={() => setCinemaMode(true)}

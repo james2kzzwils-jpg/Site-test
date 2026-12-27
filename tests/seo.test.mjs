@@ -6,7 +6,8 @@ import ru from '../src/i18n/ru.json' with { type: 'json' };
 const origin = process.env.TEST_ORIGIN;
 const publicSite = 'https://aepovcg.pro';
 const ids = dict => dict.works.projects.map(p => p.id).sort();
-const paths = ['', '/privacy', ...ids(en).map(id => '/works/' + id)];
+const offers = ['product-cgi', 'led-visuals', 'studio-support'];
+const paths = ['', '/privacy', ...offers.map(id => '/services/' + id), ...ids(en).map(id => '/works/' + id)];
 
 test('project identifiers match across locales', () => {
   assert.deepEqual(ids(en), ids(ru));
@@ -43,7 +44,31 @@ test('sitemap and static HTML agree in both languages', { skip: !origin }, async
           projects.map((p, i) => [i + 1, p.title, publicSite + (lang === 'ru' ? '/ru' : '') + '/works/' + p.id]));
       }
       if (!path) assert.equal(ld.find(o => o['@type'] === 'FAQPage').mainEntity[0].name, (lang === 'ru' ? ru : en).faq.items[0].q);
-      if (path.startsWith('/works/')) assert.equal(ld.find(o => o['@type'] === 'CreativeWork').url, url);
+      if (path.startsWith('/works/')) {
+        const work = ld.find(o => o['@type'] === 'CreativeWork');
+        assert.equal(work.url, url);
+        assert.notEqual(work.sourceOrganization?.name, 'R&D');
+        assert.equal(work.creator['@id'], ld.find(o => o['@type'] === 'Person')['@id']);
+      }
+      const prefix = lang === 'ru' ? '/ru' : '';
+      if (!path) {
+        assert.doesNotMatch(html, /<h1 class="sr-only"/);
+        for (const slug of offers) assert.ok(html.includes('href="' + prefix + '/services/' + slug + '"'));
+      }
+      if (path.startsWith('/services/')) {
+        const offer = ld.find(o => o['@type'] === 'Service');
+        assert.equal(offer.url, url);
+        assert.equal(offer.provider['@id'], ld.find(o => o['@type'] === 'Person')['@id']);
+        assert.ok(html.includes('data-service-id="' + path.split('/').pop() + '"'));
+        assert.ok(html.includes('href="https://t.me/aepov_2kzz?text='));
+        assert.ok(html.includes('href="mailto:' + en.contact.info.email));
+        assert.ok(html.includes('id="brief"') && html.includes('name="project_type"'));
+        assert.equal(offer.subjectOf.length, 2);
+        for (const item of offer.subjectOf) {
+          assert.ok(urls.includes(item.url));
+          assert.ok(html.includes('href="' + new URL(item.url).pathname + '"'));
+        }
+      }
     }
   }
 });
@@ -62,6 +87,7 @@ test('robots.txt, llms.txt, llms-full.txt and RU GEO signals are live', { skip: 
     const res = await fetch(origin + path);
     assert.equal(res.status, 200, path);
     const text = await res.text();
+    for (const slug of offers) for (const prefix of ['', '/ru']) assert.ok(text.includes(publicSite + prefix + '/services/' + slug));
     assert.ok(text.includes('/ru'), path + ' missing /ru');
     assert.ok(text.includes('/works/cosmos'), path + ' missing /works/cosmos');
     assert.ok(/concert/i.test(text) && /LED/i.test(text), path + ' missing EN event/concert/LED terms');
@@ -75,7 +101,8 @@ test('robots.txt, llms.txt, llms-full.txt and RU GEO signals are live', { skip: 
   const video = ld.find(o => o['@type'] === 'VideoObject');
   assert.ok(person && person.name === 'Андрей Эпов', 'RU Person JSON-LD name');
   assert.ok(service && service.serviceType?.some(t => /ивент|концерт/i.test(t)), 'RU ProfessionalService serviceType');
-  assert.ok(video && video.contentUrl?.includes('Showreel'), 'RU Showreel VideoObject');
+  assert.match(video.contentUrl, /^https:\/\/aepovcg\.pro\/showreel\/[^ ]+\.mp4$/);
+  assert.equal(person.image, publicSite + '/about/andrey-epov.jpg');
 
   for (const item of ru.faq.items) {
     assert.ok(ruHtml.includes(item.q), 'Missing SSR FAQ question on /ru: ' + item.q);

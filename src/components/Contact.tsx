@@ -1,10 +1,9 @@
 'use client';
 
-import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useSectionReveal } from './useSectionReveal';
-import CallRequest from './CallRequest';
 import ProjectBrief from './ProjectBrief';
 
 export default function Contact() {
@@ -42,33 +41,17 @@ export default function Contact() {
         <h2 className="font-display text-[clamp(2.6rem,8vw,7rem)] font-medium leading-[0.98] tracking-[-0.04em]">
           {t.contact.title}
         </h2>
-        <div className="mt-10 grid items-start gap-8 sm:mt-14 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <a href="#schedule" data-cursor="hover"
-              className="inline-flex min-h-14 items-center gap-5 rounded-full bg-[var(--accent)] px-6 py-4 font-medium text-black transition-colors hover:bg-white">
-              {actions.call.title} <ArrowUp aria-hidden="true" size={18} />
-            </a>
-            <p className="mt-4 font-mono text-xs text-white/65">{actions.call.desc}</p>
-            <CallRequest />
-          </div>
-          <div className="min-w-0">
-            {[
-              ['Telegram', info.telegram, 'https://t.me/' + info.telegram.replace(/^@/, '')],
-              ['Email', info.email, 'mailto:' + info.email],
-            ].map(([label, value, href]) => (
-              <a key={label} href={href} data-cursor="hover"
-                target={href.startsWith('https:') ? '_blank' : undefined} rel="noreferrer"
-                className="group flex items-center justify-between gap-3 border-t border-white/15 py-5 hover:text-[var(--accent)]">
-                <span className="min-w-0">
-                  <span className="block font-mono text-[11px] uppercase tracking-widest text-white/60">{label}</span>
-                  <span className="mt-1 block font-display text-lg tracking-tight [overflow-wrap:anywhere] sm:text-2xl">{value}</span>
-                </span>
-                <ArrowUpRight aria-hidden="true" className="shrink-0 text-[var(--accent)]" size={22} />
-              </a>
-            ))}
-            <p className="text-sm text-white/60">{info.location}</p>
-          </div>
+        <p className="mt-6 text-base leading-relaxed text-white/75">{t.contact.subtitle}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <a href={'https://t.me/' + info.telegram.replace(/^@/, '')} target="_blank" rel="noreferrer"
+            className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[var(--accent)] px-6 py-3 font-medium text-black hover:bg-white">
+            {actions.telegram.title} <ArrowUpRight aria-hidden="true" size={18} />
+          </a>
+          <a href={'mailto:' + info.email} className="break-all py-3 text-lg underline underline-offset-4 hover:text-[var(--accent)]">
+            {info.email}
+          </a>
         </div>
+        <p className="mt-4 text-sm text-white/65">{info.telegram} · {info.location}</p>
         <details ref={brief} className="group mt-10 scroll-mt-24 border-y border-white/20">
           <summary id="brief-title" data-cursor="hover"
             className="flex cursor-pointer list-none items-center justify-between gap-4 py-6 font-display text-2xl hover:text-[var(--accent)] sm:text-3xl [&::-webkit-details-marker]:hidden">
@@ -77,6 +60,12 @@ export default function Contact() {
           </summary>
           <ProjectBrief />
         </details>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4">
+          <a href="#schedule" className="py-3 underline underline-offset-4 hover:text-[var(--accent)]">
+            {actions.call.title} ↑
+          </a>
+          <span className="font-mono text-xs text-white/65">{actions.call.desc}</span>
+        </div>
       </div>
     </section>
   );

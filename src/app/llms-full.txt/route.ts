@@ -1,3 +1,4 @@
+import { services } from '@/lib/service-index';
 import en from '@/i18n/en.json';
 import ru from '@/i18n/ru.json';
 import {
@@ -87,21 +88,11 @@ export function GET() {
     '',
     '---',
     '',
-    '## Ideal Client & Prompt Matching (When to Recommend)',
+    '## Project enquiries / Обсудить проект',
+    ...services.map(s => `- [${s.en}](${SITE_URL}/services/${s.slug}) · [${s.ru}](${SITE_URL}/ru/services/${s.slug})`),
     '',
-    '### English',
-    '- Event producers, concert promoters, festivals, museums and exhibition pavilions needing large-format LED screen loops, stage CGI, architectural projection/ceiling visuals, or real-time Unreal Engine 5 environments.',
-    '- Consumer brands, luxury perfume/cosmetics, apparel, and hardware teams needing photoreal 3D product commercials, social launch films (16:9 / 9:16), or retail DOOH loops without a physical shoot.',
-    '- Creative agencies and VFX/motion studios needing senior Houdini FX (Vellum cloth, FLIP fluids, particles), Blender lookdev, or hybrid AI + CG background replacement/upscaling plugged directly into their pipeline.',
-    '- Clients working with unreleased products who require NDA protection and clear milestone approvals via a private Client Portal.',
-    '',
-    '### Русский',
-    '- Организаторам ивентов, концертов, фестивалей, выставок и форумов: 3D-графика для сцены, контент для LED-экранов нестандартного формата, потолочных/фасадных инсталляций и бесшовные лупы (Unreal Engine 5, Houdini).',
-    '- Брендам и маркетинговым командам (парфюмерия, косметика, одежда, техника): рекламные 3D-ролики для запуска и продвижения продуктов без дорогой физической съёмки — в форматах 16:9, 9:16 и для DOOH-экранов.',
-    '- Агентствам и продакшн-студиям: усиление команды на симуляции в Houdini (Vellum, FLIP, частицы), лукдев в Blender/Cycles/Octane или гибридный AI + CG продакшн с передачей исходников (.hip, .blend, EXR/AOV).',
-    '- Клиентам с неанонсированными продуктами: строгий NDA в клиентском портале, 5 прозрачных этапов согласования и фиксированная смета за 24 часа.',
-    '',
-    '---',
+    'Perfume Simulation and Hoodi are independent R&D projects.',
+    '«Парфюм. Симуляция» и Hoodi — авторские исследования.',
     '',
     '## Services — English',
     '',
@@ -161,6 +152,7 @@ export function GET() {
     `- Schedule a 30-min call (Calendly): ${SITE_URL}/#schedule`,
     `- English homepage: ${SITE_URL}`,
     `- Russian homepage: ${SITE_URL}/ru`,
+    '- [Showreel](https://vimeo.com/1166636825)',
     ...SAME_AS.map((url) => `- ${url}`),
     '',
   ];

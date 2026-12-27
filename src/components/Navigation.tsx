@@ -17,10 +17,20 @@ export default function Navigation({ rooted = false }: NavigationProps) {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isMobileOpen) {
+        setIsMobileOpen(false);
+        document.querySelector<HTMLButtonElement>('button[aria-controls="mobile-navigation"]')?.focus();
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isMobileOpen]);
 
   const navItems = [
     { key: 'works', href: '#works' },
@@ -32,6 +42,10 @@ export default function Navigation({ rooted = false }: NavigationProps) {
   ] as const;
 
   const path = usePathname().replace(/^\/ru(?=\/|$)/, '') || '/';
+  const navHref = (hash: string) => {
+    if (!rooted || (path.startsWith('/services/') && hash === '#contact')) return hash;
+    return (prefix || '/') + hash;
+  };
   const brandHref = rooted ? prefix || '/' : '#';
 
   return (
@@ -44,6 +58,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
     >
       <nav className="mx-auto flex max-w-[1600px] items-center justify-between px-6 py-5 sm:px-10 lg:px-14 lg:py-6">
         <a
+          aria-label={t.brand.name}
           href={brandHref}
           onClick={(e) => {
             if (rooted) return;
@@ -61,7 +76,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
             {t.brand.roles.slice(0, 1).map((r) => (
               <span
                 key={r}
-                className="rounded-full border border-[var(--hairline)] px-3 py-[5px] font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--foreground)]/55"
+                className="rounded-full border border-[var(--hairline)] px-3 py-[5px] font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--foreground)]/75"
               >
                 {r}
               </span>
@@ -73,8 +88,8 @@ export default function Navigation({ rooted = false }: NavigationProps) {
           {navItems.map((item) => (
             <a
               key={item.key}
-              href={rooted ? `${prefix || "/"}${item.href}` : item.href}
-              className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/55 transition-colors duration-300 hover:text-[var(--foreground)]"
+              href={navHref(item.href)}
+              className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/75 transition-colors duration-300 hover:text-[var(--foreground)]"
               data-cursor="hover"
             >
               {t.nav[item.key as keyof typeof t.nav]}
@@ -95,7 +110,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
                 className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] transition-all duration-300 ${
                   locale === lang
                     ? 'bg-[var(--accent)] text-[var(--background)]'
-                    : 'text-[var(--foreground)]/40 hover:text-[var(--foreground)]/70'
+                    : 'text-[var(--foreground)]/70 hover:text-[var(--foreground)]/70'
                 }`}
                 data-cursor="hover"
               >
@@ -107,8 +122,11 @@ export default function Navigation({ rooted = false }: NavigationProps) {
 
         <button
           onClick={() => setIsMobileOpen((v) => !v)}
-          className="flex flex-col gap-[5px] md:hidden"
-          aria-label="Toggle menu"
+          className="flex size-11 flex-col items-center justify-center gap-[5px] md:hidden"
+          type="button"
+          aria-label={locale === 'ru' ? 'Меню' : 'Menu'}
+          aria-expanded={isMobileOpen}
+          aria-controls="mobile-navigation"
           data-cursor="hover"
         >
           <span
@@ -125,15 +143,17 @@ export default function Navigation({ rooted = false }: NavigationProps) {
       </nav>
 
       <div
-        className={`absolute inset-x-0 top-full overflow-hidden border-t border-[var(--hairline)] bg-[#050505]/95 backdrop-blur-xl transition-[max-height,opacity] duration-500 md:hidden ${
-          isMobileOpen ? 'max-h-[520px] opacity-100' : 'max-h-0 opacity-0'
+        id="mobile-navigation"
+        inert={!isMobileOpen}
+        className={`absolute inset-x-0 top-full overflow-y-auto border-t border-[var(--hairline)] bg-[#050505]/95 backdrop-blur-xl transition-[max-height,opacity] duration-500 md:hidden ${
+          isMobileOpen ? 'max-h-[calc(100svh-84px)] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
         <div className="flex flex-col gap-2 px-6 py-8 sm:px-10">
           {navItems.map((item) => (
             <a
               key={item.key}
-              href={rooted ? `${prefix || "/"}${item.href}` : item.href}
+              href={navHref(item.href)}
               onClick={() => setIsMobileOpen(false)}
               className="py-3 font-display text-[26px] leading-tight tracking-[-0.02em] text-[var(--foreground)]/80 transition-colors duration-300 hover:text-[var(--foreground)]"
             >
@@ -154,7 +174,7 @@ export default function Navigation({ rooted = false }: NavigationProps) {
                 className={`rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] transition-all duration-300 ${
                   locale === lang
                     ? 'bg-[var(--foreground)] text-[var(--background)]'
-                    : 'border border-[var(--hairline)] text-[var(--foreground)]/40'
+                    : 'border border-[var(--hairline)] text-[var(--foreground)]/70'
                 }`}
               >
                 {lang}

@@ -21,11 +21,11 @@
   },
   "hero": {
     "kicker": "Andrey Epov · 3D Artist",
-    "title_line1": "Giving Form",
-    "title_line2": "to the Invisible",
+    "title_line1": "3D product films",
+    "title_line2": "and LED screen visuals",
     "subtitle": "I create CGI and 3D motion visuals for live events, concerts, LED screens, and product launch commercials.",
     "cta_works": "Projects",
-    "cta_contact": "Start a Project",
+    "cta_contact": "Discuss a project",
     "scroll": "Scroll to selected work",
     "click_hold": "Click & Hold",
     "discover": "Discover",
@@ -112,7 +112,7 @@
         "description": "A 3D Unreal Engine scene built for the City of Moscow's cultural programme — specifically the Cosmos pavilion in one of the city parks. The piece plays on the pavilion's LED ceiling: visitors tilt their heads back and watch space drift overhead in a continuous, calm loop.",
         "assignment": "Create a meditative, looping video canvas on a cosmos theme for an overhead LED ceiling. The challenge: contrasty enough to make a passer-by stop and look up, yet soft enough to hold attention for minutes without feeling monotonous or noisy.",
         "solution": "Built entirely inside Unreal Engine, uniting scene assembly, shading, lighting and animation in a single real-time pipeline. Camera and procedural motion are tuned so the loop point stays hidden and the piece can run endlessly with no visible repetition.",
-        "context": "The result is a hypnotic, seamless ambient piece that pulls foot traffic and increases dwell time on location. Thanks to the UE build, the scene is ready for fast customization of color, scale or branding integration.",
+        "context": "The panorama plays on a loop across the overhead LED screen. The Unreal Engine scene supports changes to colour, scale and branding.",
         "collaborators": [
           {
             "role": "Direction & 3D / UE5",
@@ -145,7 +145,7 @@
           "role": "3D Motion Designer & CG Generalist",
           "caseTools": "Unreal Engine, After Effects",
           "challenge": "Create graphics for non-standard overhead LED ceiling screens in a public pavilion — contrasty enough to stop passers-by, yet calm enough to hold attention for minutes.",
-          "outcome": "A seamless, looping ambient piece that pulls foot traffic and increases dwell time. Ready for fast color, scale, or branding customization.",
+          "outcome": "A seamless panorama for the overhead LED screen. The on-site footage shows how the scene moves above visitors.",
           "techBreakdown": [
             "Full scene assembly, shading, lighting, and animation in a single Unreal Engine real-time pipeline.",
             "Procedural camera motion tuned so the loop point stays hidden.",
@@ -493,7 +493,7 @@
         "title": "AI + CG production & integration",
         "price": "5–14 days",
         "description": "I combine AI background replacement, concepting and high-res upscaling with exact 3D product geometry and compositing.",
-        "bizDescription": "Swap environments, adapt scenes across aspect ratios, and upscale footage while keeping your product 100% brand-accurate.",
+        "bizDescription": "Swap environments, reframe scenes and upscale footage while retaining the original product model and artwork.",
         "tools": [
           "Houdini",
           "Blender",
@@ -502,7 +502,7 @@
           "Higgsfield",
           "DaVinci Resolve"
         ],
-        "outcome": "Brand-exact 3D products integrated into controllable environments without generative artifacts on logos or geometry.",
+        "outcome": "A composited shot with a new environment. I check the shape, label and logo against the product reference before delivery.",
         "exampleId": "parfume-simulation"
       }
     ],
@@ -651,7 +651,7 @@
       "validation": "Check your name, email and project details. You can also email",
       "title": "Project brief",
       "intro": "Tell me what you need. I’ll email you with follow-up questions and a proposed plan. Fields marked * are required.",
-      "hint": "What is the product, where will the film appear and what references do you like?",
+      "hint": "What do you need, where will it be shown and when is it due?",
       "budget": "Budget and currency",
       "deadline": "Target date",
       "optional": "Optional",

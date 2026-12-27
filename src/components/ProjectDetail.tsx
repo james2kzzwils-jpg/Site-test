@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import PortfolioImage from './PortfolioImage';
+import { services } from '@/lib/service-index';
 import gallery from '@/lib/gallery.json';
 import GalleryVideo from './GalleryVideo';
 import { FullFrame, MasterButton } from './MediaViewer';
@@ -391,7 +393,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         {/* Hero */}
         <section className="relative pb-20 pt-36 sm:pt-44 lg:pb-28">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
-            <div className="mb-12 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45">
+            <div className="mb-12 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
               <Link
                 href={`${prefix || "/"}#works`}
                 className="hover-line inline-flex items-center gap-2 pb-1 transition-colors duration-300 hover:text-[var(--foreground)]"
@@ -406,7 +408,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
             </div>
 
             <p
-              className="reveal-auto mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45"
+              className="reveal-auto mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/60"
               style={{ animationDelay: '40ms' }}
             >
               {project.year} —{' '}
@@ -414,7 +416,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
             </p>
 
             <h1
-              className="reveal-auto mb-12 max-w-[1400px] font-display text-[clamp(3rem,11vw,11rem)] font-medium leading-[0.92] tracking-[-0.045em] text-[var(--foreground)]"
+              className="reveal-auto mb-12 max-w-[1400px] font-display text-[clamp(3rem,11vw,11rem)] font-medium leading-[0.92] tracking-[-0.045em] [overflow-wrap:anywhere] text-[var(--foreground)]"
               style={{ animationDelay: '120ms' }}
             >
               {project.title}
@@ -442,6 +444,12 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
+                  {services.filter(item => item.projects.some(id => id === slug)).map(item => (
+                    <Link key={item.slug} href={prefix + '/services/' + item.slug} prefetch={false}
+                      className="py-2 text-sm text-[var(--accent)] underline underline-offset-4 hover:text-white">
+                      {item[locale]} <ArrowUpRight aria-hidden="true" className="inline size-4" />
+                    </Link>
+                  ))}
                   {slug === 'parfume-simulation' && <MasterButton />}
                   {project.links.behance && (
                     <PlatformBadge
@@ -798,7 +806,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         <section className="border-t border-[var(--hairline)] py-24 lg:py-32">
           <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-14">
             <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-24">
-              <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
+              <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/60">
                 ({t.project.collaborators_label})
               </p>
               <ul className="grid gap-4">
@@ -807,7 +815,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
                     key={c.role + c.name}
                     className="flex flex-col gap-1 border-b border-[var(--hairline)] pb-4 last:border-b-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
                   >
-                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/45">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--foreground)]/60">
                       {c.role}
                     </span>
                     <span className="font-display text-[clamp(1.1rem,2vw,1.5rem)] tracking-[-0.015em] text-[var(--foreground)]">
@@ -863,7 +871,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
               data-cursor="view"
               data-cursor-label={t.project.next_project}
             >
-              <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/45">
+              <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--foreground)]/60">
                 ({t.project.next_project})
               </p>
               <div className="flex flex-wrap items-baseline justify-between gap-6">

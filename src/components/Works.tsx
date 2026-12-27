@@ -147,7 +147,7 @@ return (
                       className="absolute inset-0 h-full w-full object-cover opacity-65"
                       style={{
                         objectPosition:
-                          project.id === 'metalplace' ? 'center 22%' : undefined,
+                          project.id === 'metallplace' ? 'center 22%' : undefined,
                       }}
                     />
                     <span className="absolute inset-0 hidden items-center justify-end pr-12 font-display text-[clamp(4rem,10vw,9rem)] font-medium leading-none tracking-[-0.05em] text-[var(--accent)]/[0.22] mix-blend-screen lg:flex">
@@ -160,19 +160,19 @@ return (
                 </div>
               ) : null}
 
-              <div className="relative z-10 grid grid-cols-[auto_1fr_auto] items-center gap-6 py-7 pr-3 sm:gap-10 sm:py-9 lg:gap-14 lg:py-10 lg:pr-10">
+              <div className="relative z-10 grid grid-cols-[auto_1fr_auto] items-center gap-3 py-7 sm:gap-6 sm:pr-3 sm:py-9 lg:gap-14 lg:py-10 lg:pr-10">
                 {/* Number */}
                 <span className="font-mono text-[11px] tabular-nums tracking-[0.16em] text-[var(--foreground)]/55 transition-colors duration-500 group-hover:text-[var(--accent)]">
                   {idx}
-                  <span className="text-[var(--foreground)]/20">/{tot}</span>
+                  <span className="text-[var(--foreground)]/60">/{tot}</span>
                 </span>
 
                 {/* Title + tags */}
-                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
-                  <h3 className="font-display text-[clamp(1.8rem,4.6vw,3.2rem)] font-medium leading-[1] tracking-[-0.025em] text-[var(--foreground)]/85 transition-[transform,color] duration-500 group-hover:translate-x-2 group-hover:text-[var(--accent)] min-[1400px]:w-[31rem] min-[1400px]:shrink-0">
+                <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:gap-8">
+                  <h3 className="font-display text-[clamp(1.25rem,4.6vw,3.2rem)] [overflow-wrap:anywhere] font-medium leading-[1] tracking-[-0.025em] text-[var(--foreground)]/85 transition-[transform,color] duration-500 group-hover:translate-x-2 group-hover:text-[var(--accent)] min-[1400px]:w-[31rem] min-[1400px]:shrink-0">
                     {project.title}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {project.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
